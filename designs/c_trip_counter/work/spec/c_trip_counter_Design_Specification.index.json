@@ -1,0 +1,147 @@
+{
+ "version": 1,
+ "doc": {
+  "file": "c_trip_counter_Design_Specification.md",
+  "sha256": "73eae89dc86ae98f6c5017b33335acd667960ed3ce7c2c141c486c580c7ab490",
+  "length": 40,
+  "location": "line"
+ },
+ "sections": [
+  {
+   "id": "front",
+   "title": "Front matter",
+   "level": 0,
+   "parent": null,
+   "page_start": 1,
+   "page_end": 1,
+   "sentences": []
+  },
+  {
+   "id": "T1",
+   "title": "cc_trip_counter",
+   "level": 1,
+   "parent": null,
+   "page_start": 3,
+   "page_end": 5,
+   "sentences": [
+    {
+     "id": "T1:s1",
+     "text": "From the module table of the README: Counter that resets automatically when it reaches a specified bound.",
+     "page": 5,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.1",
+   "title": "Description",
+   "level": 2,
+   "parent": "T1",
+   "page_start": 7,
+   "page_end": 9,
+   "sentences": [
+    {
+     "id": "T1.1:s1",
+     "text": "Counter which resets automatically after it reaches a specified bound, i.e. when it \"trips\".",
+     "page": 9,
+     "normative": false
+    },
+    {
+     "id": "T1.1:s2",
+     "text": "Useful e.g. for implementing hardware loop logic, where the counter can be used to track the induction variable of a loop.",
+     "page": 9,
+     "normative": true
+    }
+   ]
+  },
+  {
+   "id": "T2",
+   "title": "Example use case",
+   "level": 1,
+   "parent": null,
+   "page_start": 13,
+   "page_end": 22,
+   "sentences": [
+    {
+     "id": "T2:s1",
+     "text": "Set delta_i to j_incr and bound_i to j_bound, and q_o will track j in the following loop nest:",
+     "page": 16,
+     "normative": false
+    },
+    {
+     "id": "T2:s2",
+     "text": "for (int i = 0; i <= i_bound; i+=i_incr) for (int j = 0; j <= j_bound; j+=j_incr)",
+     "page": 19,
+     "normative": false
+    },
+    {
+     "id": "T2:s3",
+     "text": "Step the j loop iterations by asserting en_i for each iteration.",
+     "page": 22,
+     "normative": false
+    },
+    {
+     "id": "T2:s4",
+     "text": "The last_o flag is asserted when the last iteration of the j loop is reached.",
+     "page": 22,
+     "normative": false
+    },
+    {
+     "id": "T2:s5",
+     "text": "The trip_o flag is asserted when stepping the loop during the last iteration, after which the counter is reset.",
+     "page": 22,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T3",
+   "title": "Caveats",
+   "level": 1,
+   "parent": null,
+   "page_start": 28,
+   "page_end": 39,
+   "sentences": [
+    {
+     "id": "T3:s1",
+     "text": "To reduce ambiguity and complexity, we require the counter to land exactly on the bound on the last iteration.",
+     "page": 31,
+     "normative": false
+    },
+    {
+     "id": "T3:s2",
+     "text": "This ensures there exists an injective function between increment and bound inputs and the output induction variable sequence.",
+     "page": 31,
+     "normative": false
+    },
+    {
+     "id": "T3:s3",
+     "text": "For example, the {0 2 4 6} sequence could be obtained by setting j_incr to 2 and j_bound to either 6 or 7.",
+     "page": 31,
+     "normative": false
+    },
+    {
+     "id": "T3:s4",
+     "text": "With this constraint, only the prior is valid, and the latter will trigger the CounterExceedsBound assertion.",
+     "page": 31,
+     "normative": false
+    },
+    {
+     "id": "T3:s5",
+     "text": "To track the induction variable of a loop with increment incr and N iterations, set delta_i to incr and bound_i to (N-1)*incr.",
+     "page": 39,
+     "normative": false
+    }
+   ]
+  }
+ ],
+ "tables": [],
+ "signals": {},
+ "warnings": [],
+ "stats": {
+  "sections": 4,
+  "sentences": 13,
+  "normative": 1,
+  "chars": 1323
+ }
+}

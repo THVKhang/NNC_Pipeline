@@ -115,8 +115,8 @@ def read_commands(top: str, srcs: list[str], params: dict, defines: list[str], f
         return (f"read_slang {defs} -I . --top {top} " + "".join(f"-G {k}={v} " for k, v in params.items())
                 + " ".join(srcs) + f"\nhierarchy -top {top}")
     return (f"read_verilog -sv {defs} -I. " + " ".join(srcs)
+            + "".join(f"\nchparam -set {k} {v} {top}" for k, v in params.items())   # see nnc/cdc.py
             + "".join(f"\nblackbox {m}" for m in cut) + f"\nhierarchy -top {top}"
-            + "".join(f" -chparam {k} {v}" for k, v in params.items())
             + ("\ncutpoint -blackbox" if cut else ""))
 
 

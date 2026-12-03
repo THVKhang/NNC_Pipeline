@@ -61,6 +61,21 @@ def rtl_files(rtl_dir: Path) -> list[Path]:
     return sorted(list(rtl_dir.glob("*.sv")) + list(rtl_dir.glob("*.v")))
 
 
+HEADER_EXT = (".svh", ".vh", ".inc")
+
+
+def rtl_headers(rtl: list[Path], prefix: str = "rtl") -> dict[str, Path]:
+    """The header files next to the RTL (recursively, with their sub-folders: `include "common_cells/x.svh"`), to
+    stage with it: {prefix/relative path: file}. The filelist names only the compiled files, so without this an
+    `include of a header in a sub-folder fails on the tool host (found on common_cells, ROADMAP 30.1)."""
+    out: dict[str, Path] = {}
+    for folder in dict.fromkeys(f.parent for f in rtl):
+        for h in sorted(folder.rglob("*")):
+            if h.is_file() and h.suffix.lower() in HEADER_EXT:
+                out.setdefault(f"{prefix}/{h.relative_to(folder).as_posix()}", h)
+    return out
+
+
 def _strip_comments(text: str) -> str:
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     return re.sub(r"//[^\n]*", "", text)
@@ -522,6 +537,7 @@ def build_inputs(contract: dict, rtl: list[Path], sva: list[Path], test_file: Pa
                  opts: dict | None = None, frontend: str = "verilog") -> dict[str, object]:
     files: dict[str, object] = {}
     srcs = []
+    files.update(rtl_headers(rtl))
     for f in rtl:
         files[f"rtl/{f.name}"] = f
         srcs.append(f"rtl/{f.name}")
@@ -578,8 +594,9 @@ def scope_command(top: str, rtl: list[Path], params: dict[str, int], opts: dict 
         read = f"read_slang {ydefs} -I rtl --top {top} " + "".join(f"-G {k}={v} " for k, v in params.items()) + srcs
         hier = f"hierarchy -top {top}"
     else:
-        read = f"read_verilog -sv {ydefs} -Irtl {srcs}"
-        hier = f"hierarchy -top {top}" + "".join(f" -chparam {k} {v}" for k, v in params.items())
+        read = f"read_verilog -sv {ydefs} -Irtl {srcs}" + "".join(   # chparam -set: see nnc/cdc.py
+            f"; chparam -set {k} {v} {top}" for k, v in params.items())
+        hier = f"hierarchy -top {top}"
     return (f"verilator --json-only -Wno-fatal -Wno-lint -Wno-style --Mdir {SCOPE_DIR} --top-module {top} "
             f"{gen} {_define_args(opts)} +incdir+rtl {srcs} > {SCOPE_DIR}.log 2>&1 || true\n"
             f"mkdir -p {SCOPE_DIR} && yosys -q -p '{read}; {hier}; proc; flatten; opt; write_json {SCOPE_DIR}/const.json' "

@@ -1,0 +1,11 @@
+--- rtl/cc_lzc.sv
++++ rtl/cc_lzc.sv
+@@ -100,7 +100,7 @@
+     end
+ 
+     assign cnt_o = NumLevels > unsigned'(0) ? index_nodes[0] : {($clog2(Width)) {1'b0}};
+-    assign empty_o = NumLevels > unsigned'(0) ? ~sel_nodes[0] : ~(|in_i);
++    assign empty_o = NumLevels > unsigned'(0) ? sel_nodes[0] : ~(|in_i);
+ 
+   end : gen_lzc
+ 

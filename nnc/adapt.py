@@ -137,9 +137,65 @@ def _signal_type(name: str, struct: dict | None) -> str:
     return "Data"
 
 
+def _where(src: Path, root: Path) -> str:
+    """A library file's origin as recorded: relative to the design folder, never an absolute path of this
+    machine (the record is committed with the design; found on ROADMAP 30.1)."""
+    import os
+    try:
+        return Path(os.path.relpath(Path(src).resolve(), Path(root).resolve())).as_posix()
+    except ValueError:  # another drive
+        return Path(src).name
+
+
+def _literal(text: str) -> int | None:
+    t = text.strip().replace("_", "")
+    m = re.fullmatch(r"(?:\d*)'([bBoOdDhH])([0-9a-fA-F]+)", t)
+    if m:
+        return int(m.group(2), {"b": 2, "o": 8, "d": 10, "h": 16}[m.group(1).lower()])
+    return int(t) if t.isdigit() else None
+
+
+def enum_default(files: list[Path], top: str, param: str, value) -> str | None:
+    """The member name of an enum parameter's default value: `parameter lzc_mode_e Mode = ...` of the top, the
+    `typedef enum ... { ... } lzc_mode_e;` of the RTL, the member whose value the elaborated default has. The
+    interface document states it, so that the contract does not have to guess which configuration is simulated
+    (found on common_cells cc_lzc, ROADMAP 30.1: the contract assumed the other mode)."""
+    if not isinstance(value, int):
+        return None
+    texts = []
+    for f in files:
+        try:
+            texts.append(re.sub(r"//[^\n]*|/\*.*?\*/", "", Path(f).read_text(encoding="utf-8", errors="replace"),
+                                flags=re.S))
+        except OSError:
+            continue
+    text = "\n".join(texts)
+    m = re.search(rf"\bmodule\s+{re.escape(top)}\b(.*?)\)\s*;", text, flags=re.S)
+    t = re.search(rf"parameter\s+(?:\w+::)?(\w+)\s+{re.escape(param)}\b", m.group(1) if m else "")
+    if not t:
+        return None
+    e = re.search(rf"typedef\s+enum\b[^{{]*\{{([^}}]*)\}}\s*{re.escape(t.group(1))}\s*;", text)
+    if not e:
+        return None
+    nxt = 0
+    for member in e.group(1).split(","):
+        name, _, lit = member.partition("=")
+        name = name.strip()
+        if not re.fullmatch(r"[A-Za-z_]\w*", name):
+            return None
+        v = _literal(lit) if lit.strip() else nxt
+        if v is None:
+            return None
+        if v == value:
+            return name
+        nxt = v + 1
+    return None
+
+
 def _kept_why(p: dict) -> str:
     if p.get("enum"):
-        return "an enum"
+        return f"an enum; its default is `{p['value_name']}` (value {p['value']})" if p.get("value_name") \
+            else "an enum"
     if not isinstance(p.get("value"), int):
         return "not a number"
     return f"{p.get('width')} bits" if (p.get("width") or 0) > 32 else "outside the 32-bit range"
@@ -183,7 +239,11 @@ def interface_md(top: str, verified_top: str, ports: list[dict], params: list[di
     if kept:
         L += [f"These parameters of `{top}` keep the default of the RTL and are not set by the verification: "
               + ", ".join(f"`{p['name']}` ({_kept_why(p)})" for p in kept)
-              + ". The contract carries 32-bit integer parameters only.", ""]
+              + ". The contract carries 32-bit integer parameters only. Every simulation elaborates these values:",
+              "", "| Fixed parameter | Value | Note |", "|---|---|---|"]
+        L += [f"| {p['name']} | {p.get('value_name') or p.get('value', 'RTL default')} | {_kept_why(p)} |"
+              for p in kept]
+        L.append("")
     L += ["## 2 Interface", "", f"**`{verified_top}`**: all ports" + (f" (`{clocks[0].upper()}`)" if single else ""),
           "", "| Port | Direction | Width | Signal type | Reset value | Clock domain | Meaning |",
           "|---|---|---|---|---|---|---|"]
@@ -239,15 +299,19 @@ def adapt(root: Path, rep: dict, *, spec_name: str | None, write: bool = True, i
     for d in [Path(x) for x in col.get("include_dirs") or []]:
         if d.resolve() == rtl.resolve():
             continue
-        for h in d.iterdir():
-            if h.is_file() and h.suffix.lower() in intake.HDR_EXT and h.name not in names:
-                names[h.name] = h
+        # headers keep their path under the include folder: `include "common_cells/assertions.svh"` must still
+        # resolve from rtl/ (found on common_cells, ROADMAP 30.1: a flat copy lost the sub-folder)
+        for h in sorted(d.rglob("*")):
+            rel = h.relative_to(d).as_posix() if h.is_file() else ""
+            if rel and h.suffix.lower() in intake.HDR_EXT and rel not in names:
+                names[rel] = h
     for name, src in sorted(names.items()):
         dst = rtl / name
         if dst.exists() and _sha(dst) != _sha(src):
             raise ValueError(f"rtl/{name} exists and differs from library file {src}")
-        out["copied"].append({"file": f"rtl/{name}", "from": str(src), "sha256": _sha(src)})
+        out["copied"].append({"file": f"rtl/{name}", "from": _where(src, root), "sha256": _sha(src)})
         if write and not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dst)
     order = [Path(x).name for x in col["files"]]
     # 2. the wrapper
@@ -271,8 +335,10 @@ def adapt(root: Path, rep: dict, *, spec_name: str | None, write: bool = True, i
         vt = out["verified_top"]
         name = f"spec/{vt}_interface.md"
         out["interface"] = name
+        params = [dict(p, value_name=enum_default(col["files"], top, p["name"], p.get("value")))
+                  if p.get("enum") else p for p in rep["parameters"]]
         if write:
-            (root / name).write_text(interface_md(top, vt, rep["ports"], rep["parameters"], rep.get("structure"),
+            (root / name).write_text(interface_md(top, vt, rep["ports"], params, rep.get("structure"),
                                                   spec_name), encoding="utf-8", newline="\n")
     if write:
         (root / "work").mkdir(exist_ok=True)

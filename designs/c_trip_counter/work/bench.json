@@ -1,0 +1,66 @@
+{
+ "design": "c_trip_counter",
+ "summary": {
+  "bugs": 3,
+  "caught": 2,
+  "detection_rate": 66.7,
+  "triaged": 0,
+  "triage_correct": 0,
+  "triage_accuracy": null,
+  "triage_cost_usd": 0
+ },
+ "bugs": [
+  {
+   "id": "TC1",
+   "title": "trips without a step",
+   "file": "cc_trip_counter.sv",
+   "spec": "trip_o when stepping during the last iteration",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_008_random_en_gaps",
+    "test_chk_009_loop_tracking",
+    "test_regression_random",
+    "CHK-002",
+    "CHK-005"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "TC2",
+   "title": "clear input ignored",
+   "file": "cc_trip_counter.sv",
+   "spec": "clr_i clears the counter",
+   "expect": "A_rtl_wrong",
+   "caught": false,
+   "new_failing": [],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "TC3",
+   "title": "steps by one instead of delta_i",
+   "file": "cc_delta_counter.sv",
+   "spec": "q_o advances by delta_i",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_008_random_en_gaps",
+    "test_chk_009_loop_tracking",
+    "test_regression_random"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  }
+ ]
+}

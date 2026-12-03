@@ -1,0 +1,213 @@
+{
+ "sources": [
+  "rules_c_lzc_Design_Specification.json"
+ ],
+ "review": {
+  "prompt_version": "review-v1",
+  "model": "sonnet",
+  "chunks": 1,
+  "date": "2026-12-03T13:16:53+00:00",
+  "usage": {
+   "calls": 2,
+   "cached": 2,
+   "cost_usd": 0.0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0
+  },
+  "errors": [],
+  "unknown_ids": []
+ },
+ "counts": {
+  "input": 6,
+  "kept": 5,
+  "fixed": 0,
+  "merged": 0,
+  "rejected": 1,
+  "unreviewed": 0,
+  "questions_raised": 2,
+  "questions_answered": 1,
+  "questions_duplicate": 0
+ },
+ "rules": [
+  {
+   "id": "LZ-T1.1-01",
+   "doc": "c_lzc_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Description",
+   "page": 9,
+   "quote": "Set MODE to LZC_TRAILING_ZERO_CNT for trailing zero counter => cnt_o is the number of trailing zeros (from the LSB) Set MODE to LZC_LEADING_ZERO_CNT for leading zero counter => cnt_o is the number of leading zeros (from the MSB) If the input does not contain a one, empty_o is asserted.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s2"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "cnt_o",
+    "MODE"
+   ],
+   "condition": "MODE is LZC_TRAILING_ZERO_CNT and in_i contains at least one 1",
+   "statement": "cnt_o must equal the number of trailing zeros of in_i counted from the LSB.",
+   "check": "assertion",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states that in LZC_TRAILING_ZERO_CNT mode cnt_o is the number of trailing zeros from the LSB. This is a combinational relation and can be checked every cycle."
+   }
+  },
+  {
+   "id": "LZ-T1.1-02",
+   "doc": "c_lzc_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Description",
+   "page": 9,
+   "quote": "Set MODE to LZC_TRAILING_ZERO_CNT for trailing zero counter => cnt_o is the number of trailing zeros (from the LSB) Set MODE to LZC_LEADING_ZERO_CNT for leading zero counter => cnt_o is the number of leading zeros (from the MSB) If the input does not contain a one, empty_o is asserted.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s2"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "cnt_o",
+    "MODE"
+   ],
+   "condition": "MODE is LZC_LEADING_ZERO_CNT and in_i contains at least one 1",
+   "statement": "cnt_o must equal the number of leading zeros of in_i counted from the MSB.",
+   "check": "assertion",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states that in LZC_LEADING_ZERO_CNT mode cnt_o is the number of leading zeros from the MSB. This can be checked every cycle."
+   }
+  },
+  {
+   "id": "LZ-T1.1-03",
+   "doc": "c_lzc_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Description",
+   "page": 9,
+   "quote": "Set MODE to LZC_TRAILING_ZERO_CNT for trailing zero counter => cnt_o is the number of trailing zeros (from the LSB) Set MODE to LZC_LEADING_ZERO_CNT for leading zero counter => cnt_o is the number of leading zeros (from the MSB) If the input does not contain a one, empty_o is asserted. Counter is empty: Asserted if all bits in in_i are zero.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s2",
+    "T1.1:s12"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "empty_o",
+    "in_i"
+   ],
+   "condition": "all bits of in_i are zero",
+   "statement": "empty_o must be asserted when in_i contains no bit set to one.",
+   "check": "assertion",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote: 'If the input does not contain a one, empty_o is asserted' and 'Asserted if all bits in in_i are zero'."
+   }
+  },
+  {
+   "id": "LZ-T1.1-04",
+   "doc": "c_lzc_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Description",
+   "page": 9,
+   "quote": "Additionally cnt_o contains the maximum number of zeros - 1. For example: in_i = 000_0000, empty_o = 1, cnt_o = 6 (mode = LZC_TRAILING_ZERO_CNT) in_i = 000_0001, empty_o = 0, cnt_o = 0 (mode = LZC_TRAILING_ZERO_CNT) in_i = 000_1000, empty_o = 0, cnt_o = 3 (mode = LZC_TRAILING_ZERO_CNT) Furthermore, this unit contains a more efficient implementation for Verilator (simulation only).",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s3",
+    "T1.1:s4"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "cnt_o",
+    "empty_o",
+    "in_i"
+   ],
+   "condition": "in_i is all zeros (empty_o asserted)",
+   "statement": "cnt_o must equal the maximum number of zeros minus 1, i.e. the in_i width minus 1.",
+   "check": "assertion",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote: 'cnt_o contains the maximum number of zeros - 1'. The example in_i=000_0000 (7 bits) gives cnt_o=6, which matches width-1."
+   }
+  },
+  {
+   "id": "LZ-T1.1-05",
+   "doc": "c_lzc_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Description",
+   "page": 9,
+   "quote": "For example: in_i = 000_0000, empty_o = 1, cnt_o = 6 (mode = LZC_TRAILING_ZERO_CNT) in_i = 000_0001, empty_o = 0, cnt_o = 0 (mode = LZC_TRAILING_ZERO_CNT) in_i = 000_1000, empty_o = 0, cnt_o = 3 (mode = LZC_TRAILING_ZERO_CNT) Furthermore, this unit contains a more efficient implementation for Verilator (simulation only). Counter is empty: Asserted if all bits in in_i are zero.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s4",
+    "T1.1:s12"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "slave",
+   "signals": [
+    "empty_o",
+    "in_i"
+   ],
+   "condition": "in_i contains at least one 1",
+   "statement": "empty_o must not be asserted when any bit of in_i is one.",
+   "check": "assertion",
+   "review": {
+    "verdict": "keep",
+    "reason": "Examples show empty_o=0 for non-zero inputs, and the definition 'Asserted if all bits in in_i are zero' implies it is deasserted otherwise. This is the complement of rule 03 and is checkable."
+   }
+  }
+ ],
+ "rejected": [
+  {
+   "id": "LZ-T1.1-06",
+   "doc": "c_lzc_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Description",
+   "page": 9,
+   "quote": "Trailing or leading zero mode selection Dependent parameter. Do not change! Width of the output signal with the zero count.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s7",
+    "T1.1:s8",
+    "T1.1:s9"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "system",
+   "signals": [],
+   "condition": "at instantiation",
+   "statement": "The dependent parameter defining the width of the cnt_o output must not be changed by the user.",
+   "check": "none",
+   "review": {
+    "verdict": "reject",
+    "reason": "'Dependent parameter. Do not change!' is only a note to the user about instantiation. It gives no hardware behaviour to verify or exercise (check=none), and the quote is mixed up with the MODE parameter description."
+   }
+  }
+ ],
+ "questions": [
+  {
+   "rules": [
+    "LZ-T1.1-04",
+    "LZ-T1.1-03"
+   ],
+   "question": "For WIDTH=1, what is the width of cnt_o, and is cnt_o required to be 0 when in_i=0 (WIDTH-1=0)?",
+   "note": "The spec never gives the width of cnt_o. T1.1:s9 only says 'Width of the output signal with the zero count', with no formula such as clog2(WIDTH) and no minimum of 1 bit. It also says nothing specific about WIDTH=1. The designer must define the cnt_o width formula for WIDTH=1 and confirm that cnt_o=0 when in_i=0. WIDTH-1=0 would follow from T1.1:s3, but only if cnt_o actually exists for WIDTH=1."
+  }
+ ],
+ "answered_questions": [
+  {
+   "rules": [
+    "LZ-T1.1-04"
+   ],
+   "question": "The all-zero example (cnt_o = WIDTH-1) is given only for LZC_TRAILING_ZERO_CNT. Does cnt_o also equal WIDTH-1 for an all-zero input in LZC_LEADING_ZERO_CNT mode?",
+   "answer": "Yes. The rule that cnt_o holds the maximum number of zeros minus 1 (WIDTH-1) when the input has no one is stated generally and is not tied to a mode, so it also applies to LZC_LEADING_ZERO_CNT. The all-zero example only illustrates trailing mode.",
+   "sentences": [
+    "T1.1:s2",
+    "T1.1:s3"
+   ]
+  }
+ ]
+}

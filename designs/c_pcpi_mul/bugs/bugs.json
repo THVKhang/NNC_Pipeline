@@ -1,0 +1,41 @@
+{
+ "note": "Hand-written realistic RTL faults for the bug benchmark (nnc bench, ROADMAP 30.2). Each replaces one line of rtl/; the delivered RTL is never changed. 'expect' is the correct triage verdict.",
+ "bugs": [
+  {
+   "id": "PM1",
+   "title": "MULH returns the low half",
+   "file": "picorv32.v",
+   "find": "pcpi_rd <= instr_any_mulh ? rd >> 32 : rd;",
+   "replace": "pcpi_rd <= rd;",
+   "spec": "MULH* return the upper 32 bits",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "PM2",
+   "title": "MULHU decoded as signed MULH",
+   "file": "picorv32.v",
+   "find": "3'b011: instr_mulhu <= 1;",
+   "replace": "3'b011: instr_mulh <= 1;",
+   "spec": "MULHU treats both operands as unsigned",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "PM3",
+   "title": "one multiply step short",
+   "file": "picorv32.v",
+   "find": "mul_counter <= (instr_any_mulh ? 63 - STEPS_AT_ONCE : 31 - STEPS_AT_ONCE);",
+   "replace": "mul_counter <= (instr_any_mulh ? 63 - STEPS_AT_ONCE : 30 - STEPS_AT_ONCE);",
+   "spec": "MUL returns the low 32 bits",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "PM4",
+   "title": "start without edge detection",
+   "file": "picorv32.v",
+   "find": "wire mul_start = pcpi_wait && !pcpi_wait_q;",
+   "replace": "wire mul_start = pcpi_wait;",
+   "spec": "one result per instruction",
+   "expect": "A_rtl_wrong"
+  }
+ ]
+}

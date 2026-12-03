@@ -78,7 +78,7 @@ a form that uploads a specification (Markdown, Word, PDF, HTML, AsciiDoc), the s
 and a page per design with the run's steps and log while it goes on, the gates, and the reports rendered. `nnc run`
 does what the page's **Run** button does: the workspace `designs/<name>/`, the intake, the adaptation if needed,
 then every stage of the flow. Running it again goes on from where the last run stopped, so the answers and gate
-approvals recorded in between are kept. The agents cost money (Claude Code CLI): 2.4 to 29 USD per committed
+approvals recorded in between are kept. The agents cost money (Claude Code CLI): 1.3 to 29 USD per committed
 design so far. The page shows an estimate before the run, and a cost cap (`--max-cost`) stops the run before it goes
 past it (EVALUATION §18). The gates are reviewed on the page too (answers to open questions, the test plan,
 approval under the reviewer's name), and the results come with a summary, a page of failures with the
@@ -91,7 +91,7 @@ và mutation, cùng một form để tải lên spec (Markdown, Word, PDF, HTML,
 RTL. Mỗi thiết kế có một trang riêng: các bước và log khi đang chạy, các gate, và các báo cáo hiển thị sẵn. `nnc run`
 làm đúng việc của nút **Run**: tạo workspace `designs/<tên>/`, chạy intake, adapt nếu cần, rồi mọi bước của flow.
 Chạy lại thì đi tiếp từ chỗ lần trước dừng, nên câu trả lời và phê duyệt gate ghi ở giữa được giữ. Agent tốn tiền
-(Claude Code CLI): 2,4–29 USD mỗi thiết kế đã commit. Trang hiện ước tính trước khi chạy, và trần chi phí
+(Claude Code CLI): 1,3–29 USD mỗi thiết kế đã commit. Trang hiện ước tính trước khi chạy, và trần chi phí
 (`--max-cost`) dừng lần chạy trước khi vượt trần (EVALUATION §18). Duyệt gate cũng làm trên trang (trả lời câu hỏi
 mở, chọn test plan, phê duyệt dưới tên người duyệt), và kết quả có đoạn tóm tắt, trang lỗi kèm câu spec gốc, trang
 coverage và dạng sóng của phản ví dụ formal. Lần chạy không dừng ở gate bị đánh dấu UNREVIEWED, và G4 vẫn chờ người thiết kế phần cứng. Cách
@@ -140,7 +140,10 @@ Measurements and history: [EVALUATION.md](docs/EVALUATION.md), [CHANGELOG.md](CH
 | [async_gray_fifo](designs/async_gray_fifo) | 12/20 | 23/32 | 5 proven / 2 bounded / 6 simulation-only | 100.0 % (12/12) | pending (not signed) |
 | [axi2apb_bridge](designs/axi2apb_bridge) | 21/21 | 31/31 | 12 proven / 4 bounded / 1 timeout | 88.9 % (32/36); 94.1 % without 2 proven equivalent | pending (not signed) |
 | [axil_regfile](designs/axil_regfile) | 21/21 | 37/37 | 15 proven / 1 bounded / 1 simulation-only | 93.1 % (27/29); 100.0 % without 2 proven equivalent | pending (not signed) |
+| [c_lzc](designs/c_lzc) | 2/2 | 5/5 | not run | 33.3 % (2/6) | blocked (not signed) |
 | [c_pcpi_div](designs/c_pcpi_div) | 7/7 | 9/9 | not run | 100.0 % (12/12) | pending (not signed) |
+| [c_pcpi_mul](designs/c_pcpi_mul) | 8/8 | 8/9 | not run | 91.7 % (11/12) | blocked (not signed) |
+| [c_trip_counter](designs/c_trip_counter) | 5/5 | 9/10 | not run | 100.0 % (4/4) | blocked (not signed) |
 | [c_uart](designs/c_uart) | 5/8 | 6/11 | not run | 83.3 % (10/12) | pending (not signed) |
 | [gen_apb_tlul_bridge](designs/gen_apb_tlul_bridge) | 17/17 | 31/31 | 17 proven | 100.0 % (36/36) | pending (not signed) |
 | [gen_sync_fifo](designs/gen_sync_fifo) | 24/25 | 24/25 | 6 proven / 2 bounded / 1 timeout / 1 simulation-only / 1 **counterexample** | 100.0 % (36/36) | blocked (not signed) |

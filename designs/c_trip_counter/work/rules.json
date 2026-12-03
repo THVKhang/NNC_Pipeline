@@ -1,0 +1,354 @@
+{
+ "sources": [
+  "rules_c_trip_counter_Design_Specification.json"
+ ],
+ "review": {
+  "prompt_version": "review-v1",
+  "model": "sonnet",
+  "chunks": 3,
+  "date": "2026-12-03T13:06:49+00:00",
+  "usage": {
+   "calls": 4,
+   "cached": 0,
+   "cost_usd": 0.1128,
+   "input_tokens": 6,
+   "output_tokens": 4543,
+   "cache_creation_input_tokens": 6521,
+   "cache_read_input_tokens": 2988
+  },
+  "errors": [],
+  "unknown_ids": []
+ },
+ "counts": {
+  "input": 9,
+  "kept": 9,
+  "fixed": 0,
+  "merged": 0,
+  "rejected": 0,
+  "unreviewed": 0,
+  "questions_raised": 9,
+  "questions_answered": 3,
+  "questions_duplicate": 0
+ },
+ "rules": [
+  {
+   "id": "TC-T1-01",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T1",
+   "section_title": "cc_trip_counter",
+   "page": 5,
+   "quote": "From the module table of the README: Counter that resets automatically when it reaches a specified bound. Counter which resets automatically after it reaches a specified bound, i.e. when it \"trips\".",
+   "spec_refs": [],
+   "sentences": [
+    "T1:s1",
+    "T1.1:s1"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "when the counter value reaches the specified bound",
+   "statement": "The cc_trip_counter must automatically reset its count when it reaches the specified bound (trips), without needing an external reset.",
+   "check": "both",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says directly that the counter resets automatically when it reaches a specified bound (when it 'trips'). This is a requirement you can verify. Actor=system is right because the counter module itself does this. Check=both is right: a scenario can run the counter up to the bound, and an assertion can check the reset at the bound every cycle from the count and bound signals."
+   }
+  },
+  {
+   "id": "TC-T2-01",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 16,
+   "quote": "Set delta_i to j_incr and bound_i to j_bound, and q_o will track j in the following loop nest: for (int i = 0; i <= i_bound; i+=i_incr) for (int j = 0; j <= j_bound; j+=j_incr)",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s1",
+    "T2:s2"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "delta_i",
+    "bound_i",
+    "q_o"
+   ],
+   "condition": "delta_i is set to j_incr and bound_i is set to j_bound",
+   "statement": "q_o must track the inner loop variable j, starting at 0 and incrementing by delta_i each step up to bound_i.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote ties q_o to j in the loop nest given. j starts at 0, steps by j_incr (delta_i) and stops at j_bound (bound_i). That sequence of q_o values can be checked in a scenario."
+   }
+  },
+  {
+   "id": "TC-T2-02",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 22,
+   "quote": "Step the j loop iterations by asserting en_i for each iteration.",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s3"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "en_i",
+    "q_o"
+   ],
+   "condition": "en_i is asserted",
+   "statement": "Each assertion of en_i must step the counter by one loop iteration, advancing q_o by delta_i.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says one en_i assertion gives one j-loop iteration. In the loop nest, one iteration adds j_incr (delta_i). So each step must advance q_o by delta_i, and a scenario can exercise this."
+   }
+  },
+  {
+   "id": "TC-T2-03",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 22,
+   "quote": "The last_o flag is asserted when the last iteration of the j loop is reached.",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s4"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "last_o",
+    "q_o",
+    "bound_i"
+   ],
+   "condition": "counter has reached the last iteration of the loop",
+   "statement": "last_o must be asserted when the counter reaches the last iteration of the loop bounded by bound_i.",
+   "check": "both",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states this directly: last_o is asserted at the last j iteration. It is checkable from q_o, delta_i and bound_i, and a scenario can reach it."
+   }
+  },
+  {
+   "id": "TC-T2-04",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 22,
+   "quote": "The trip_o flag is asserted when stepping the loop during the last iteration, after which the counter is reset.",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s5"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "trip_o",
+    "en_i",
+    "last_o"
+   ],
+   "condition": "en_i is asserted during the last iteration",
+   "statement": "trip_o must be asserted when en_i steps the loop during the last iteration, i.e. while last_o is asserted.",
+   "check": "assertion",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states this directly: trip_o is asserted when the loop is stepped during the last iteration, which means en_i && last_o. Every cycle this can be checked from interface signals."
+   }
+  },
+  {
+   "id": "TC-T2-05",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 22,
+   "quote": "The trip_o flag is asserted when stepping the loop during the last iteration, after which the counter is reset.",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s5"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "trip_o",
+    "q_o"
+   ],
+   "condition": "after the loop is stepped during the last iteration (trip_o asserted)",
+   "statement": "After stepping during the last iteration, the counter must reset so that q_o returns to its initial value of 0.",
+   "check": "both",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says the counter resets after the trip. The loop's initial value is j = 0, so q_o returns to 0. This is a separate behaviour from TC-T2-04."
+   }
+  },
+  {
+   "id": "TC-T3-01",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T3",
+   "section_title": "Caveats",
+   "page": 31,
+   "quote": "To reduce ambiguity and complexity, we require the counter to land exactly on the bound on the last iteration. For example, the {0 2 4 6} sequence could be obtained by setting j_incr to 2 and j_bound to either 6 or 7. With this constraint, only the prior is valid, and the latter will trigger the CounterExceedsBound assertion.",
+   "spec_refs": [],
+   "sentences": [
+    "T3:s1",
+    "T3:s3",
+    "T3:s4"
+   ],
+   "strength": "MUST",
+   "actor": "source",
+   "signals": [
+    "j_incr",
+    "j_bound"
+   ],
+   "condition": "",
+   "statement": "The bound input j_bound must be chosen so the counter, stepping by j_incr, lands exactly on j_bound on the last iteration.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Đoạn trích yêu cầu rõ bộ đếm phải dừng đúng tại giới hạn ở vòng cuối. Bên cấp đầu vào phải chọn j_bound cho phù hợp (6 thì hợp lệ, 7 thì không). Đây là ràng buộc MUST với bên cấp đầu vào và được kiểm bằng kịch bản."
+   }
+  },
+  {
+   "id": "TC-T3-02",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T3",
+   "section_title": "Caveats",
+   "page": 31,
+   "quote": "With this constraint, only the prior is valid, and the latter will trigger the CounterExceedsBound assertion.",
+   "spec_refs": [],
+   "sentences": [
+    "T3:s4"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [
+    "j_incr",
+    "j_bound"
+   ],
+   "condition": "when the counter would step past j_bound without landing exactly on it",
+   "statement": "The CounterExceedsBound assertion must fire when the counter sequence, stepping by j_incr, does not land exactly on j_bound and exceeds it.",
+   "check": "both",
+   "review": {
+    "verdict": "keep",
+    "reason": "Đoạn trích nói rõ giới hạn không hợp lệ (dãy bước nhảy không dừng đúng tại giới hạn) sẽ làm CounterExceedsBound báo lỗi. Phép kiểm tra của hệ thống phải báo lỗi, và cần cả kịch bản sai cố ý lẫn phép kiểm tra."
+   }
+  },
+  {
+   "id": "TC-T3-03",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T3",
+   "section_title": "Caveats",
+   "page": 39,
+   "quote": "To track the induction variable of a loop with increment incr and N iterations, set delta_i to incr and bound_i to (N-1)*incr.",
+   "spec_refs": [],
+   "sentences": [
+    "T3:s5"
+   ],
+   "strength": "SHOULD",
+   "actor": "source",
+   "signals": [
+    "delta_i",
+    "bound_i"
+   ],
+   "condition": "when tracking a loop induction variable with increment incr and N iterations",
+   "statement": "To track a loop with increment incr and N iterations, delta_i should be set to incr and bound_i to (N-1)*incr.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Đoạn trích là hướng dẫn sử dụng: để theo dõi vòng lặp có bước incr và N lần lặp thì đặt delta_i = incr và bound_i = (N-1)*incr. Mức SHOULD với bên cấp đầu vào là hợp lý, và dùng được làm kịch bản kiểm thử."
+   }
+  }
+ ],
+ "rejected": [],
+ "questions": [
+  {
+   "rules": [
+    "TC-T1-01"
+   ],
+   "question": "TC-T1-01: Is the bound a fixed parameter or a runtime input? If it is an input and it changes to a value below the current count, should the counter trip or reset?",
+   "note": "bound_i là cổng vào lúc chạy, vì tài liệu ghi 'set bound_i to j_bound' (T2:s1, T3:s5). Tài liệu không nói chuyện gì xảy ra khi bound_i đổi xuống thấp hơn giá trị đang đếm: trip, reset hay báo lỗi. Người thiết kế cần quyết định."
+  },
+  {
+   "rules": [
+    "TC-T2-04",
+    "TC-T2-05"
+   ],
+   "question": "Is trip_o a combinational output (en_i && last_o in the same cycle) or a registered one (one cycle later)? Does the counter reset to 0 in the same clock edge that consumes the last-iteration step?",
+   "note": "T2:s5 chỉ nói trip_o bật khi bước bộ đếm ở lần lặp cuối, 'sau đó' bộ đếm reset. Tài liệu không nói trip_o là tổ hợp (en_i && last_o) hay qua thanh ghi. Cũng không nói bộ đếm có reset ngay tại cạnh xung nhịp đó hay không."
+  },
+  {
+   "rules": [
+    "TC-T2-01",
+    "TC-T2-02",
+    "TC-T2-03"
+   ],
+   "question": "What happens if delta_i or bound_i changes while a count is in progress? And what is q_o and last_o after a hardware reset, before the first en_i?",
+   "note": "Tài liệu không nói hai điều. Thứ nhất: chuyện gì xảy ra khi delta_i hoặc bound_i đổi giữa lúc đang đếm. Thứ hai: giá trị của q_o và last_o sau khi reset phần cứng, trước lần en_i đầu tiên."
+  },
+  {
+   "rules": [
+    "TC-T3-02"
+   ],
+   "question": "CounterExceedsBound là lệnh kiểm tra chỉ có trong mô phỏng (SVA hoặc assert) hay là cờ lỗi đưa ra cổng? Nó báo vào chu kỳ nào: khi bộ đếm thật sự vượt j_bound hay ngay khi nhận cấu hình không hợp lệ? Câu trả lời quyết định quy tắc có kiểm tra được ở mỗi chu kỳ từ tín hiệu giao tiếp hay không.",
+   "note": "Tài liệu chỉ nói cấu hình sai 'sẽ làm bật CounterExceedsBound assertion' (T3:s4). Tài liệu không nói nó chỉ là lệnh kiểm tra trong mô phỏng hay là cờ lỗi đưa ra cổng. Cũng không nói nó báo ở chu kỳ nào."
+  },
+  {
+   "rules": [
+    "TC-T3-01",
+    "TC-T3-03"
+   ],
+   "question": "Bộ đếm luôn bắt đầu từ 0 (như ví dụ {0 2 4 6}) hay có giá trị bắt đầu cấu hình được? Điều kiện 'dừng đúng tại giới hạn' phụ thuộc vào giá trị bắt đầu.",
+   "note": "Ví dụ {0 2 4 6} và công thức bound_i = (N-1)*incr cho thấy bộ đếm bắt đầu từ 0 (T3:s3, T3:s5). Nhưng tài liệu không nói rõ giá trị bắt đầu luôn là 0, hay có cấu hình được không."
+  },
+  {
+   "rules": [
+    "TC-T3-02"
+   ],
+   "question": "Hành vi mong đợi là gì khi j_incr = 0 hoặc khi bộ đếm bị tràn bit trước khi tới j_bound? Khi đó CounterExceedsBound có báo lỗi không?",
+   "note": "Tài liệu không nói hành vi khi delta_i (j_incr) = 0. Cũng không nói hành vi khi bộ đếm bị tràn bit trước khi tới giới hạn, hay CounterExceedsBound có báo trong các trường hợp này không."
+  }
+ ],
+ "answered_questions": [
+  {
+   "rules": [
+    "TC-T1-01"
+   ],
+   "question": "TC-T1-01: The quote says the counter resets both 'when it reaches' the bound and 'after it reaches' the bound. Which one is meant? Does the count ever show the bound value for one cycle before going back to 0, or does it go from bound-1 straight to 0? Is the reset value 0? Is there a 'trip' output pulse, and in which cycle is it asserted?",
+   "answer": "Bộ đếm phải dừng đúng tại giá trị giới hạn ở lần lặp cuối (T3:s1). Vì vậy q_o có hiện giá trị bound, không nhảy từ bound-1 về 0. Ví dụ dãy {0 2 4 6} với bound 6 cũng cho thấy điều này (T3:s3, T3:s4). Có cờ trip_o: nó bật khi en_i bước bộ đếm trong lúc đang ở lần lặp cuối, rồi sau đó bộ đếm reset (T2:s5). Tài liệu chưa nói rõ hai điều: giá trị reset có phải là 0 không (chỉ suy ra từ ví dụ), và trip_o bật cùng chu kỳ hay trễ một chu kỳ.",
+   "sentences": [
+    "T3:s1",
+    "T3:s3",
+    "T3:s4",
+    "T2:s5"
+   ]
+  },
+  {
+   "rules": [
+    "TC-T2-03",
+    "TC-T2-04"
+   ],
+   "question": "Which condition defines the 'last iteration' that asserts last_o? Is it q_o + delta_i > bound_i, or q_o == bound_i? This matters when bound_i is not an exact multiple of delta_i, and when bound_i = 0.",
+   "answer": "Lần lặp cuối là khi bộ đếm đứng đúng tại giới hạn, tức q_o == bound_i (T3:s1). Nếu bound_i không chia hết cho bước đếm thì đó là cấu hình không hợp lệ và sẽ làm bật lệnh kiểm tra CounterExceedsBound (T3:s3, T3:s4). last_o bật khi tới lần lặp cuối (T2:s4). Tài liệu không nói riêng về trường hợp bound_i = 0.",
+   "sentences": [
+    "T2:s4",
+    "T3:s1",
+    "T3:s3",
+    "T3:s4"
+   ]
+  },
+  {
+   "rules": [
+    "TC-T3-01",
+    "TC-T3-03"
+   ],
+   "question": "Đoạn trích của TC-T3-03 dùng tên delta_i và bound_i, còn TC-T3-01 và TC-T3-02 dùng j_incr và j_bound. Đây có phải cùng một cổng (chỉ số i/j theo từng chiều) hay là các tín hiệu khác nhau?",
+   "answer": "j_incr và j_bound là các giá trị của vòng lặp trong ví dụ, không phải cổng riêng. Chúng được đưa vào hai cổng delta_i và bound_i: 'Set delta_i to j_incr and bound_i to j_bound'. Vậy cả hai cách gọi cùng chỉ một cặp cổng.",
+   "sentences": [
+    "T2:s1",
+    "T3:s5"
+   ]
+  }
+ ]
+}

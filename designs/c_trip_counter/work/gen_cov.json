@@ -1,0 +1,391 @@
+{
+ "module": "nnc_cov",
+ "file": "nnc_cov.sv",
+ "points": [
+  {
+   "id": "COVP-001",
+   "title": "Normal step (not last iteration)",
+   "rules": [
+    "TC-T2-01",
+    "TC-T2-02"
+   ],
+   "checks": [
+    "CHK-004",
+    "CHK-008"
+   ],
+   "condition": "en_i=1, clr_i=0 and last_o=0: the counter steps by delta_i."
+  },
+  {
+   "id": "COVP-002",
+   "title": "Trip on last iteration",
+   "rules": [
+    "TC-T1-01",
+    "TC-T2-04"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "trip_o=1 with clr_i=0."
+  },
+  {
+   "id": "COVP-003",
+   "title": "Hold while en_i low",
+   "rules": [
+    "TC-T2-02"
+   ],
+   "checks": [
+    "CHK-005",
+    "CHK-008"
+   ],
+   "condition": "en_i=0 and clr_i=0 while q_o is not 0 and last_o=0."
+  },
+  {
+   "id": "COVP-004",
+   "title": "Waiting on last iteration without step",
+   "rules": [
+    "TC-T2-03",
+    "TC-T2-04"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-002",
+    "CHK-005"
+   ],
+   "condition": "last_o=1 while en_i=0 (no trip)."
+  },
+  {
+   "id": "COVP-005",
+   "title": "q_o back to 0 after trip",
+   "rules": [
+    "TC-T1-01",
+    "TC-T2-05"
+   ],
+   "checks": [
+    "CHK-003",
+    "CHK-007"
+   ],
+   "condition": "In the previous cycle trip_o=1 and clr_i=0; now q_o=0."
+  },
+  {
+   "id": "COVP-006",
+   "title": "Clear while counter is non-zero",
+   "rules": [
+    "TC-T2-01"
+   ],
+   "checks": [
+    "CHK-006"
+   ],
+   "condition": "clr_i=1 while q_o is not 0."
+  },
+  {
+   "id": "COVP-007",
+   "title": "Clear together with en_i in a non-last iteration",
+   "rules": [
+    "TC-T2-02"
+   ],
+   "checks": [
+    "CHK-004"
+   ],
+   "condition": "clr_i=1, en_i=1 and last_o=0."
+  },
+  {
+   "id": "COVP-008",
+   "title": "Clear together with trip",
+   "rules": [
+    "TC-T2-04",
+    "TC-T2-05"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "clr_i=1 and trip_o=1 in the same cycle."
+  },
+  {
+   "id": "COVP-009",
+   "title": "q_o is 0 after a clear",
+   "rules": [
+    "TC-T2-01"
+   ],
+   "checks": [
+    "CHK-006"
+   ],
+   "condition": "In the previous cycle clr_i=1; now q_o=0."
+  },
+  {
+   "id": "COVP-010",
+   "title": "Step from first iteration (q_o=0)",
+   "rules": [
+    "TC-T2-01",
+    "TC-T2-02"
+   ],
+   "checks": [
+    "CHK-004",
+    "CHK-007"
+   ],
+   "condition": "en_i=1, clr_i=0, last_o=0 and q_o=0."
+  },
+  {
+   "id": "COVP-011",
+   "title": "Step lands exactly on bound",
+   "rules": [
+    "TC-T3-01",
+    "TC-T2-03"
+   ],
+   "checks": [
+    "CHK-004",
+    "CHK-001"
+   ],
+   "condition": "en_i=1, clr_i=0, last_o=0 and q_o+delta_i equals bound_i."
+  },
+  {
+   "id": "COVP-012",
+   "title": "Minimum increment delta_i=1 step",
+   "rules": [
+    "TC-T2-01",
+    "TC-T3-03"
+   ],
+   "checks": [
+    "CHK-004",
+    "CHK-009"
+   ],
+   "condition": "en_i=1, clr_i=0, last_o=0 and delta_i=1."
+  },
+  {
+   "id": "COVP-013",
+   "title": "Maximum bound_i=15 trip",
+   "rules": [
+    "TC-T1-01",
+    "TC-T3-01"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003",
+    "CHK-009"
+   ],
+   "condition": "trip_o=1, clr_i=0 and bound_i=15."
+  },
+  {
+   "id": "COVP-014",
+   "title": "Bound 0 (single iteration loop) trip",
+   "rules": [
+    "TC-T3-03",
+    "TC-T2-04"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-009"
+   ],
+   "condition": "trip_o=1, clr_i=0 and bound_i=0."
+  },
+  {
+   "id": "COVP-015",
+   "title": "Loop length N=1",
+   "rules": [
+    "TC-T3-03"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "Trip with no earlier step in this loop (N=1)."
+  },
+  {
+   "id": "COVP-016",
+   "title": "Loop length N=2",
+   "rules": [
+    "TC-T3-03"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "Trip after exactly 1 earlier step in this loop (N=2)."
+  },
+  {
+   "id": "COVP-017",
+   "title": "Typical loop length N=3..8",
+   "rules": [
+    "TC-T3-03",
+    "TC-T2-01"
+   ],
+   "checks": [
+    "CHK-009",
+    "CHK-007"
+   ],
+   "condition": "Trip after 2 to 7 earlier steps in this loop."
+  },
+  {
+   "id": "COVP-018",
+   "title": "Maximum loop length N=16",
+   "rules": [
+    "TC-T3-03",
+    "TC-T2-01"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "Trip after 15 earlier steps (incr 1, bound 15, N=16)."
+  },
+  {
+   "id": "COVP-019",
+   "title": "Cross incr=2 x N=8",
+   "rules": [
+    "TC-T3-03",
+    "TC-T3-01"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "Trip with delta_i=2, bound_i=14 after 7 earlier steps."
+  },
+  {
+   "id": "COVP-020",
+   "title": "Cross incr=3 x N=6",
+   "rules": [
+    "TC-T3-03",
+    "TC-T3-01"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "Trip with delta_i=3, bound_i=15 after 5 earlier steps."
+  },
+  {
+   "id": "COVP-021",
+   "title": "Cross incr=5 x N=4",
+   "rules": [
+    "TC-T3-03",
+    "TC-T3-01"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "Trip with delta_i=5, bound_i=15 after 3 earlier steps."
+  },
+  {
+   "id": "COVP-022",
+   "title": "Cross maximum incr=15 x N=2",
+   "rules": [
+    "TC-T3-03",
+    "TC-T3-01"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "Trip with delta_i=15, bound_i=15 after 1 earlier step."
+  },
+  {
+   "id": "COVP-023",
+   "title": "Loop with en_i always high ends in trip",
+   "rules": [
+    "TC-T2-02",
+    "TC-T1-01"
+   ],
+   "checks": [
+    "CHK-007"
+   ],
+   "condition": "Trip after at least 2 earlier steps and no en_i=0 cycle in this loop."
+  },
+  {
+   "id": "COVP-024",
+   "title": "Loop with en_i gaps ends in trip",
+   "rules": [
+    "TC-T2-02",
+    "TC-T2-04"
+   ],
+   "checks": [
+    "CHK-008"
+   ],
+   "condition": "Trip in a loop that had at least one en_i=0 cycle."
+  },
+  {
+   "id": "COVP-025",
+   "title": "Several trips without reset",
+   "rules": [
+    "TC-T1-01",
+    "TC-T2-05"
+   ],
+   "checks": [
+    "CHK-007",
+    "CHK-003"
+   ],
+   "condition": "Third (or later) trip since reset/clear."
+  },
+  {
+   "id": "COVP-026",
+   "title": "Step after long en_i gap (3+ cycles)",
+   "rules": [
+    "TC-T2-02"
+   ],
+   "checks": [
+    "CHK-005",
+    "CHK-008"
+   ],
+   "condition": "en_i=1 after 3 or more cycles in a row with en_i=0."
+  },
+  {
+   "id": "COVP-027",
+   "title": "Reset in the middle of a loop",
+   "rules": [
+    "TC-T2-01"
+   ],
+   "checks": [
+    "CHK-006",
+    "CHK-010"
+   ],
+   "condition": "First cycle after reset, q_o=0, and q_o before reset was not 0."
+  },
+  {
+   "id": "COVP-028",
+   "title": "Reset during last iteration",
+   "rules": [
+    "TC-T2-03"
+   ],
+   "checks": [
+    "CHK-006",
+    "CHK-010"
+   ],
+   "condition": "First cycle after reset, and last_o was 1 before reset with q_o not 0."
+  },
+  {
+   "id": "COVP-029",
+   "title": "Step right after reset release",
+   "rules": [
+    "TC-T2-01",
+    "TC-T2-02"
+   ],
+   "checks": [
+    "CHK-006",
+    "CHK-010"
+   ],
+   "condition": "First cycle after reset with en_i=1 and clr_i=0."
+  },
+  {
+   "id": "COVP-030",
+   "title": "Back-to-back trips",
+   "rules": [
+    "TC-T1-01",
+    "TC-T2-04"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "trip_o=1 now and in the previous cycle, no clear."
+  }
+ ],
+ "status": "lint_clean",
+ "attempts": 1,
+ "problems": [],
+ "lint_errors": "",
+ "usage": {
+  "calls": 1,
+  "cached": 0,
+  "cost_usd": 0.1196,
+  "input_tokens": 2,
+  "output_tokens": 10445,
+  "cache_creation_input_tokens": 3674,
+  "cache_read_input_tokens": 718
+ },
+ "prompt_version": "cov-v2"
+}

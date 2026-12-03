@@ -83,6 +83,21 @@ class DemoTest(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_replay_keeps_the_recorded_mode(self):
+        # c_pcpi_mul ran unreviewed (nnc run, ROADMAP 30): its contract is replayed past G1 as it was made;
+        # sync_fifo's was made with G1 approved and is replayed gated
+        from unittest import mock
+        from nnc import flow
+        from nnc.project import Design
+        seen = {}
+
+        def fake(d, o, a, b):
+            seen[d.name] = o.unreviewed
+        with mock.patch.object(flow, "run_flow", side_effect=fake):
+            for name in ("c_pcpi_mul", "sync_fifo"):
+                demo._replay_stage(Design.open(ROOT / "designs" / name), "contract")
+        self.assertEqual(seen, {"c_pcpi_mul": True, "sync_fifo": False})
+
     def test_primary_run_of_the_committed_designs(self):
         self.assertEqual(demo.primary_run(ROOT / "designs" / "ot_gpio")[0], "base.s1")
         self.assertEqual(demo.primary_run(ROOT / "designs" / "sync_fifo")[1:], (".", 1))

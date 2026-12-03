@@ -428,7 +428,7 @@ class CoverageClosureTest(unittest.TestCase):
         cmd = sim.scope_command("m_top", [Path("a_pkg.sv"), Path("m_top.sv")], {"W": 4}, {"defines": ["SYN"]})
         self.assertIn("--json-only", cmd)
         self.assertIn("--top-module m_top -GW=4 +define+SYN +incdir+rtl rtl/a_pkg.sv rtl/m_top.sv", cmd)
-        self.assertIn("read_verilog -sv -DSYN -Irtl rtl/a_pkg.sv rtl/m_top.sv; hierarchy -top m_top -chparam W 4; "
+        self.assertIn("read_verilog -sv -DSYN -Irtl rtl/a_pkg.sv rtl/m_top.sv; chparam -set W 4 m_top; hierarchy -top m_top; "
                       "proc; flatten; opt; write_json nnc_scope/const.json", cmd)
         slang = sim.scope_command("m_top", [Path("m_top.sv")], {"W": 4}, None, "slang")
         self.assertIn("read_slang  -I rtl --top m_top -G W=4 rtl/m_top.sv; hierarchy -top m_top; proc", slang)

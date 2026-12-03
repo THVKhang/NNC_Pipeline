@@ -316,6 +316,63 @@ class AdaptWorkspaceTest(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_enum_default_is_named(self):
+        # cc_lzc (ROADMAP 30.1): the interface must say which enum member the default is
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            write(tmp, "p.sv", "package p; typedef enum logic { TRAIL = 1'b0, LEAD = 1'b1 } mode_e;\n"
+                               "typedef enum { A, B, C = 5, D } other_e; endpackage\n")
+            write(tmp, "t.sv", "module t import p::*; #(parameter int W = 2, // c\n parameter mode_e Mode = LEAD,\n"
+                               " parameter p::other_e O = D) (input logic [W-1:0] i); endmodule\n")
+            files = [tmp / "p.sv", tmp / "t.sv"]
+            self.assertEqual(adapt.enum_default(files, "t", "Mode", 1), "LEAD")
+            self.assertEqual(adapt.enum_default(files, "t", "Mode", 0), "TRAIL")
+            self.assertEqual(adapt.enum_default(files, "t", "O", 6), "D")
+            self.assertIsNone(adapt.enum_default(files, "t", "W", 2))
+            md = adapt.interface_md("t", "t", [], [{"name": "Mode", "value": 1, "width": 1, "enum": True,
+                                                     "value_name": "LEAD"}], None, None)
+            self.assertIn("`Mode` (an enum; its default is `LEAD` (value 1))", md)
+            self.assertIn("| Mode | LEAD |", md)
+            # the contract reads it back from the document, and the plan and the test writer are told
+            from nnc.contract import _iface_text, extract_interface
+            from nnc.ingest import build_index
+            port = [{"name": "i", "direction": "input", "kind": "vector", "width": 2, "fields": [], "type": "logic"}]
+            write(tmp, "d/spec/t_interface.md", adapt.interface_md(
+                "t", "t", port, [{"name": "W", "value": 2, "width": 32, "enum": False},
+                                 {"name": "Mode", "value": 1, "width": 1, "enum": True, "value_name": "LEAD"}],
+                None, None))
+            iface = extract_interface(build_index(tmp / "d" / "spec" / "t_interface.md"), top="t")
+            self.assertEqual(iface["fixed_parameters"], [{"name": "Mode", "value": "LEAD"}])
+            self.assertIn("Fixed parameters (not set by the verification; every run elaborates this value): Mode=LEAD",
+                          _iface_text(iface, "t"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_headers_keep_their_folder(self):
+        # `include "cc/asserts.svh"` (common_cells, ROADMAP 30.1): the copy must still resolve from rtl/
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            write(tmp, "d/rtl/top.sv", '`include "cc/asserts.svh"\nmodule top (input clk); endmodule\n')
+            write(tmp, "inc/cc/asserts.svh", '`include "cc/deep/more.svh"\n')
+            write(tmp, "inc/cc/deep/more.svh", "// more\n")
+            (tmp / "d" / "spec").mkdir()
+            col = intake.collect(tmp / "d" / "rtl", [tmp / "inc"], "top")
+            self.assertEqual(col["missing_includes"], [])
+            ports = [{"name": "clk", "direction": "input", "kind": "vector", "width": 1, "fields": [], "type": "logic"}]
+            rep = {"collect": col, "ports": ports, "parameters": [], "structure": None, "spec": None}
+            rep.update(intake.assess(col, {"lint": 0, "json": 0, "yosys": 0, "slang": 0}, ports, None, None))
+            adapt.adapt(tmp / "d", rep, spec_name=None)
+            self.assertTrue((tmp / "d" / "rtl" / "cc" / "asserts.svh").is_file())
+            self.assertTrue((tmp / "d" / "rtl" / "cc" / "deep" / "more.svh").is_file())
+            again = intake.collect(tmp / "d" / "rtl", [], "top")          # the adapted workspace, no library
+            self.assertEqual(again["missing_includes"], [])
+            # and the tool hosts get the headers with their folders (sim, mutation, CDC, formal, kits)
+            staged = sim.rtl_headers(sim.rtl_files(tmp / "d" / "rtl"))
+            self.assertEqual(sorted(staged), ["rtl/cc/asserts.svh", "rtl/cc/deep/more.svh"])
+            self.assertIn("src/cc/asserts.svh", sim.rtl_headers(sim.rtl_files(tmp / "d" / "rtl"), "src"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
 
 class CorpusTest(unittest.TestCase):
     def rows(self):

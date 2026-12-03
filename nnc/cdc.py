@@ -392,8 +392,11 @@ def yosys_script(top: str, srcs: list[str], params: dict, defines: list[str], fr
                 + " ".join(srcs))
         hier = f"hierarchy -top {top}"
     else:
-        read = f"read_verilog -sv {ydefs} -Irtl " + " ".join(srcs)
-        hier = f"hierarchy -top {top}" + "".join(f" -chparam {k} {v}" for k, v in params.items())
+        # chparam -set, not hierarchy -chparam: the latter trips an internal assertion of Yosys when the top
+        # passes the parameter to a parameterised child (common_cells cc_trip_counter, ROADMAP 30.1)
+        read = f"read_verilog -sv {ydefs} -Irtl " + " ".join(srcs) + "".join(
+            f"\nchparam -set {k} {v} {top}" for k, v in params.items())
+        hier = f"hierarchy -top {top}"
     return f"{read}\n{hier}\nproc\nflatten\nmemory\nopt_clean\nwrite_json nnc_cdc.json\n"
 
 
@@ -402,7 +405,8 @@ def run(host, contract: dict, rtl: list, configs: list[dict], defines: list[str]
     """Elaborate each configuration ({"name", "params": full parameter values, "async_inputs"}) on the tool
     host and analyse it. Returns [{"config", "params", "result"}]."""
     import json
-    files: dict[str, object] = {f"rtl/{f.name}": f for f in rtl}
+    from nnc.sim import rtl_headers
+    files: dict[str, object] = {**rtl_headers(rtl), **{f"rtl/{f.name}": f for f in rtl}}
     srcs = [f"rtl/{f.name}" for f in rtl if f.suffix in (".sv", ".v")]
     lines = []
     for i, c in enumerate(configs):

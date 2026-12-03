@@ -338,6 +338,17 @@ lên GHCR mỗi lần push lên main (làm từ giai đoạn 22), nên image m�
 | 30.2 | Với mỗi module, cài 3–5 lỗi (`nnc inject`) và đo flow bắt được bao nhiêu. | Bảng tỉ lệ bắt lỗi. |
 | 30.3 | Sửa các lỗi flow mà 30.1 và 30.2 tìm ra, rồi chạy lại bằng replay. | Unit test cho mỗi lỗi đã sửa. |
 
+**Trạng thái (2026-12-03).** 30.1–30.3 xong, với 3 module (người dùng đồng ý chạy agent thật):
+- c_lzc (common_cells `cc_lzc`), c_trip_counter (common_cells `cc_trip_counter`), c_pcpi_mul (picorv32
+  `picorv32_pcpi_mul`). Chạy bằng `nnc run` qua inbox, không duyệt gate (UNREVIEWED), không sửa tay. Tổng chi phí
+  agent 5,36 USD (1,79 + 1,29 + 2,28), dưới trần 5 + 5 + 12 USD.
+- 30.2: cài 10 lỗi RTL, bắt được 9. Lỗi không bắt được (`clr_i` bị bỏ qua) nằm ở phần spec không nói tới.
+- 30.3: 6 lỗi của flow đã sửa, mỗi lỗi có unit test: header trong thư mục con bị `adapt` chép phẳng; header không
+  được gửi sang máy chạy công cụ; giá trị mặc định của tham số enum không có trong tài liệu interface (contract phải
+  đoán, và đoán sai); `hierarchy -chparam` làm Yosys lỗi nội bộ (dùng `chparam -set`); bản ghi `adapt` và
+  `gen_env.json` ghi đường dẫn tuyệt đối của máy (11 file `gen_env.json` cũ đã sửa); `nnc demo --replay` phát lại
+  contract ở chế độ có gate dù bản ghi làm ở chế độ không duyệt. Replay cả 3 thiết kế: SAME. Chi tiết: EVALUATION §19.
+
 ### Việc nhỏ, làm khi rảnh (không tốn tiền)
 
 - Coverage expression còn lại (sau 24.6): term gọi hàm (`mubi4_*`), biến vòng lặp, mảng RACL.

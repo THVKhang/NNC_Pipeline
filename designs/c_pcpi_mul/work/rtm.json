@@ -1,0 +1,879 @@
+[
+ {
+  "rule": "PM-T1.1.1.2-01",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1.1.2",
+  "sentences": [
+   "T1.1.1.2:s1"
+  ],
+  "strength": "MUST",
+  "statement": "Setting ENABLE_MUL internally enables PCPI and instantiates the picorv32_pcpi_mul core implementing the MUL[H[SU|U]] instructions.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1.1.2-01",
+   "reason": "not_applicable_to_dut",
+   "note": "ENABLE_MUL is a parameter of the picorv32 top, not of this DUT. CHK-003 to CHK-006 verify the MUL[H[SU|U]] functionality of this core."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "PM-T1.1.1.2-02",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1.1.2",
+  "sentences": [
+   "T1.1.1.2:s2",
+   "T1.1.1.3:s2"
+  ],
+  "strength": "MUST_NOT",
+  "statement": "The external PCPI interface must not be functional unless ENABLE_PCPI is also set, even when ENABLE_MUL or ENABLE_FAST_MUL internally enables PCPI.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1.1.2-02",
+   "reason": "not_applicable_to_dut",
+   "note": "ENABLE_PCPI and the gating of the external interface belong to the picorv32 CPU top."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "PM-T1.1.1.3-01",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1.1.3",
+  "sentences": [
+   "T1.1.1.3:s1"
+  ],
+  "strength": "MUST",
+  "statement": "Setting ENABLE_FAST_MUL internally enables PCPI and instantiates the picorv32_pcpi_fast_mul core implementing the MUL[H[SU|U]] instructions.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1.1.3-01",
+   "reason": "not_applicable_to_dut",
+   "note": "Concerns ENABLE_FAST_MUL and picorv32_pcpi_fast_mul, which is a different core."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "PM-T1.1.1.3-02",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1.1.3",
+  "sentences": [
+   "T1.1.1.3:s3"
+  ],
+  "strength": "MUST",
+  "statement": "When both ENABLE_MUL and ENABLE_FAST_MUL are set, ENABLE_MUL is ignored and the fast multiplier core is instantiated.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1.1.3-02",
+   "reason": "static_or_structural",
+   "note": "Choosing which core is instantiated in the CPU top is an elaboration/structure property."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "PM-T1.1.1.3-03",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1.1.3",
+  "sentences": [
+   "T1.1.1.3:s4"
+  ],
+  "strength": "MUST",
+  "statement": "With ENABLE_MUL, a MUL instruction executes in 40 cycles and a MULH[SU|U] instruction executes in 72 cycles.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1.1.3-03",
+   "reason": "not_observable_at_interface",
+   "note": "The 40/72 cycle counts are full-CPU instruction execution times. They include fetch/decode overhead that is not visible at this DUT's ports. CHK-008 records DUT latency only for information."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "PM-T1.1-01",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s3"
+  ],
+  "strength": "MUST",
+  "statement": "The PicoRV32 core asserts pcpi_valid and outputs the instruction word on pcpi_insn when an unsupported instruction is encountered with PCPI activated.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1-01",
+   "reason": "not_applicable_to_dut",
+   "note": "Binds the master (CPU). Used as the stimulus constraint in CHK-003 to CHK-009: pcpi_valid and pcpi_insn are driven together."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "PM-T1.1-02",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s3"
+  ],
+  "strength": "MUST",
+  "statement": "The PicoRV32 core decodes the rs1 and rs2 fields and outputs the values of those registers on pcpi_rs1 and pcpi_rs2 while pcpi_valid is asserted.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1-02",
+   "reason": "not_applicable_to_dut",
+   "note": "Binds the master. Used as a stimulus constraint: pcpi_rs1 and pcpi_rs2 stay valid and stable while pcpi_valid=1, until pcpi_ready."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "PM-T1.1-04",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s4"
+  ],
+  "strength": "MUST",
+  "statement": "An external PCPI core that executes the instruction asserts pcpi_ready when execution of the instruction is finished.",
+  "checks": [
+   "CHK-003",
+   "CHK-004",
+   "CHK-005",
+   "CHK-006",
+   "CHK-008",
+   "CHK-009"
+  ],
+  "check_status": {
+   "CHK-003": "PASS",
+   "CHK-004": "PASS",
+   "CHK-005": "PASS",
+   "CHK-006": "PASS",
+   "CHK-008": "PASS",
+   "CHK-009": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 9,
+   "killed": 9,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "PM-T1.1-05",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s5"
+  ],
+  "strength": "MAY",
+  "statement": "A PCPI core may optionally write a result value to pcpi_rd and assert pcpi_wr when completing the instruction.",
+  "checks": [
+   "CHK-002",
+   "CHK-003",
+   "CHK-004",
+   "CHK-005",
+   "CHK-006"
+  ],
+  "check_status": {
+   "CHK-002": "PASS",
+   "CHK-003": "PASS",
+   "CHK-004": "PASS",
+   "CHK-005": "PASS",
+   "CHK-006": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 2,
+   "killed": 2,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "PM-T1.1-06",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s6"
+  ],
+  "strength": "MUST",
+  "statement": "The PicoRV32 core decodes the rd field of the instruction and writes the value from pcpi_rd to that register.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1-06",
+   "reason": "not_applicable_to_dut",
+   "note": "Register-file writeback is done by the CPU. The DUT side (pcpi_rd and pcpi_wr) is checked in CHK-002 to CHK-006."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "PM-T1.1-07",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s7"
+  ],
+  "strength": "MUST",
+  "statement": "If no PCPI core acknowledges the instruction within 16 clock cycles of pcpi_valid, the core raises an illegal instruction exception and calls the interrupt handler.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1-07",
+   "reason": "not_applicable_to_dut",
+   "note": "The illegal-instruction exception is raised by the CPU. The DUT's non-acknowledge of unsupported instructions is checked in CHK-009."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "PM-T1.1-08",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s8"
+  ],
+  "strength": "SHOULD",
+  "statement": "A PCPI core needing more than a couple of cycles should assert pcpi_wait as soon as the instruction has been decoded successfully.",
+  "checks": [
+   "CHK-008",
+   "CHK-009"
+  ],
+  "check_status": {
+   "CHK-008": "PASS",
+   "CHK-009": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 5,
+   "killed": 5,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "PM-T1.1-09",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s8"
+  ],
+  "strength": "SHOULD",
+  "statement": "A PCPI core that asserted pcpi_wait should keep pcpi_wait asserted until it asserts pcpi_ready.",
+  "checks": [
+   "CHK-001",
+   "CHK-008"
+  ],
+  "check_status": {
+   "CHK-001": "FAIL",
+   "CHK-008": "PASS"
+  },
+  "status": "FAILED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 1,
+   "killed": 1,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "PM-T1.1-10",
+  "spec_refs": [],
+  "doc": "c_pcpi_mul_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s9"
+  ],
+  "strength": "MUST_NOT",
+  "statement": "The PicoRV32 core must not raise an illegal instruction exception for an instruction while pcpi_wait is asserted by a PCPI core.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "PM-T1.1-10",
+   "reason": "covered_by_other_check",
+   "note": "CPU-side behavior. The DUT obligation (pcpi_wait asserted within 16 cycles) is checked in CHK-008."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.1-01",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s2"
+  ],
+  "strength": "MUST",
+  "statement": "mul multiplies XLEN-bit rs1 by XLEN-bit rs2 and writes the lower XLEN bits of the product to the destination register.",
+  "checks": [
+   "CHK-002",
+   "CHK-003",
+   "CHK-007"
+  ],
+  "check_status": {
+   "CHK-002": "PASS",
+   "CHK-003": "PASS",
+   "CHK-007": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 8,
+   "killed": 7,
+   "survived": [
+    "M05"
+   ],
+   "claimed_equivalent": [
+    "M05"
+   ],
+   "score": 87.5,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "RVM-T1.1-02",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s2"
+  ],
+  "strength": "MUST",
+  "statement": "mulh writes the upper XLEN bits of the full 2×XLEN-bit signed×signed product of rs1 and rs2 to the destination register.",
+  "checks": [
+   "CHK-002",
+   "CHK-004",
+   "CHK-007"
+  ],
+  "check_status": {
+   "CHK-002": "PASS",
+   "CHK-004": "PASS",
+   "CHK-007": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 9,
+   "killed": 8,
+   "survived": [
+    "M05"
+   ],
+   "claimed_equivalent": [
+    "M05"
+   ],
+   "score": 88.9,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "RVM-T1.1-03",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s2"
+  ],
+  "strength": "MUST",
+  "statement": "mulhu writes the upper XLEN bits of the full 2×XLEN-bit unsigned×unsigned product of rs1 and rs2 to the destination register.",
+  "checks": [
+   "CHK-002",
+   "CHK-005",
+   "CHK-007"
+  ],
+  "check_status": {
+   "CHK-002": "PASS",
+   "CHK-005": "PASS",
+   "CHK-007": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 9,
+   "killed": 8,
+   "survived": [
+    "M05"
+   ],
+   "claimed_equivalent": [
+    "M05"
+   ],
+   "score": 88.9,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "RVM-T1.1-04",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s2"
+  ],
+  "strength": "MUST",
+  "statement": "mulhsu writes the upper XLEN bits of the full 2×XLEN-bit product of signed rs1 by unsigned rs2 to the destination register.",
+  "checks": [
+   "CHK-002",
+   "CHK-006",
+   "CHK-007"
+  ],
+  "check_status": {
+   "CHK-002": "PASS",
+   "CHK-006": "PASS",
+   "CHK-007": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 5,
+   "killed": 4,
+   "survived": [
+    "M05"
+   ],
+   "claimed_equivalent": [
+    "M05"
+   ],
+   "score": 80.0,
+   "meets_threshold": false
+  }
+ },
+ {
+  "rule": "RVM-T1.1-05",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s3"
+  ],
+  "strength": "SHOULD",
+  "statement": "Software should use the sequence mulh rdh,rs1,rs2 followed by mul rdl,rs1,rs2.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.1-05",
+   "reason": "design_guideline",
+   "note": "Software code-sequence advice. CHK-007 exercises the sequence."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.1-06",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s3"
+  ],
+  "strength": "MAY",
+  "statement": "mulhu or mulhsu may be used instead of mulh in the recommended high/low multiply sequence when appropriate.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.1-06",
+   "reason": "design_guideline",
+   "note": "Software advice. CHK-007 randomizes MULH, MULHU and MULHSU."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.1-07",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s4"
+  ],
+  "strength": "MUST",
+  "statement": "The source register specifiers rs1 and rs2 must appear in the same order in both instructions of the high/low multiply sequence.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.1-07",
+   "reason": "design_guideline",
+   "note": "Software constraint. Applied as a stimulus constraint in CHK-007."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.1-08",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s4"
+  ],
+  "strength": "MUST_NOT",
+  "statement": "In the high/low multiply sequence, rdh must not be the same register as rs1 or rs2.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.1-08",
+   "reason": "design_guideline",
+   "note": "Software constraint. Applied as a stimulus constraint in CHK-007."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.1-09",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s5"
+  ],
+  "strength": "MAY",
+  "statement": "Microarchitectures may fuse the mulh/mul sequence into a single multiply operation instead of performing two separate multiplies.",
+  "checks": [
+   "CHK-007"
+  ],
+  "check_status": {
+   "CHK-007": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.1-10",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s7"
+  ],
+  "strength": "MUST",
+  "statement": "mulw multiplies the lower 32 bits of the source registers and writes the sign extension of the lower 32 bits of the result to the destination register.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.1-10",
+   "reason": "not_applicable_to_dut",
+   "note": "mulw is RV64-only; this DUT is 32-bit."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.1-11",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s8"
+  ],
+  "strength": "MUST",
+  "statement": "Signed arguments must be proper 32-bit signed values and unsigned arguments must have their upper 32 bits clear.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.1-11",
+   "reason": "not_applicable_to_dut",
+   "note": "RV64 software rule."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-01",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s2"
+  ],
+  "strength": "MUST",
+  "statement": "div and divu perform XLEN-bit signed and unsigned integer division of rs1 by rs2 respectively, rounding towards zero.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-01",
+   "reason": "not_applicable_to_dut",
+   "note": "Division is implemented by picorv32_pcpi_div, not by this DUT. CHK-009 checks that DIV/DIVU are not acknowledged."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-02",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s2"
+  ],
+  "strength": "MUST",
+  "statement": "rem and remu return the remainder of the corresponding signed and unsigned division of rs1 by rs2.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-02",
+   "reason": "not_applicable_to_dut",
+   "note": "Remainder is not implemented by this DUT. CHK-009 checks that REM/REMU are not acknowledged."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-03",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s3"
+  ],
+  "strength": "MUST",
+  "statement": "The sign of a nonzero rem result equals the sign of the dividend.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-03",
+   "reason": "not_applicable_to_dut",
+   "note": "Division feature is not present in this DUT."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-04",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s4"
+  ],
+  "strength": "MUST",
+  "statement": "Results satisfy dividend = divisor × quotient + remainder.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-04",
+   "reason": "not_applicable_to_dut",
+   "note": "Division feature is not present in this DUT."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-05",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s5"
+  ],
+  "strength": "SHOULD",
+  "statement": "Software should use div rdq,rs1,rs2 followed by rem rdr,rs1,rs2; divu and remu may be used if appropriate.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-05",
+   "reason": "design_guideline",
+   "note": "Software sequence advice, and division is not present in this DUT."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-06",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s6"
+  ],
+  "strength": "MUST_NOT",
+  "statement": "In the quotient/remainder sequence, rdq must not be the same register as rs1 or rs2.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-06",
+   "reason": "design_guideline",
+   "note": "Software constraint for the division sequence."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-07",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s7"
+  ],
+  "strength": "MAY",
+  "statement": "Microarchitectures may fuse the div/rem sequence into a single divide operation instead of performing two separate divides.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-07",
+   "reason": "not_applicable_to_dut",
+   "note": "Division fusion; there is no divider in this DUT."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-08",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s8"
+  ],
+  "strength": "MUST",
+  "statement": "divw and divuw divide the lower 32 bits of rs1 by the lower 32 bits of rs2 (signed/unsigned), placing the 32-bit quotient sign-extended to 64 bits in rd.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-08",
+   "reason": "not_applicable_to_dut",
+   "note": "RV64-only division instructions."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-09",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s8",
+   "T1.2:s9"
+  ],
+  "strength": "MUST",
+  "statement": "remw and remuw return the signed and unsigned 32-bit remainder, always sign-extended to 64 bits, including on a divide by zero.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-09",
+   "reason": "not_applicable_to_dut",
+   "note": "RV64-only remainder instructions."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-10",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s11",
+   "T1.2:s16",
+   "T1.2:s17"
+  ],
+  "strength": "MUST",
+  "statement": "Division by zero returns a quotient with all bits set (2^L-1 for divu/divuw, −1 for div/divw) and a remainder equal to the dividend.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-10",
+   "reason": "not_applicable_to_dut",
+   "note": "Division by zero; there is no divider in this DUT."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVM-T1.2-11",
+  "spec_refs": [],
+  "doc": "riscv_m_extension.adoc",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s12",
+   "T1.2:s13",
+   "T1.2:s16",
+   "T1.2:s18"
+  ],
+  "strength": "MUST",
+  "statement": "Signed division overflow returns a quotient equal to the dividend -2^(L-1) for div/divw and a remainder of zero for rem/remw.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVM-T1.2-11",
+   "reason": "not_applicable_to_dut",
+   "note": "Signed division overflow; there is no divider in this DUT."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVL-T1-01",
+  "spec_refs": [],
+  "doc": "riscv_rv32m_listing.adoc",
+  "section": "T1",
+  "sentences": [
+   "T1:s11"
+  ],
+  "strength": "SHOULD_NOT",
+  "statement": "Custom instruction-set extensions should avoid using major opcodes marked _reserved_, as these might be used by future standard extensions.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVL-T1-01",
+   "reason": "design_guideline",
+   "note": "ISA opcode-allocation advice for extension designers. Nothing to observe in simulation."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RVL-T1-03",
+  "spec_refs": [],
+  "doc": "riscv_rv32m_listing.adoc",
+  "section": "T1",
+  "sentences": [
+   "T1:s12"
+  ],
+  "strength": "SHOULD",
+  "statement": "Custom instruction-set extensions within the base 32-bit instruction format should use the major opcodes _custom-0_ through _custom-3_.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RVL-T1-03",
+   "reason": "design_guideline",
+   "note": "ISA opcode-allocation advice for extension designers. Nothing to observe in simulation."
+  },
+  "mutation": null
+ }
+]

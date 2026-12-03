@@ -1,0 +1,545 @@
+{
+ "design": "c_pcpi_mul",
+ "date": "2026-12-03T13:29:10+00:00",
+ "gates": [
+  {
+   "gate": "G1_rules",
+   "state": "PENDING",
+   "detail": "artifacts ready for review"
+  },
+  {
+   "gate": "G2_contract",
+   "state": "BLOCKED",
+   "detail": "needs G1_rules approved"
+  },
+  {
+   "gate": "G3_verif_sources",
+   "state": "BLOCKED",
+   "detail": "needs G2_contract approved"
+  },
+  {
+   "gate": "G4_signoff",
+   "state": "BLOCKED",
+   "detail": "needs G3_verif_sources approved"
+  }
+ ],
+ "unreviewed_gates": [
+  "G1_rules",
+  "G2_contract",
+  "G3_verif_sources"
+ ],
+ "rules": {
+  "total": 38,
+  "by_status": {
+   "FAILED": 1,
+   "NOT_VERIFIED_BY_SIM": 29,
+   "VERIFIED": 8
+  }
+ },
+ "checks": {
+  "total": 9,
+  "by_status": {
+   "FAIL": 1,
+   "PASS": 8
+  },
+  "detail": {
+   "CHK-001": {
+    "status": "FAIL",
+    "hits": 403232,
+    "fails": 4816,
+    "first_fail_time": 460000
+   },
+   "CHK-002": {
+    "status": "PASS",
+    "hits": 7112,
+    "fails": 0
+   },
+   "CHK-003": {
+    "status": "PASS",
+    "tests": [
+     "test_chk_003_mul_low",
+     "test_regression_random"
+    ]
+   },
+   "CHK-004": {
+    "status": "PASS",
+    "tests": [
+     "test_chk_004_mulh_signed"
+    ]
+   },
+   "CHK-005": {
+    "status": "PASS",
+    "tests": [
+     "test_chk_005_mulhu_unsigned"
+    ]
+   },
+   "CHK-006": {
+    "status": "PASS",
+    "tests": [
+     "test_chk_006_mulhsu_mixed"
+    ]
+   },
+   "CHK-007": {
+    "status": "PASS",
+    "tests": [
+     "test_chk_007_high_low_sequence"
+    ]
+   },
+   "CHK-008": {
+    "status": "PASS",
+    "tests": [
+     "test_chk_008_wait_handshake"
+    ]
+   },
+   "CHK-009": {
+    "status": "PASS",
+    "tests": [
+     "test_chk_009_non_mul_ignored",
+     "test_regression_random"
+    ]
+   }
+  }
+ },
+ "simulation": {
+  "status": "ran",
+  "seed": 1,
+  "params": {
+   "STEPS_AT_ONCE": 1,
+   "CARRY_CHAIN": 4
+  },
+  "tests": {
+   "pass": 8
+  },
+  "integration": {
+   "ok": true,
+   "issues": []
+  },
+  "coverage": {
+   "status": "measured",
+   "metric": "line",
+   "hit": 82,
+   "total": 85,
+   "percent": 96.5,
+   "files": {
+    "picorv32.v": {
+     "hit": 82,
+     "total": 85
+    }
+   },
+   "executed_lines": {
+    "picorv32.v": "2201,2203-2210,2212-2216,2218-2219,2221-2225,2227-2232,2236-2237,2240-2245,2249-2253,2255-2257,2261-2266,2268-2269,2273-2276,2278-2280,2282,2284-2285,2287,2289-2297,2299-2302,2307-2313"
+   },
+   "metrics": {
+    "line": {
+     "hit": 82,
+     "total": 85,
+     "percent": 96.5,
+     "files": {
+      "picorv32.v": {
+       "hit": 82,
+       "total": 85
+      }
+     }
+    },
+    "block": {
+     "hit": 24,
+     "total": 25,
+     "percent": 96.0,
+     "files": {
+      "picorv32.v": {
+       "hit": 24,
+       "total": 25
+      }
+     }
+    },
+    "expression": {
+     "hit": 33,
+     "total": 33,
+     "percent": 100.0,
+     "files": {
+      "picorv32.v": {
+       "hit": 33,
+       "total": 33
+      }
+     }
+    },
+    "toggle": {
+     "hit": 1290,
+     "total": 1290,
+     "percent": 100.0,
+     "files": {
+      "picorv32.v": {
+       "hit": 1290,
+       "total": 1290
+      }
+     }
+    },
+    "functional": {
+     "hit": 5,
+     "total": 31,
+     "percent": 16.1,
+     "files": {
+      "nnc_cov.sv": {
+       "hit": 5,
+       "total": 31
+      }
+     }
+    }
+   },
+   "uncovered": [
+    {
+     "metric": "block",
+     "file": "picorv32.v",
+     "line": 2257,
+     "what": "if",
+     "points": 1,
+     "detail": [
+      "if"
+     ]
+    },
+    {
+     "metric": "line",
+     "file": "picorv32.v",
+     "line": 2258,
+     "what": "",
+     "points": 1,
+     "detail": [
+      ""
+     ]
+    },
+    {
+     "metric": "line",
+     "file": "picorv32.v",
+     "line": 2259,
+     "what": "",
+     "points": 1,
+     "detail": [
+      ""
+     ]
+    },
+    {
+     "metric": "line",
+     "file": "picorv32.v",
+     "line": 2260,
+     "what": "",
+     "points": 1,
+     "detail": [
+      ""
+     ]
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-001",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-002",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-003",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-004",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-010",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-011",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-012",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-013",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-014",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-015",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-016",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-017",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-018",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-019",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-020",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-021",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-022",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-023",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-024",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-025",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-026",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-027",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-028",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-029",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-030",
+     "points": 1,
+     "detail": []
+    },
+    {
+     "metric": "functional",
+     "file": "nnc_cov.sv",
+     "line": 0,
+     "what": "COVP-031",
+     "points": 1,
+     "detail": []
+    }
+   ],
+   "design_scope": {
+    "rule": "left out: never-executed points of package code that the elaborated design does not contain (Verilator instruments every function of an imported package, called or not), and toggles of signal bits that Yosys constant propagation proves constant with the run's parameters, except on signals where the simulator recorded a toggle of such a bit (then the signal counts whole)",
+    "left_out": {
+     "line": 0,
+     "toggle": 296
+    },
+    "scope_conflicts": 0,
+    "signals_kept_whole": [],
+    "all_points": {
+     "block": {
+      "hit": 24,
+      "total": 25,
+      "percent": 96.0
+     },
+     "expression": {
+      "hit": 33,
+      "total": 33,
+      "percent": 100.0
+     },
+     "line": {
+      "hit": 82,
+      "total": 85,
+      "percent": 96.5
+     },
+     "toggle": {
+      "hit": 1290,
+      "total": 1586,
+      "percent": 81.3
+     }
+    }
+   }
+  },
+  "run_set": null
+ },
+ "mutation": {
+  "count": 12,
+  "killed": 11,
+  "survived": 1,
+  "not_compiled": 0,
+  "score": 91.7,
+  "threshold": 85.0,
+  "equivalence": null,
+  "rules_attributed": 8,
+  "rules_below_threshold": [
+   "RVM-T1.1-04"
+  ]
+ },
+ "coverage_closure": {
+  "metric": "line",
+  "target": null,
+  "status": "not_requested",
+  "baseline": {
+   "hit": 82,
+   "total": 85,
+   "percent": 96.5,
+   "files": {
+    "picorv32.v": {
+     "hit": 82,
+     "total": 85
+    }
+   }
+  },
+  "final": {
+   "hit": 82,
+   "total": 85,
+   "percent": 96.5,
+   "files": {
+    "picorv32.v": {
+     "hit": 82,
+     "total": 85
+    }
+   }
+  }
+ },
+ "triage": {
+  "clusters": 1,
+  "analysed": 1
+ },
+ "formal": null,
+ "cdc": {
+  "verdict": "clean",
+  "configurations": 1,
+  "counts": {
+   "DERIVED_CLOCK": 0,
+   "OUTPUT_FROM_OTHER_DOMAIN": 0,
+   "RESET_FROM_OTHER_DOMAIN": 0
+  }
+ },
+ "agent_cost_usd": {
+  "total_usd": 2.2795,
+  "calls": 14,
+  "by_agent": {
+   "A1": 0.1346,
+   "A12": 0.2013,
+   "A2": 0.1209,
+   "A3": 0.0503,
+   "A4": 0.2596,
+   "A5": 0.0279,
+   "A6": 0.2505,
+   "A7": 0.3561,
+   "A9": 0.8784
+  },
+  "failed_usd": 0.0,
+  "failed_calls": 0
+ },
+ "coverage_closure_other": []
+}

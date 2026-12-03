@@ -6,7 +6,7 @@ Phase 21.6 of docs/ROADMAP.md: a blind end-to-end run of the flow on a module of
 
 | File | Path in the source | SHA-256 |
 |---|---|---|
-| `rtl/picorv32.v` | `picorv32.v` | `fd142889e8178ef67f1cff17cb2d18b3adae56fcae2badf7cbcc4c4f5ac7960e` |
+| `rtl/picorv32.v` | `picorv32.v` | `0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622` |
 
 **Specification**: `spec/c_pcpi_div_Design_Specification.md`: Excerpt of README.md, verbatim: lines 84-87, 97-112, 268-272 and 452-485 (the PCPI sentences of the introduction, the module table of picorv32.v, ENABLE_DIV and the PCPI section), under a title line written for NNC Pipeline. The text is unchanged; the first line is a comment naming the source.
 

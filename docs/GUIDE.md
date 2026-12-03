@@ -560,8 +560,8 @@ child processes. The server answers only requests addressed to 127.0.0.1 or loca
 pages; it never runs a committed design again, it only shows it. `GET /api/designs` gives the same numbers as JSON.
 
 **Cost.** Before a run, `nnc run` and the design page give an estimate of the agent cost of the stages it will run,
-from the size of the documents (EVALUATION §18): a range from half to twice the middle value, which held for 10 of
-the 13 committed designs. A design that needs much repair costs more. `--max-cost` (the field next to **Run**,
+from the size of the documents (EVALUATION §18, §19): a range from half to twice the middle value, which held for 12
+of the 16 committed designs. A design that needs much repair costs more. `--max-cost` (the field next to **Run**,
 filled with the high end of the estimate) is a hard cap: before each agent call that the cache cannot answer, the
 runtime checks the cost spent so far, and stops the run (`stopped_budget`) when the cap is reached. Calls already
 started are finished, so the total can pass the cap by the cost of those calls. Run again with a higher cap: the answers
@@ -588,8 +588,8 @@ form từ chính trang của nó; nó không chạy lại thiết kế đã comm
 số dưới dạng JSON.
 
 **Chi phí.** Trước khi chạy, `nnc run` và trang thiết kế cho một ước tính chi phí agent của các bước sẽ chạy, dựa
-trên độ dài tài liệu (EVALUATION §18): một khoảng từ nửa tới gấp đôi giá trị giữa, đúng cho 10/13 thiết kế đã
-commit. Thiết kế phải sửa nhiều sẽ tốn hơn. `--max-cost` (ô cạnh nút **Run**, điền sẵn mức cao của ước tính) là trần
+trên độ dài tài liệu (EVALUATION §18, §19): một khoảng từ nửa tới gấp đôi giá trị giữa, đúng cho 12/16 thiết kế
+đã commit. Thiết kế phải sửa nhiều sẽ tốn hơn. `--max-cost` (ô cạnh nút **Run**, điền sẵn mức cao của ước tính) là trần
 cứng: trước mỗi lần gọi agent mà cache không trả lời được, runtime xem đã tiêu bao nhiêu, và dừng lần chạy
 (`stopped_budget`) khi chạm trần. Các lần gọi đang chạy vẫn chạy xong, nên tổng có thể vượt trần bằng chi phí của chúng. Chạy lại với
 trần cao hơn: câu trả lời đã trả tiền lấy từ cache, và lần chạy đi tiếp từ bước bị dừng. Mọi lần chạy xong được giữ ở

@@ -6,8 +6,8 @@ Phase 21.6 of docs/ROADMAP.md: a blind end-to-end run of the flow on a module of
 
 | File | Path in the source | SHA-256 |
 |---|---|---|
-| `rtl/uart.v` | `rtl/uart.v` | `1c48c2443b644566f4bb3eeb46b5718d3a9e7aec06bf6eb22a7a86e506f5fa00` |
-| `rtl/uart_rx.v` | `rtl/uart_rx.v` | `1ea019ab90010e183aec0f56d245b7987239e17fade9d0a38953eb159c1048e2` |
-| `rtl/uart_tx.v` | `rtl/uart_tx.v` | `4c426fc5d89a71001346c3972b12af75157832df574c0801a8e85c13d6d2cb0d` |
+| `rtl/uart.v` | `rtl/uart.v` | `4f91abcd67ff180afadbad06c3b44d33c9f1d69bfaeae3b5696be112efae35c9` |
+| `rtl/uart_rx.v` | `rtl/uart_rx.v` | `e686104e5ff2d25fa1504e8d08259cef508f2ec9c9e8cfa63364f3fcb39b9f5c` |
+| `rtl/uart_tx.v` | `rtl/uart_tx.v` | `e9559ddebf124f8fbface06bf7091296baa78c7acab95a36b40a919663349d34` |
 
 **Specification**: `spec/c_uart_Design_Specification.md`: Copy of README.md of the repository, whole. The text is unchanged; the first line is a comment naming the source.

@@ -8,6 +8,37 @@ approval is recorded as delegated. See [docs/G4_REVIEW_REQUEST.md](docs/G4_REVIE
 
 ## Unreleased
 
+### Phase 30: new designs with real agents
+- Three modules of the input corpus the flow had not run, through `nnc run` (the inbox), unreviewed, with real
+  agents and no hand edit: c_lzc (common_cells `cc_lzc`), c_trip_counter (common_cells `cc_trip_counter`),
+  c_pcpi_mul (picorv32 `picorv32_pcpi_mul`). Specifications: the documentation a user has (README rows and
+  sections, the module's description comments; the RISC-V M extension for the multiplier). Every intervention is in
+  each design's `work/blind_run.md`. Agent cost 5.36 USD in all, under caps of 5, 5 and 12 USD.
+- Results: c_lzc 2/2 tests, 5/5 checks; c_trip_counter 5/5 tests, 9/10 checks (one assertion failure at a test
+  boundary, triage B); c_pcpi_mul 8/8 tests, 8/9 checks (one assertion failure, triage C: the README does not say
+  when `pcpi_wait` falls; the review had raised it as an open question). Bug benchmark: 9 of 10 hand-written RTL
+  faults caught; the one missed (`clr_i` ignored) is behaviour the specification never mentions.
+- Faults of the flow found and fixed (six), each with a unit test:
+  - `nnc adapt` copied library headers flat into `rtl/`: `` `include "common_cells/assertions.svh" `` no longer
+    resolved. Headers keep their folder.
+  - The RTL's headers were never sent to the tool host (only the filelist): simulation could not build. They are
+    now staged with their folders for simulation, mutation, CDC, formal and the kits (`sim.rtl_headers`).
+  - The interface document said an enum parameter "keeps the default of the RTL" without the value; the contract
+    assumed the other mode and both tests failed. `nnc adapt` now names the default (read from the `typedef enum`)
+    in a "Fixed parameter" table, which the contract reads (`fixed_parameters`) and gives to the contract and test
+    writers. A prose sentence alone was not enough: the agents get the tables.
+  - `hierarchy -top T -chparam P V` made Yosys stop on an internal assertion (cc_trip_counter); CDC, the coverage
+    scope and the UNR proofs now use `chparam -set` before `hierarchy`.
+  - The adaptation record and `gen_env.json` named files by their absolute path on the machine that ran the flow.
+    Both are now relative to the design; the 11 committed `gen_env.json` were corrected.
+  - `nnc demo --replay` replayed the contract gated, so a design run unreviewed (the default of `nnc run`)
+    stopped at G1 and showed DIFFERENT. The replay now uses the mode the record was made in. The three designs
+    replay SAME (intake, kit, CDC, extract, review, contract).
+- NOTICE.md tables gave the SHA-256 of CRLF working copies (Windows), not of the files as git and the source
+  repositories store them; corrected for c_axil_ram, c_pcpi_div and c_uart too, and a unit test checks them.
+- The cost model was refitted with the three designs: the range holds for 12 of 16 (EVALUATION §19).
+- CI: the three kits run in the `kit` job.
+
 ### Phase 29: the dashboard on another machine (Docker, Codespaces)
 - `nnc ui --host 0.0.0.0` listens beyond 127.0.0.1 (in a container, in Codespaces). Then every request needs an
   access token: `--token`, else `NNC_UI_TOKEN`, else a random one, printed in the link at start. Opening the link

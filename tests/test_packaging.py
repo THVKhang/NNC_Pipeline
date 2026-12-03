@@ -34,6 +34,23 @@ class PackageDataTest(unittest.TestCase):
                         f"CHANGELOG.md has no section for {nnc.__version__}")
 
 
+class NoticeTest(unittest.TestCase):
+    def test_notice_hashes_are_those_of_the_files(self):
+        # third-party files copied unchanged: the SHA-256 in NOTICE.md is that of the content (LF line ends, as
+        # git stores it and as the source repository has it), not of a CRLF working copy (ROADMAP 30)
+        import hashlib
+        rows = 0
+        for notice in sorted((ROOT / "designs").glob("*/NOTICE.md")):
+            for rel, want in re.findall(r"^\| `([^`]+)` \| `[^`]*` \| `([0-9a-f]{64})` \|",
+                                        notice.read_text(encoding="utf-8"), flags=re.M):
+                p = notice.parent / rel
+                self.assertTrue(p.is_file(), f"{notice.parent.name}: {rel}")
+                got = hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                self.assertEqual(got, want, f"{notice.parent.name}: {rel}")
+                rows += 1
+        self.assertGreater(rows, 10)
+
+
 class ReadmeTableTest(unittest.TestCase):
     def test_readme_table_matches_the_committed_results(self):
         from nnc import summary

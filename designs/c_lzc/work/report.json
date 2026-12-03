@@ -1,0 +1,323 @@
+{
+ "design": "c_lzc",
+ "date": "2026-12-03T13:20:37+00:00",
+ "gates": [
+  {
+   "gate": "G1_rules",
+   "state": "PENDING",
+   "detail": "artifacts ready for review"
+  },
+  {
+   "gate": "G2_contract",
+   "state": "BLOCKED",
+   "detail": "needs G1_rules approved"
+  },
+  {
+   "gate": "G3_verif_sources",
+   "state": "BLOCKED",
+   "detail": "needs G2_contract approved"
+  },
+  {
+   "gate": "G4_signoff",
+   "state": "BLOCKED",
+   "detail": "needs G3_verif_sources approved"
+  }
+ ],
+ "unreviewed_gates": [
+  "G1_rules",
+  "G2_contract",
+  "G3_verif_sources"
+ ],
+ "rules": {
+  "total": 5,
+  "by_status": {
+   "NOT_VERIFIED_BY_SIM": 1,
+   "VERIFIED": 4
+  }
+ },
+ "checks": {
+  "total": 5,
+  "by_status": {
+   "PASS": 5
+  },
+  "detail": {
+   "CHK-001": {
+    "status": "PASS",
+    "hits": 1244,
+    "fails": 0
+   },
+   "CHK-002": {
+    "status": "PASS",
+    "hits": 576,
+    "fails": 0
+   },
+   "CHK-003": {
+    "status": "PASS",
+    "hits": 576,
+    "fails": 0
+   },
+   "CHK-004": {
+    "status": "PASS",
+    "hits": 1244,
+    "fails": 0
+   },
+   "CHK-005": {
+    "status": "PASS",
+    "tests": [
+     "test_chk_005_exhaustive_sweep",
+     "test_regression_random"
+    ]
+   }
+  }
+ },
+ "simulation": {
+  "status": "ran",
+  "seed": 1,
+  "params": {
+   "Width": 2
+  },
+  "tests": {
+   "pass": 2
+  },
+  "integration": {
+   "ok": true,
+   "issues": []
+  },
+  "coverage": {
+   "status": "measured",
+   "metric": "line",
+   "hit": 14,
+   "total": 14,
+   "percent": 100.0,
+   "files": {
+    "cc_lzc.sv": {
+     "hit": 14,
+     "total": 14
+    }
+   },
+   "executed_lines": {
+    "cc_lzc.sv": "28,30,32,48-50,52,56-58,75-76,102-103"
+   },
+   "metrics": {
+    "line": {
+     "hit": 14,
+     "total": 14,
+     "percent": 100.0,
+     "files": {
+      "cc_lzc.sv": {
+       "hit": 14,
+       "total": 14
+      }
+     }
+    },
+    "block": {
+     "hit": 2,
+     "total": 2,
+     "percent": 100.0,
+     "files": {
+      "cc_lzc.sv": {
+       "hit": 2,
+       "total": 2
+      }
+     }
+    },
+    "expression": {
+     "hit": 7,
+     "total": 9,
+     "percent": 77.8,
+     "files": {
+      "cc_lzc.sv": {
+       "hit": 7,
+       "total": 9
+      }
+     }
+    },
+    "toggle": {
+     "hit": 17,
+     "total": 24,
+     "percent": 70.8,
+     "files": {
+      "cc_lzc.sv": {
+       "hit": 17,
+       "total": 24
+      }
+     }
+    },
+    "functional": {
+     "hit": 18,
+     "total": 18,
+     "percent": 100.0,
+     "files": {
+      "nnc_cov.sv": {
+       "hit": 18,
+       "total": 18
+      }
+     }
+    }
+   },
+   "uncovered": [
+    {
+     "metric": "expression",
+     "file": "cc_lzc.sv",
+     "line": 102,
+     "what": "((NumLevels > 32'h0)==0) => 0",
+     "points": 1,
+     "detail": [
+      "((NumLevels > 32'h0)==0) => 0"
+     ]
+    },
+    {
+     "metric": "expression",
+     "file": "cc_lzc.sv",
+     "line": 103,
+     "what": "((NumLevels > 32'h0)==0) => 0",
+     "points": 1,
+     "detail": [
+      "((NumLevels > 32'h0)==0) => 0"
+     ]
+    },
+    {
+     "metric": "toggle",
+     "file": "cc_lzc.sv",
+     "line": 48,
+     "what": "gen_lzc.index_lut",
+     "points": 3,
+     "detail": [
+      "gen_lzc.index_lut[0][0]:0->1",
+      "gen_lzc.index_lut[0][0]:1->0",
+      "gen_lzc.index_lut[1][0]:1->0"
+     ]
+    },
+    {
+     "metric": "toggle",
+     "file": "cc_lzc.sv",
+     "line": 49,
+     "what": "gen_lzc.sel_nodes",
+     "points": 2,
+     "detail": [
+      "gen_lzc.sel_nodes[1]:0->1",
+      "gen_lzc.sel_nodes[1]:1->0"
+     ]
+    },
+    {
+     "metric": "toggle",
+     "file": "cc_lzc.sv",
+     "line": 50,
+     "what": "gen_lzc.index_nodes",
+     "points": 2,
+     "detail": [
+      "gen_lzc.index_nodes[1][0]:0->1",
+      "gen_lzc.index_nodes[1][0]:1->0"
+     ]
+    }
+   ],
+   "design_scope": {
+    "rule": "left out: never-executed points of package code that the elaborated design does not contain (Verilator instruments every function of an imported package, called or not), and toggles of signal bits that Yosys constant propagation proves constant with the run's parameters, except on signals where the simulator recorded a toggle of such a bit (then the signal counts whole)",
+    "left_out": {
+     "block": 23,
+     "line": 39
+    },
+    "scope_conflicts": 0,
+    "signals_kept_whole": [],
+    "all_points": {
+     "block": {
+      "hit": 2,
+      "total": 25,
+      "percent": 8.0
+     },
+     "expression": {
+      "hit": 7,
+      "total": 9,
+      "percent": 77.8
+     },
+     "line": {
+      "hit": 14,
+      "total": 53,
+      "percent": 26.4
+     },
+     "toggle": {
+      "hit": 17,
+      "total": 24,
+      "percent": 70.8
+     }
+    }
+   }
+  },
+  "run_set": null
+ },
+ "mutation": {
+  "count": 6,
+  "killed": 2,
+  "survived": 4,
+  "not_compiled": 0,
+  "score": 33.3,
+  "threshold": 85.0,
+  "equivalence": null,
+  "rules_attributed": 4,
+  "rules_below_threshold": [
+   "LZ-T1.1-01",
+   "LZ-T1.1-02",
+   "LZ-T1.1-03",
+   "LZ-T1.1-04"
+  ]
+ },
+ "coverage_closure": {
+  "metric": "line",
+  "target": null,
+  "status": "not_requested",
+  "baseline": {
+   "hit": 14,
+   "total": 14,
+   "percent": 100.0,
+   "files": {
+    "cc_lzc.sv": {
+     "hit": 14,
+     "total": 14
+    }
+   }
+  },
+  "final": {
+   "hit": 14,
+   "total": 14,
+   "percent": 100.0,
+   "files": {
+    "cc_lzc.sv": {
+     "hit": 14,
+     "total": 14
+    }
+   }
+  }
+ },
+ "triage": {
+  "clusters": 0,
+  "analysed": null
+ },
+ "formal": null,
+ "cdc": {
+  "verdict": "clean",
+  "configurations": 1,
+  "counts": {
+   "DERIVED_CLOCK": 0,
+   "OUTPUT_FROM_OTHER_DOMAIN": 0,
+   "RESET_FROM_OTHER_DOMAIN": 0
+  }
+ },
+ "agent_cost_usd": {
+  "total_usd": 1.7866,
+  "calls": 17,
+  "by_agent": {
+   "A1": 0.0329,
+   "A12": 0.2456,
+   "A2": 0.0382,
+   "A3": 0.0233,
+   "A4": 0.1593,
+   "A5": 0.0896,
+   "A6": 0.2386,
+   "A7": 0.2533,
+   "A9": 0.7056
+  },
+  "failed_usd": 0.0,
+  "failed_calls": 0
+ },
+ "coverage_closure_other": []
+}
