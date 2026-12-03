@@ -42,6 +42,27 @@ In GitHub Codespaces (*Code → Codespaces → Create*) or VS Code *Reopen in Co
 same image and installs `nnc` from the checked-out sources. To run the agent stages there, install Claude Code
 in the container and log in with your own account; the flow never ships a key.
 
+The dashboard from a container or a codespace:
+
+```bash
+docker run --rm -p 8765:8765 ghcr.io/thvkhang/nnc_pipeline nnc ui --host 0.0.0.0
+#   -> NNC dashboard: http://127.0.0.1:8765/?token=...      open this link once
+docker run --rm -p 8765:8765 -v "$PWD/inbox:/home/nnc/NNC_Pipeline/inbox" -e NNC_UI_TOKEN=my-token \
+    ghcr.io/thvkhang/nnc_pipeline nnc ui --host 0.0.0.0     # your inbox folders, a token you choose
+nnc ui --host 0.0.0.0 --no-browser                         # in a codespace: prints the forwarded address
+```
+
+Listening beyond 127.0.0.1 makes every request need the access token of the printed link. Open the link once: the
+browser keeps the token in a cookie that it sends to this address only. Without it the dashboard answers 403. Keep
+the link private; anyone with it can run and approve. The designs in the image are a copy: mount a folder (`-v`)
+to keep what you run. The agents need Claude Code inside the container; without it, use `replay`.
+
+**VI:** Dashboard từ container hoặc codespace: chạy `nnc ui --host 0.0.0.0` (lệnh ở trên). Khi nghe ngoài 127.0.0.1,
+mọi request cần mã truy cập trong link in ra lúc khởi động. Mở link một lần: trình duyệt giữ mã trong cookie, chỉ
+gửi cho địa chỉ này. Không có mã thì bị 403. Đừng đưa link cho người khác: ai có link cũng chạy và duyệt được. Thiết
+kế trong image chỉ là bản sao: gắn thư mục (`-v`) để giữ lại những gì đã chạy. Muốn dùng agent thì cài Claude Code
+trong container; không có thì dùng `replay`.
+
 What a replay shows and what it does not:
 - The replay of a stage proves that the committed records come from the recorded answers, with nothing edited
   by hand. It compares every record, leaving out only the date, the usage and the designer's decisions on

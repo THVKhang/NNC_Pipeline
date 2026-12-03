@@ -560,7 +560,7 @@ def cmd_run(args) -> int:
 def cmd_ui(args) -> int:
     from nnc import ui
     ui.serve(Path(args.root), Path(args.inbox), port=args.port, open_browser=not args.no_browser,
-             parallel=args.parallel)
+             parallel=args.parallel, host=args.host, token=args.token)
     return 0
 
 
@@ -1064,6 +1064,10 @@ def build_parser() -> argparse.ArgumentParser:
                                   "(http://127.0.0.1:8765)")
     s.add_argument("--inbox", default="inbox", help="folder of the inbox folders (default inbox/)")
     s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--host", default="127.0.0.1",
+                   help="address to listen on (default 127.0.0.1). Another one, such as 0.0.0.0 in a container or "
+                        "Codespaces, makes every request need the access token printed at start")
+    s.add_argument("--token", help="access token for --host (default: NNC_UI_TOKEN, else a random one)")
     s.add_argument("--no-browser", action="store_true", help="do not open the browser")
     s.add_argument("--parallel", type=int, default=1,
                    help="runs at the same time; the others wait in a queue (default 1: each run uses every CPU)")

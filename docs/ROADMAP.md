@@ -324,6 +324,12 @@ ahb2axi_bridge hiện đủ 20 test lỗi; bản đầu bỏ sót `test_regressi
 | 29.2 | Codespaces: `.devcontainer` tự chuyển tiếp cổng 8765. | Kiểm trên CI bằng `devcontainers/ci`. |
 | 29.3 | Đẩy image mới lên GHCR. Đây là việc công khai ra ngoài, nên **hỏi người dùng trước**. | `docker pull` rồi mở dashboard trên một máy khác. |
 
+**Trạng thái (2026-12-03).** 29.1 và 29.2 xong: `nnc ui --host 0.0.0.0` cần mã truy cập (unit test; chạy thử lệnh
+thật trên máy: không mã thì 403, mở link có mã thì vào được, POST không cookie thì 403); job CI `docker` mở dashboard
+trong image, job `devcontainer` mở dashboard trong container phát triển. 29.3: job `docker` của CI vẫn tự đẩy image
+lên GHCR mỗi lần push lên main (làm từ giai đoạn 22), nên image mới có dashboard sau lần push này; chưa kiểm
+`docker pull` trên một máy khác (máy này không chạy Docker Desktop).
+
 ### Giai đoạn 30: đo bằng thiết kế mới, agent thật (tốn tiền, hỏi trước)
 
 | Bước | Việc | Kiểm |

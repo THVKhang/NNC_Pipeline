@@ -8,6 +8,19 @@ approval is recorded as delegated. See [docs/G4_REVIEW_REQUEST.md](docs/G4_REVIE
 
 ## Unreleased
 
+### Phase 29: the dashboard on another machine (Docker, Codespaces)
+- `nnc ui --host 0.0.0.0` listens beyond 127.0.0.1 (in a container, in Codespaces). Then every request needs an
+  access token: `--token`, else `NNC_UI_TOKEN`, else a random one, printed in the link at start. Opening the link
+  once stores the token in a cookie (HttpOnly, SameSite=Strict) and takes it out of the address; a form of another
+  site gets no such cookie, so it cannot post. A token in the address is never taken for a POST. Without the
+  token: 403. Bound to 127.0.0.1, the dashboard keeps the local rule of phase 25 and needs no token.
+- In Codespaces the printed link is the forwarded address (`https://<codespace>-8765.<domain>/?token=...`);
+  `.devcontainer/` forwards port 8765. The image exposes 8765:
+  `docker run --rm -p 8765:8765 ghcr.io/thvkhang/nnc_pipeline nnc ui --host 0.0.0.0`.
+- CI: the `docker` job starts the dashboard in the image, checks 403 without the token, then the home page and
+  sync_fifo's page with it; the `devcontainer` job opens the home page inside the development container.
+- The image the `docker` job pushes to GHCR on each push to main (since phase 22) now has the dashboard.
+
 ### Phase 28: results a reader who is not a verification engineer can follow
 - `nnc/readable.py` (data only; the dashboard renders it). Everything is written by code from the files of
   `work/`; no agent.
