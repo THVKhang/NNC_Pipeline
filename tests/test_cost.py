@@ -78,6 +78,14 @@ class BudgetTest(unittest.TestCase):
             be.run(_task(0), Path(t))                               # cached answers are free, even above the cap
             self.assertEqual(b.spent, 3.0)
 
+    def test_free_backends_are_not_capped(self):
+        with tempfile.TemporaryDirectory() as t:
+            inner = _Inner(0.0)
+            inner.name = "replay"
+            b = Budget(0)
+            CachedBackend(inner, Path(t) / "cache", b).run(_task(1), Path(t))   # a replay costs nothing
+            self.assertEqual((b.refused, inner.calls), (0, 1))
+
     def test_failed_calls_count(self):
         with tempfile.TemporaryDirectory() as t:
             b = Budget(None)

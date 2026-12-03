@@ -13,6 +13,9 @@ from nnc.tools import find_claude
 USAGE_KEYS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 
 
+FREE_BACKENDS = ("replay", "manual")   # never call a model: the cost cap does not stop them
+
+
 class BudgetExceeded(RuntimeError):
     """The cost cap of a run (`nnc run --max-cost`) is reached: no new model call starts."""
 
@@ -61,7 +64,7 @@ class CachedBackend:
         path = self.cache_dir / f"{task.fingerprint()}.json"
         if path.is_file():
             return AgentResult(json.loads(path.read_text(encoding="utf-8")), "cache", None, 0.0, {})
-        if self.budget is not None:
+        if self.budget is not None and getattr(self.backend, "name", "") not in FREE_BACKENDS:
             self.budget.before_call(task.name)
         try:
             res = self.backend.run(task, log_dir)

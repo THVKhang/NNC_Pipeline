@@ -297,6 +297,11 @@ người thật, Claude không ký thay, G4 chỉ do người có chuyên môn k
 | 27.3 | Nút Approve cho G1–G3: bắt buộc nhập tên và ghi chú; hiện các file đã đổi nếu gate STALE. Nút G4 chỉ hiện khi đủ điều kiện sign-off, có cảnh báo rằng đây là chữ ký của người có chuyên môn. Ghi rõ trên trang: phê duyệt qua web được ghi là của người nhập tên. | Unit test: gate APPROVED với đúng tên và ghi chú; không có tên thì từ chối. |
 | 27.4 | Sau khi duyệt, bấm "Run tiếp" là chạy tiếp từ gate đó (đã có ở 25.2). | Chạy thử bằng replay trên bản sao sync_fifo, đi hết G1 → G3 trên trang. |
 
+**Trạng thái (2026-12-03).** 27.1–27.4 xong. Chạy thử bằng replay trên bản sao sync_fifo: duyệt G1 trên trang, bấm
+Run thì đi tiếp qua `contract` và dừng trước `gen-sva` chờ G2; duyệt G2 thì đi tiếp từ `gen-sva`. Tới đó replay
+hết câu trả lời trong cache (assertion đã commit được viết bằng prompt cũ), nên chưa đi được tới `sim` bằng replay;
+phần G3 → `sim` đã kiểm ở giai đoạn 25 bằng `--from sim`. Ký G4 không có ô xác nhận thì bị từ chối.
+
 ### Giai đoạn 28: kết quả dễ hiểu cho người không chuyên vi mạch
 
 | Bước | Việc | Kiểm |
@@ -306,6 +311,10 @@ người thật, Claude không ký thay, G4 chỉ do người có chuyên môn k
 | 28.3 | Trang coverage: danh sách dòng và nhánh chưa chạy, mở được đoạn RTL quanh nó; đánh dấu điểm đã chứng minh không tới được (UNR). | Unit test. |
 | 28.4 | Tóm tắt bằng lời cho mỗi thiết kế, sinh bằng code từ các con số (không agent): "25/25 test qua, 6 tính chất được chứng minh, còn 1 hết giờ...", tiếng Anh và tiếng Việt. | Unit test: câu khớp số trong `report.json`. |
 | 28.5 | Xem dạng sóng của phản ví dụ formal (VCD) ngay trên trang, vẽ bằng SVG, không cần cài GTKWave. | Unit test với một VCD nhỏ. |
+
+**Trạng thái (2026-12-03).** 28.1–28.5 xong, trong `nnc/readable.py` và các trang của `nnc ui`. Trang lỗi của
+ahb2axi_bridge hiện đủ 20 test lỗi; bản đầu bỏ sót `test_regression_random` vì test đó không gắn với check nào,
+đã sửa. File VCD không nằm trong git (`work/formal/*.vcd`), nên trang sóng chỉ có trên máy đã chạy formal.
 
 ### Giai đoạn 29: chạy ở máy khác
 

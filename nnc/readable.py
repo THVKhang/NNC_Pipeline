@@ -1,0 +1,325 @@
+"""Results in a form a reader who is not a verification engineer can follow (ROADMAP 28). Data only, no HTML:
+the dashboard (nnc/ui.py) renders it.
+
+* `spec_check`: what the flow can read from a specification before any agent runs (28.1);
+* `failures`: one entry per failing check: the tests that failed, the triage's verdict, the rules it checks
+  and the sentences of the specification they come from (28.2);
+* `coverage_gaps`: the points no test reached, and the points proven unreachable (28.3);
+* `summary`: the numbers of report.json in a few sentences, English and Vietnamese, written by code (28.4);
+* `parse_vcd` / `vcd_svg`: the counterexample trace of a formal check drawn as SVG (28.5).
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+CAUSE = {"A_rtl_wrong": ("RTL error", "lỗi RTL"), "B_test_wrong": ("test bench error", "lỗi testbench"),
+         "C_spec_unclear": ("specification unclear", "spec mơ hồ"), "undetermined": ("undetermined", "chưa rõ")}
+_CHK = re.compile(r"\bCHK-\d+\b")
+
+
+def _read(p: Path):
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+    except ValueError:
+        return None
+
+
+# ------------------------------------------------------------------------------------------- 28.1
+def spec_check(spec: Path, top: str | None = None, rtl_ports: list[str] | None = None) -> dict:
+    """The shape check of `nnc spec-check`, plus the port names of the specification against those of the RTL
+    when they are known (the intake of an earlier run)."""
+    from nnc import specdraft
+    res = specdraft.check_spec(spec, top)
+    if rtl_ports:
+        try:
+            from nnc.contract import extract_interface
+            from nnc.ingest import build_index
+            spec_ports = {p["name"] for p in extract_interface(build_index(spec), top=top)["ports"]
+                          if not p.get("virtual")}
+        except Exception:  # noqa: BLE001 - the shape check already says why the table cannot be read
+            spec_ports = set()
+        if spec_ports:
+            rtl = set(rtl_ports)
+            only_spec, only_rtl = sorted(spec_ports - rtl), sorted(rtl - spec_ports)
+            if only_spec:
+                res["findings"].append({"severity": "error", "message": "ports in the specification's table but "
+                                        f"not in the RTL top: {', '.join(only_spec[:12])}"})
+            if only_rtl:
+                res["findings"].append({"severity": "error", "message": "ports of the RTL top missing from the "
+                                        f"specification's table: {', '.join(only_rtl[:12])}"})
+            res["port_match"] = not only_spec and not only_rtl
+    return res
+
+
+# ------------------------------------------------------------------------------------------- 28.2
+def _sentences(work: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for f in sorted((work / "spec").glob("*.index.json")):
+        idx = _read(f) or {}
+        for sec in idx.get("sections") or []:
+            for s in sec.get("sentences") or []:
+                out.setdefault(f"{idx.get('doc') or f.name}|{s['id']}", s.get("text", ""))
+                out.setdefault(s["id"], s.get("text", ""))
+    return out
+
+
+def failures(root: Path) -> list[dict]:
+    """Every check that did not pass in simulation or formal, with what is known about it."""
+    w = root / "work"
+    rep, res, con = _read(w / "report.json") or {}, _read(w / "results.json") or {}, _read(w / "contract.json") or {}
+    tri, rtm, fm = _read(w / "triage.json") or {}, _read(w / "rtm.json") or [], _read(w / "formal.json") or {}
+    detail = (rep.get("checks") or {}).get("detail") or {}
+    titles = {c["id"]: c for c in con.get("checks") or []}
+    sent = _sentences(w)
+    tests_by: dict[str, list[dict]] = {}
+    loose: list[dict] = []                 # failing tests that name no check (a random regression, a crash)
+    for t in res.get("tests") or []:
+        if t.get("status") != "pass":
+            ids = t.get("checks") or list(dict.fromkeys(_CHK.findall(t.get("message") or "")))
+            for c in ids:
+                tests_by.setdefault(c, []).append(t)
+            if not ids:
+                loose.append(t)
+    tri_by: dict[str, list[dict]] = {}
+    for a in tri.get("analyses") or []:
+        for c in dict.fromkeys(_CHK.findall(a.get("failure") or "")):
+            tri_by.setdefault(c, []).append(a)
+    rules_by: dict[str, list[dict]] = {}
+    for r in rtm:
+        for c in r.get("checks") or []:
+            rules_by.setdefault(c, []).append(r)
+    fchecks = fm.get("checks") or {}
+    out = []
+    for cid in sorted(set(detail) | set(tests_by), key=lambda x: int(re.sub(r"\D", "", x) or 0)):
+        d = detail.get(cid) or {}
+        status = d.get("status")
+        formal = (fchecks.get(cid) or {}).get("status") or d.get("formal")
+        failed_tests = tests_by.get(cid, [])
+        if status != "FAIL" and formal != "CEX" and not failed_tests:
+            continue
+        rules = []
+        for r in rules_by.get(cid, []):
+            quotes = [sent.get(f"{r.get('doc')}|{s}") or sent.get(s) or "" for s in r.get("sentences") or []]
+            rules.append({"rule": r["rule"], "statement": r.get("statement", ""), "doc": r.get("doc"),
+                          "section": r.get("section"), "quotes": [q for q in quotes if q][:3]})
+        analyses = tri_by.get(cid, [])
+        verdict = analyses[0].get("most_likely") if analyses else None
+        traces = [t for t in (fchecks.get(cid) or {}).get("traces") or [] if (root / t).is_file()]
+        out.append({"check": cid, "title": (titles.get(cid) or {}).get("title", ""),
+                    "kind": (titles.get(cid) or {}).get("kind", ""), "status": status, "formal": formal,
+                    "fails": d.get("fails"), "tests": [{"name": t["name"], "message": t.get("message", ""),
+                                                       "failed_in": t.get("failed_in") or []} for t in failed_tests],
+                    "cause": verdict, "cause_text": CAUSE.get(verdict, (verdict, verdict)) if verdict else None,
+                    "analysis": analyses[0] if analyses else None, "rules": rules, "traces": traces})
+    if loose:
+        out.append({"check": "–", "title": "failing tests that name no check", "kind": "", "status": "FAIL",
+                    "formal": None, "fails": None, "cause": None, "cause_text": None, "analysis": None, "rules": [],
+                    "traces": [], "tests": [{"name": t["name"], "message": t.get("message", ""),
+                                             "failed_in": t.get("failed_in") or []} for t in loose]})
+    return out
+
+
+# ------------------------------------------------------------------------------------------- 28.3
+def coverage_gaps(root: Path) -> dict:
+    """The uncovered points of results.json (after the points proven unreachable were taken out) and the
+    proven points of unr.json (first configuration), by metric."""
+    w = root / "work"
+    cov = ((_read(w / "results.json") or {}).get("coverage")) or {}
+    gaps = [dict(g, rtl=rtl_file(root, g["file"])) for g in cov.get("uncovered") or []]
+    unr = _read(w / "unr.json") or {}
+    proven: dict[str, list[dict]] = {}
+    for kind in ("branches", "expressions"):
+        cfgs = unr.get(kind) or {}
+        first = next(iter(cfgs.values()), {}) if isinstance(cfgs, dict) else {}
+        for inst, f, line, _col, what in (first.get("proven") or [])[:400]:
+            proven.setdefault(kind, []).append({"instance": inst, "file": f, "line": line, "what": what,
+                                                "rtl": rtl_file(root, f)})
+    bits = next(iter((unr.get("configs") or {}).values()), {}).get("proven") or {}
+    return {"metrics": {k: v for k, v in (cov.get("metrics") or {}).items() if isinstance(v, dict)},
+            "uncovered": gaps, "proven": proven, "proven_toggle": bits, "unr": cov.get("unr") or {}}
+
+
+def rtl_file(root: Path, name: str) -> str | None:
+    """The path (relative to the design) of a source file named by its base name in the coverage data: the RTL,
+    or the verification sources (the functional coverage module nnc_cov.sv)."""
+    if not name:
+        return None
+    for base in (root / "rtl", root / "verif"):
+        if base.is_dir():
+            hit = next((p for p in sorted(base.rglob(Path(name).name)) if p.is_file()), None)
+            if hit:
+                return hit.relative_to(root).as_posix()
+    return None
+
+
+# ------------------------------------------------------------------------------------------- 28.4
+def _n(by: dict, k: str) -> int:
+    return int((by or {}).get(k) or 0)
+
+
+def summary(root: Path) -> dict | None:
+    """A few sentences from report.json (and results.json), in English and Vietnamese. Every number comes
+    from the files; nothing is written by an agent."""
+    w = root / "work"
+    rep = _read(w / "report.json")
+    if not rep:
+        return None
+    en, vi = [], []
+    sim = rep.get("simulation") or {}
+    tests = sim.get("tests") or {}
+    if tests:
+        p, total = int(tests.get("pass") or 0), sum(int(v or 0) for v in tests.values())
+        en.append(f"{p}/{total} tests pass" + ("" if p == total else f", {total - p} fail"))
+        vi.append(f"{p}/{total} test qua" + ("" if p == total else f", {total - p} test lỗi"))
+    by = (rep.get("checks") or {}).get("by_status") or {}
+    if by:
+        tot = sum(by.values())
+        en.append(f"{_n(by, 'PASS')} of {tot} checks pass" + (f", {_n(by, 'FAIL')} fail" if _n(by, "FAIL") else ""))
+        vi.append(f"{_n(by, 'PASS')}/{tot} check đạt" + (f", {_n(by, 'FAIL')} check lỗi" if _n(by, "FAIL") else ""))
+    fb = (rep.get("formal") or {}).get("by_status") or {}
+    if fb:
+        parts_en = [f"{_n(fb, 'PROVEN')} properties proven"]
+        parts_vi = [f"{_n(fb, 'PROVEN')} tính chất được chứng minh"]
+        for k, e, v in (("CEX", "with a counterexample", "có phản ví dụ"), ("TIMEOUT", "timed out", "hết giờ"),
+                        ("BOUNDED", "hold up to the depth only", "chỉ đúng tới độ sâu đã xét"),
+                        ("VACUOUS", "vacuous", "rỗng (không bao giờ được kích hoạt)")):
+            if _n(fb, k):
+                parts_en.append(f"{_n(fb, k)} {e}")
+                parts_vi.append(f"{_n(fb, k)} {v}")
+        en.append(", ".join(parts_en))
+        vi.append(", ".join(parts_vi))
+    cov = ((_read(w / "results.json") or {}).get("coverage") or {}).get("metrics") or {}
+    shown = [(k, v["percent"]) for k, v in cov.items() if isinstance(v, dict) and v.get("percent") is not None
+             and k in ("line", "block", "expression", "toggle")]
+    if shown:
+        en.append("coverage " + ", ".join(f"{k} {p:g} %" for k, p in shown))
+        vi.append("coverage " + ", ".join(f"{k} {p:g} %" for k, p in shown))
+    mu = rep.get("mutation") or {}
+    if mu.get("score") is not None:
+        en.append(f"mutation score {mu['score']:g} %")
+        vi.append(f"điểm mutation {mu['score']:g} %")
+    tri = rep.get("triage") or {}
+    head_en = "; ".join(en) + "." if en else "No results yet."
+    head_vi = "; ".join(vi) + "." if vi else "Chưa có kết quả."
+    if tri.get("clusters"):
+        head_en += f" The failures form {tri['clusters']} groups; {tri.get('analysed', 0)} were analysed by the triage."
+        head_vi += f" Các lỗi gom thành {tri['clusters']} nhóm; triage đã phân tích {tri.get('analysed', 0)} nhóm."
+    unrev = rep.get("unreviewed_gates") or []
+    g4 = next((g for g in rep.get("gates") or [] if g.get("gate") == "G4_signoff"), {})
+    if unrev:
+        head_en += f" UNREVIEWED: gates {', '.join(unrev)} were bypassed, so these results are not a review."
+        head_vi += f" UNREVIEWED: bỏ qua gate {', '.join(unrev)}, nên đây chưa phải kết quả đã duyệt."
+    if g4.get("state") != "APPROVED":
+        head_en += " Not signed off (G4 needs a hardware designer)."
+        head_vi += " Chưa ký G4 (cần người thiết kế phần cứng)."
+    return {"en": head_en, "vi": head_vi}
+
+
+# ------------------------------------------------------------------------------------------- 28.5
+def parse_vcd(text: str, max_time: int | None = None) -> dict:
+    """Signals of a VCD file: {"signals": [{name, width, changes: [(time, value)]}], "end": last time}. Only the
+    variables of the top scope (the ports and the signals the trace names there) are kept."""
+    ids: dict[str, list[dict]] = {}
+    sigs: list[dict] = []
+    depth, t, end, step_id, unit = 0, 0, 0, None, None
+    for raw in text.split("\n"):
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("$scope"):
+            depth += 1
+        elif line.startswith("$upscope"):
+            depth -= 1
+        elif line.startswith("$var"):
+            p = line.split()
+            if len(p) >= 5 and p[4] == "smt_step":      # Yosys-SMTBMC numbers the solver steps
+                step_id = p[3]
+            elif len(p) >= 5 and depth == 1 and p[1] in ("wire", "reg", "logic", "integer", "parameter"):
+                s = {"name": p[4] + ("" if len(p) < 7 or p[5] == "$end" else p[5]), "width": int(p[2]),
+                     "changes": []}
+                sigs.append(s)
+                ids.setdefault(p[3], []).append(s)
+        elif line.startswith("#"):
+            try:
+                t = int(line[1:])
+            except ValueError:
+                continue
+            if max_time is not None and t > max_time:
+                break
+            end = max(end, t)
+        elif line[0] in "01xzXZ" and len(line) > 1:
+            for s in ids.get(line[1:], []):
+                _change(s, t, line[0])
+        elif line[0] in "bB":
+            p = line.split()
+            if len(p) == 2 and p[1] == step_id and unit is None and t > 0:
+                unit = t                                # the time of step 1: the length of one step
+            if len(p) == 2:
+                for s in ids.get(p[1], []):
+                    _change(s, t, p[0][1:])
+    return {"signals": sigs, "end": end, "unit": unit or 1}
+
+
+def _change(s: dict, t: int, v: str) -> None:
+    if s["changes"] and s["changes"][-1][0] == t:
+        s["changes"][-1] = (t, v)
+    elif not s["changes"] or s["changes"][-1][1] != v:
+        s["changes"].append((t, v))
+
+
+def _hex(v: str, width: int) -> str:
+    if any(c in v for c in "xXzZ"):
+        return v if len(v) <= 6 else "x"
+    try:
+        n = int(v, 2)
+    except ValueError:
+        return v
+    return f"{n}" if width <= 4 else f"{n:x}"
+
+
+def vcd_svg(vcd: dict, step: int | None = None, max_signals: int = 80) -> str:
+    """A waveform drawing of parse_vcd's result: one row per signal, a line for 1-bit signals, a bus with its
+    value (hex above 4 bits) otherwise. `step` marks the time of the failure."""
+    unit = vcd.get("unit") or 1
+    sigs = [dict(s, changes=[(t / unit, v) for t, v in s["changes"]])
+            for s in vcd["signals"] if s["changes"]][:max_signals]
+    end = max(int(-(-vcd["end"] // unit)), 1)
+    name_w, row, cell = 230, 24, max(18, min(60, 900 // (end + 1)))
+    width, height = name_w + cell * (end + 1) + 10, row * (len(sigs) + 1) + 10
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" class="wave" width="{width}" height="{height}" '
+           f'viewBox="0 0 {width} {height}" font-family="ui-monospace,Consolas,monospace" font-size="11">']
+    for k in range(end + 1):
+        x = name_w + k * cell
+        out.append(f'<line x1="{x}" y1="0" x2="{x}" y2="{height}" class="grid"/>'
+                   f'<text x="{x + 2}" y="12" class="mute">{k}</text>')
+    if step is not None and 0 <= step <= end:
+        x = name_w + step * cell
+        out.append(f'<rect x="{x}" y="0" width="{cell}" height="{height}" class="hit"/>')
+    for i, s in enumerate(sigs):
+        y = row * (i + 1) + 4
+        name = s["name"] + (f"[{s['width'] - 1}:0]" if s["width"] > 1 and "[" not in s["name"] else "")
+        out.append(f'<text x="4" y="{y + 15}" class="ink">{_xml(name[:34])}</text>')
+        ch = s["changes"] + [(end + 1, None)]
+        for (t0, v), (t1, _v) in zip(ch, ch[1:]):
+            x0, x1 = round(name_w + t0 * cell, 1), round(name_w + t1 * cell, 1)
+            if s["width"] == 1:
+                hi = v == "1"
+                yy = y + (4 if hi else 18)
+                cls = "sig" if v in "01" else "bad"
+                out.append(f'<line x1="{x0}" y1="{yy}" x2="{x1}" y2="{yy}" class="{cls}"/>')
+                if t0 > 0:
+                    out.append(f'<line x1="{x0}" y1="{y + 4}" x2="{x0}" y2="{y + 18}" class="{cls}"/>')
+            else:
+                out.append(f'<polygon points="{x0 + 2},{y + 11} {x0 + 5},{y + 4} {x1 - 5},{y + 4} {x1 - 2},{y + 11} '
+                           f'{x1 - 5},{y + 18} {x0 + 5},{y + 18}" class="bus"/>')
+                label = _hex(v, s["width"])
+                if (x1 - x0) >= 7 * len(label) + 8:
+                    out.append(f'<text x="{x0 + 7}" y="{y + 15}" class="ink">{_xml(label)}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def _xml(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
