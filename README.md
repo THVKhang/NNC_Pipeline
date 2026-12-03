@@ -51,12 +51,14 @@ docker run --rm ghcr.io/thvkhang/nnc_pipeline
 (25 cocotb tests and 11 SystemVerilog assertions on Verilator), the CDC check, each compared with the recorded
 outcome. `nnc demo ot_gpio --replay` also replays the stages that read the specification from the committed
 answer cache, with no model call. Or open the repository in GitHub Codespaces: `.devcontainer/` gives the same
-tools. Details: [docs/GUIDE.md](docs/GUIDE.md#docker-and-codespaces--docker-và-codespaces-no-install-no-agent).
+tools. The dashboard runs in the image too: `docker run --rm -p 8765:8765 ghcr.io/thvkhang/nnc_pipeline nnc ui
+--host 0.0.0.0`, then open the link it prints (it carries an access token). Details: [docs/GUIDE.md](docs/GUIDE.md#docker-and-codespaces--docker-và-codespaces-no-install-no-agent).
 
 **VI:** Lệnh trên chạy lại thiết kế `sync_fifo` đã xong, không cần agent và không cần API key. Nó chạy intake, kit
 tái lập (25 test cocotb và 11 assertion SystemVerilog trên Verilator) và kiểm tra CDC, rồi so từng bước với kết quả
 đã ghi. `nnc demo ot_gpio --replay` còn phát lại các bước đọc spec từ cache đã commit, không gọi model. Hoặc mở
-repo trong GitHub Codespaces: `.devcontainer/` có sẵn cùng bộ công cụ.
+repo trong GitHub Codespaces: `.devcontainer/` có sẵn cùng bộ công cụ. Dashboard cũng chạy trong image: `docker run --rm -p 8765:8765
+ghcr.io/thvkhang/nnc_pipeline nnc ui --host 0.0.0.0`, rồi mở link nó in ra (link có mã truy cập).
 
 ## Your own design: drop it in, read the results | Thiết kế của bạn: bỏ file vào, xem kết quả
 

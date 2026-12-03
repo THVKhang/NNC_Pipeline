@@ -277,6 +277,17 @@ jobs:
         run: docker build --build-arg OSS_CAD_SUITE="${OSS_CAD_SUITE}" --build-arg COCOTB="${COCOTB}" -t nnc-pipeline:ci .
       - name: Demo inside the image (no agent, no API key) with the replay of the specification stages
         run: docker run --rm nnc-pipeline:ci nnc demo sync_fifo ot_gpio --replay
+      - name: Dashboard from the host (ROADMAP 29.1); refused without the access token
+        run: |
+          docker run -d --name ui -p 8765:8765 -e NNC_UI_TOKEN=ci-token nnc-pipeline:ci \
+            nnc ui --host 0.0.0.0 --no-browser
+          for i in $(seq 30); do curl -s -o /dev/null http://127.0.0.1:8765/ && break; sleep 2; done
+          docker logs ui
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/)
+          test "$code" = 403
+          curl -fsS -c jar -L "http://127.0.0.1:8765/?token=ci-token" | grep -q sync_fifo
+          curl -fsS -b jar http://127.0.0.1:8765/d/sync_fifo | grep -q "tests pass"
+          docker rm -f ui
       - name: Push to the GitHub Container Registry (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
@@ -297,7 +308,11 @@ jobs:
         uses: devcontainers/ci@v0.3
         with:
           push: never
-          runCmd: nnc demo sync_fifo
+          runCmd: |
+            nnc demo sync_fifo
+            (nnc ui --no-browser > /tmp/ui.log 2>&1 &)
+            for i in $(seq 30); do curl -s -o /dev/null http://127.0.0.1:8765/ && break; sleep 2; done
+            curl -fsS http://127.0.0.1:8765/ | grep -q sync_fifo
 
   pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

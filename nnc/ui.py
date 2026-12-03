@@ -8,13 +8,17 @@ and the RTL into inbox/<name>/ (the layout of nnc/autorun.py). A design page sho
 state, the end of the log, refreshed every few seconds), the gates, the numbers, the reports of work/ rendered
 from their Markdown, and a button that starts `nnc run <name>` in a separate process.
 
-Only the standard library; one page per request, no script. The server listens on 127.0.0.1 only and answers
-only requests addressed to it by that name (a page of another site cannot post to it). It runs nothing but
-`nnc run` on an inbox folder: the committed designs are shown, never re-run from here.
+Only the standard library; one page per request, no script. By default the server listens on 127.0.0.1 and
+answers only requests addressed to it by that name (a page of another site cannot post to it). With
+`--host 0.0.0.0` (in a container, in Codespaces) it answers any host name, but only with the access token printed at
+start: `?token=...` once, then a cookie that browsers send to this site only (SameSite=Strict), so a page of
+another site cannot use it. It runs nothing but `nnc run` on an inbox folder: the committed designs are shown,
+never re-run from here.
 """
 from __future__ import annotations
 
 import email.parser
+import hmac
 import email.policy
 import html
 import json
@@ -22,6 +26,7 @@ import math
 import os
 import posixpath
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -1070,14 +1075,30 @@ def parse_multipart(ctype: str, body: bytes) -> dict[str, list]:
     return out
 
 
+COOKIE = "nnc_token"
+
+
 class Handler(BaseHTTPRequestHandler):
     db: Dashboard = None  # set by make_server
+    token: str | None = None  # set by make_server when the server listens beyond 127.0.0.1
     server_version = "nnc-ui"
 
     def log_message(self, fmt, *args):  # quiet
         pass
 
+    def _cookie_token(self) -> str:
+        for part in (self.headers.get("Cookie") or "").split(";"):
+            k, _, v = part.strip().partition("=")
+            if k == COOKIE:
+                return v
+        return ""
+
     def _local(self) -> bool:
+        if self.token:   # remote mode: any host name, but the token (cookie, or ?token= on a page request)
+            given = self._cookie_token()
+            if not given and self.command == "GET":
+                given = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("token") or [""])[0]
+            return hmac.compare_digest(given.encode(), self.token.encode())
         port = self.server.server_address[1]
         ok = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
         if self.headers.get("Host") not in ok:
@@ -1105,9 +1126,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if not self._local():
-            return self._error(403, "only local requests addressed to this server are answered")
+            return self._error(403, "only local requests addressed to this server are answered" if not self.token
+                               else "give the access token printed when the dashboard started (?token=...)")
         url = urllib.parse.urlsplit(self.path)
         q = urllib.parse.parse_qs(url.query)
+        if self.token and "token" in q:
+            rest = urllib.parse.urlencode([(k, v) for k, vs in q.items() if k != "token" for v in vs])
+            return self._send(303, b"", headers={
+                "Location": url.path + (f"?{rest}" if rest else ""),
+                "Set-Cookie": f"{COOKIE}={self.token}; Path=/; HttpOnly; SameSite=Strict"})
         path = urllib.parse.unquote(url.path)
         msg = (q.get("msg") or [""])[0]
         try:
@@ -1144,7 +1171,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self._local():
-            return self._error(403, "only local requests addressed to this server are answered")
+            return self._error(403, "only local requests addressed to this server are answered" if not self.token
+                               else "the access token is missing: open the link printed when the dashboard started")
         n = int(self.headers.get("Content-Length") or 0)
         if n > MAX_UPLOAD:
             return self._error(413, f"upload larger than {MAX_UPLOAD // 2**20} MB")
@@ -1212,15 +1240,34 @@ def _cap(db: Dashboard, name: str, text: str) -> float | None:
     return float(math.ceil(e["high"])) if e else None
 
 
-def make_server(db: Dashboard, host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPServer:
-    handler = type("BoundHandler", (Handler,), {"db": db})
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
+
+
+def make_server(db: Dashboard, host: str = "127.0.0.1", port: int = 8765,
+                token: str | None = None) -> ThreadingHTTPServer:
+    """`token`: required when `host` is not a loopback address (then every request must carry it)."""
+    if host not in LOOPBACK and not token:
+        raise ProjectError("a dashboard reachable from other machines needs an access token")
+    handler = type("BoundHandler", (Handler,), {"db": db, "token": token if host not in LOOPBACK else None})
     srv = ThreadingHTTPServer((host, port), handler)
     srv.daemon_threads = True
     return srv
 
 
-def serve(root: Path, inbox: Path, port: int = 8765, open_browser: bool = True, parallel: int = 1) -> None:
+def public_url(port: int, token: str | None) -> str:
+    """The address to open: in GitHub Codespaces the forwarded one, else 127.0.0.1."""
+    q = f"?token={token}" if token else ""
+    name, domain = os.environ.get("CODESPACE_NAME"), os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
+    if name and domain:
+        return f"https://{name}-{port}.{domain}/{q}"
+    return f"http://127.0.0.1:{port}/{q}"
+
+
+def serve(root: Path, inbox: Path, port: int = 8765, open_browser: bool = True, parallel: int = 1,
+          host: str = "127.0.0.1", token: str | None = None) -> None:
     db = Dashboard(root, inbox, parallel=parallel)
+    if host not in LOOPBACK:
+        token = token or os.environ.get("NNC_UI_TOKEN") or secrets.token_urlsafe(18)
 
     def pump_forever():  # a queued run starts when a slot frees, even if nobody looks at a page
         while True:
@@ -1230,9 +1277,13 @@ def serve(root: Path, inbox: Path, port: int = 8765, open_browser: bool = True, 
             except Exception as e:  # keep the timer alive; the page shows the run's state
                 print(f"[ui] queue: {e}", file=sys.stderr)
     threading.Thread(target=pump_forever, daemon=True).start()
-    srv = make_server(db, "127.0.0.1", port)
-    url = f"http://127.0.0.1:{srv.server_address[1]}/"
-    print(f"NNC dashboard: {url}  (designs {Path(root).resolve()}, inbox {Path(inbox).resolve()}); Ctrl+C stops it")
+    srv = make_server(db, host, port, token if host not in LOOPBACK else None)
+    url = public_url(srv.server_address[1], token if host not in LOOPBACK else None)
+    print(f"NNC dashboard: {url}  (designs {Path(root).resolve()}, inbox {Path(inbox).resolve()}); Ctrl+C stops it",
+          flush=True)
+    if host not in LOOPBACK:
+        print(f"listening on {host}: every request needs the access token of the link above (open it once; the "
+              "browser keeps it in a cookie)", flush=True)
     if open_browser:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
     try:

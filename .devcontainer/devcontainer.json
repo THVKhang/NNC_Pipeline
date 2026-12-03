@@ -11,6 +11,11 @@
   "updateRemoteUserUID": true,
   // nnc from the checked-out sources, so that edits take effect without a rebuild
   "postCreateCommand": "pip install --no-deps -e .",
+  // the dashboard: `nnc ui --host 0.0.0.0 --no-browser` prints the forwarded address with its access token
+  "forwardPorts": [8765],
+  "portsAttributes": {
+    "8765": { "label": "NNC dashboard", "onAutoForward": "notify" }
+  },
   "customizations": {
     "vscode": {
       "extensions": ["ms-python.python", "mshr-h.veriloghdl"]

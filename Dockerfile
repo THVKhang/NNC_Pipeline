@@ -4,6 +4,7 @@
 #   docker run --rm nnc-pipeline                      # nnc demo sync_fifo: no agent, no API key
 #   docker run --rm nnc-pipeline nnc demo ot_gpio --formal
 #   docker run --rm -it nnc-pipeline bash
+#   docker run --rm -p 8765:8765 nnc-pipeline nnc ui --host 0.0.0.0   # dashboard; open the link it prints
 #
 # Build it from a clean clone (or `git archive HEAD | docker build -t nnc-pipeline -`): the image holds the
 # committed files only. .dockerignore leaves out what git ignores (licensed standards, agent caches, logs).
@@ -58,5 +59,8 @@ RUN python3 -m venv /opt/venv \
 
 USER nnc
 RUN nnc --version && verilator --version && yosys -V && cocotb-config --version
+
+# The dashboard (nnc ui --host 0.0.0.0) listens here; it asks for the access token it prints at start.
+EXPOSE 8765
 
 CMD ["nnc", "demo", "sync_fifo"]
