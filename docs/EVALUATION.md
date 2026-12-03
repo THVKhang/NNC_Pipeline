@@ -1342,3 +1342,54 @@ What it shows:
 
 Rebuild the model after new runs: `python -c "from pathlib import Path; from nnc import costmodel;
 costmodel.write(Path('designs'))"` (a unit test fails when the committed model is out of date).
+
+## 19. New designs with real agents (phase 30, 2026-12-03)
+
+Three modules of the input corpus the flow had not run, chosen for documentation that states behaviour. Each ran
+through `nnc run` from an inbox folder (the path a user takes), unreviewed: gates bypassed, results marked
+UNREVIEWED, no hand edit. Every intervention is in `designs/<ip>/work/blind_run.md`.
+
+| Design | Specification given | Tests | Checks PASS | Coverage line / functional | Mutation | Bugs caught | Agent cost |
+|---|---|---|---|---|---|---|---|
+| c_lzc (`cc_lzc`) | README row + `///` comments | 2/2 | 5/5 | 100 % / 100 % | 33.3 % (2/6) | 3/3 | US$1.79 (4 runs) |
+| c_trip_counter (`cc_trip_counter`) | README row + description comment | 5/5 | 9/10 | 74.2 % / 83.3 % | 100 % (4/4) | 2/3 | US$1.29 |
+| c_pcpi_mul (`picorv32_pcpi_mul`) | README excerpt + RISC-V M extension | 8/8 | 8/9 | 96.5 % / 16.1 % | 91.7 % (11/12) | 4/4 | US$2.28 |
+
+Total agent cost: US$5.36. The estimates before the runs were 0.7-2.7, 0.8-3.0 and 2.6-10.4 USD; the first two
+held, the multiplier cost less than the low end.
+
+What it shows:
+- **The drop-in path works end to end on new code**, once six faults of the flow were fixed (below). None of them
+  showed on the 13 earlier designs: they had no headers in sub-folders, no enum parameters, no parameter that the
+  top passes on to a parameterised child.
+- **Where the documentation says nothing, the flow invents nothing.** cc_trip_counter's comment never mentions
+  `clr_i`; the contract says so ("clr_i has no rule; all checks use clr_i=0"), and the injected fault that ignores
+  `clr_i` is the only one of ten not caught. cc_lzc's comment gives no legal widths, so only `Width = 2` ran, and
+  the four surviving mutants sit in `generate` branches for wider inputs.
+- **Where the documentation is ambiguous, the flow says so.** The picorv32 README does not say when `pcpi_wait`
+  falls after `pcpi_ready`. The review raised it as an open question before any test was written; after
+  simulation, triage classed the one assertion failure as C (specification unclear) and quoted that question.
+- **A fact must reach the agents in the form they read.** c_lzc's interface document first said in a sentence that
+  `Mode` keeps the RTL default; the contract agent, which gets the interface tables, still assumed the other mode
+  "as in the common_cells lzc". With the value in a table it planned the right one and every check passed. The
+  first runs are kept in `work/run_history/`.
+- **The bug benchmark** (`work/bench.md`, no agent): 9 of 10 hand-written faults caught by the generated tests and
+  assertions.
+
+Faults of the flow found by these runs, each fixed with a unit test:
+
+| Fault | Seen on | Fix |
+|---|---|---|
+| `nnc adapt` copied headers flat; `` `include "dir/x.svh" `` failed | c_lzc, c_trip_counter (intake) | headers keep their folder |
+| headers never sent to the tool host | c_lzc (simulation did not build) | `sim.rtl_headers`, for simulation, mutation, CDC, formal, kits |
+| enum parameter default not stated; the contract guessed wrong | c_lzc (2 tests failed, triage B) | "Fixed parameter" table, `fixed_parameters` given to the contract and test writers |
+| `hierarchy -chparam` made Yosys assert | c_trip_counter (CDC) | `chparam -set` before `hierarchy` |
+| absolute paths of the machine in committed records | c_trip_counter (`adapt.md`), 11 earlier `gen_env.json` | paths relative to the design |
+| `nnc demo --replay` replayed an unreviewed contract gated | all three (replay check) | replay in the mode of the record |
+
+`nnc demo --replay` on the three designs: intake, kit, CDC and the replays of extract, review and contract all
+SAME.
+
+The cost model (§18) refitted with the three designs: cost ≈ 0.0457 · tokens^0.590 USD, and the range of 0.5x-2x
+the middle held for 12 of the 16 designs (leave-one-out). c_pcpi_mul and c_pcpi_div, two small cores with long
+standards, cost less than the low end.

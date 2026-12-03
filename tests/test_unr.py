@@ -83,7 +83,7 @@ class Unr(unittest.TestCase):
         sby = files["UNR_000.sby"]
         self.assertIn("rename \\gen_c[0].u_c.q nnc_p0\nrename \\u_rd.cnt nnc_p2\ncd ..\nexpose w:nnc_p0 w:nnc_p2\n", sby)
         self.assertIn("multiclock off", sby)
-        self.assertIn("read_verilog -sv -DX=1 -I. m.sv\nhierarchy -top m_top -chparam W 4\n", sby)
+        self.assertIn("read_verilog -sv -DX=1 -I. m.sv\nchparam -set W 4 m_top\nhierarchy -top m_top\n", sby)
         self.assertIn("src/nnc_unr_top_000.sv", sby)
         # chunking: more bits than CHUNK go to several tasks
         many = {"u_rd.cnt": set(range(4, 8))}
@@ -203,8 +203,8 @@ class Unr(unittest.TestCase):
 
     def test_cut_modules(self):
         cmds = unr.read_commands("t", ["a.sv"], {"P": 2}, ["X"], "verilog", ["m_sync"])
-        self.assertEqual(cmds.splitlines(), ["read_verilog -sv -DX -I. a.sv", "blackbox m_sync",
-                                             "hierarchy -top t -chparam P 2", "cutpoint -blackbox"])
+        self.assertEqual(cmds.splitlines(), ["read_verilog -sv -DX -I. a.sv", "chparam -set P 2 t", "blackbox m_sync",
+                                             "hierarchy -top t", "cutpoint -blackbox"])
         self.assertNotIn("cutpoint", unr.read_commands("t", ["a.sv"], {}, [], "verilog"))
         with self.assertRaises(ValueError):
             unr.read_commands("t", ["a.sv"], {}, [], "slang", ["m_sync"])

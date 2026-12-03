@@ -1,0 +1,194 @@
+{
+ "mutants": [
+  {
+   "id": "M01",
+   "file": "cc_delta_counter.sv",
+   "line": 60,
+   "operator": "negate_if",
+   "original": "end else if (en_i) begin",
+   "mutated": "        end else if (!(en_i)) begin",
+   "status": "killed",
+   "killed_by_tests": [
+    "test_chk_007_basic_loop",
+    "test_chk_008_random_en_gaps",
+    "test_chk_009_loop_tracking",
+    "test_chk_010_reset_mid_loop",
+    "test_regression_random"
+   ],
+   "killed_by_checks": [
+    "CHK-005"
+   ]
+  },
+  {
+   "id": "M02",
+   "file": "cc_trip_counter.sv",
+   "line": 78,
+   "operator": "and_to_or",
+   "original": "assign trip_o = last_o && en_i;",
+   "mutated": "    assign trip_o = last_o || en_i;",
+   "status": "killed",
+   "killed_by_tests": [
+    "test_chk_007_basic_loop",
+    "test_chk_008_random_en_gaps",
+    "test_chk_009_loop_tracking",
+    "test_chk_010_reset_mid_loop",
+    "test_regression_random"
+   ],
+   "killed_by_checks": [
+    "CHK-002"
+   ]
+  },
+  {
+   "id": "M03",
+   "file": "cc_trip_counter.sv",
+   "line": 77,
+   "operator": "eq_to_ne",
+   "original": "assign last_o = (q_o == bound_i);",
+   "mutated": "    assign last_o = (q_o != bound_i);",
+   "status": "killed",
+   "killed_by_tests": [
+    "test_chk_007_basic_loop",
+    "test_chk_008_random_en_gaps",
+    "test_chk_009_loop_tracking",
+    "test_chk_010_reset_mid_loop",
+    "test_regression_random"
+   ],
+   "killed_by_checks": [
+    "CHK-001"
+   ]
+  },
+  {
+   "id": "M04",
+   "file": "cc_delta_counter.sv",
+   "line": 61,
+   "operator": "negate_if",
+   "original": "if (down_i) begin",
+   "mutated": "            if (!(down_i)) begin",
+   "status": "killed",
+   "killed_by_tests": [
+    "test_chk_007_basic_loop",
+    "test_chk_008_random_en_gaps",
+    "test_chk_009_loop_tracking",
+    "test_chk_010_reset_mid_loop",
+    "test_regression_random"
+   ],
+   "killed_by_checks": []
+  }
+ ],
+ "candidates": 4,
+ "count": 4,
+ "killed": 4,
+ "survived": 0,
+ "not_compiled": 0,
+ "score": 100.0,
+ "seed": 1,
+ "excluded_uncovered": {
+  "files": [],
+  "lines": 14
+ },
+ "baseline_failing": {
+  "tests": [],
+  "checks": [
+   "CHK-004"
+  ]
+ },
+ "threshold": 85.0,
+ "attribution": {
+  "mutants": {
+   "M01": {
+    "rules": [
+     "TC-T2-02",
+     "TC-T2-01",
+     "TC-T1-01"
+    ],
+    "equivalent": false,
+    "reason": "With the enable inverted, the counter adds delta_i on cycles where en_i=0 and holds when en_i=1, so q_o no longer steps once per en_i assertion and does not track j (still killed even though trip_o=last_o&&en_i is unchanged)."
+   },
+   "M02": {
+    "rules": [
+     "TC-T2-04",
+     "TC-T2-02",
+     "TC-T2-05",
+     "TC-T2-01",
+     "TC-T1-01"
+    ],
+    "equivalent": false,
+    "reason": "trip_o becomes last_o||en_i, so it pulses on every en_i cycle and on idle cycles at the bound; it also feeds the internal clear, so q_o is reset to 0 instead of advancing by delta_i (and gets cleared at the bound with en_i=0)."
+   },
+   "M03": {
+    "rules": [
+     "TC-T2-03",
+     "TC-T2-04",
+     "TC-T1-01",
+     "TC-T2-02",
+     "TC-T2-01"
+    ],
+    "equivalent": false,
+    "reason": "last_o is inverted (high whenever q_o!=bound_i), so trip_o and the internal clear fire on every enabled step below the bound and not at the bound, so q_o stays at 0 instead of counting up to bound_i and wrapping."
+   },
+   "M04": {
+    "rules": [
+     "TC-T2-02",
+     "TC-T2-01",
+     "TC-T1-01",
+     "TC-T2-03"
+    ],
+    "equivalent": false,
+    "reason": "In cc_trip_counter down_i is tied to 0, so the mutated condition is always true and the counter subtracts delta_i (0,15,14,... for delta=1), so q_o does not track j and fails to land on bound_i at the expected step."
+   }
+  },
+  "unknown_ids": [],
+  "model": "sonnet",
+  "cost_usd": 0.0886173
+ },
+ "rule_scores": {
+  "TC-T1-01": {
+   "relevant": 4,
+   "killed": 4,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  },
+  "TC-T2-01": {
+   "relevant": 4,
+   "killed": 4,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  },
+  "TC-T2-02": {
+   "relevant": 4,
+   "killed": 4,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  },
+  "TC-T2-03": {
+   "relevant": 2,
+   "killed": 2,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  },
+  "TC-T2-04": {
+   "relevant": 2,
+   "killed": 2,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  },
+  "TC-T2-05": {
+   "relevant": 1,
+   "killed": 1,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ }
+}

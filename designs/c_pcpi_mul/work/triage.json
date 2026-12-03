@@ -1,0 +1,42 @@
+{
+ "analyses": [
+  {
+   "failure": "CHK-001 'pcpi_wait held until pcpi_ready' — 4816 fails / 403232 hits, first fail at 460000 (460 ns). All 8 cocotb tests pass (results.json:17-57), including CHK-008, which tests the same wait-hold property from the test side.",
+   "spec_says": "spec/c_pcpi_mul_Design_Specification.md:74-77: \"A PCPI core that needs more than a couple of cycles to execute an instruction, should assert `pcpi_wait` as soon as the instruction has been decoded successfully and keep it asserted until it asserts `pcpi_ready`.\" This becomes rule PM-T1.1-09 (rules.json:346-369, strength SHOULD, condition \"PCPI core has asserted pcpi_wait\"). The spec does not say when pcpi_wait must drop after pcpi_ready, and it does not set a minimum pcpi_valid=0 gap between instructions. rules.json:1088-1089 already raises this as an open question: \"must pcpi_wait be deasserted in the same cycle as pcpi_ready or one cycle later?\" rules.json:1079 also asks \"when does pcpi_valid deassert relative to pcpi_ready?\" Neither question has an answer (answered_questions is empty, rules.json:1128). contract.json:410 assumes the master \"drops pcpi_valid for at least 1 cycle\".",
+   "rtl_does": "rtl/picorv32.v:2221-2238: instr_mul* are re-decoded on every clock from pcpi_valid/pcpi_insn (2227-2234), and `pcpi_wait <= instr_any_mul;` (2236). So pcpi_wait is pcpi_valid&&is_mul delayed by 2 registers and does not depend on pcpi_ready. pcpi_ready is a 1-cycle pulse registered from mul_finish (2307-2314). Failing sequence with a 1-cycle gap: edge N produces ready=1 (wait=1). The TB drops valid, so edge N+1 samples valid=0. instr is still 1 from edge N, so wait stays 1 after N+1, and ready returns to 0. The TB raises valid for the next multiply, so edge N+2 samples valid=1, wait=1 (stale from the previous op) and ready=0, and the CHK-001 antecedent fires. instr was 0 at N+1, so wait=0 after N+2. Edge N+3 samples wait=0 and ready=0, and the assertion FAILS. wait then returns to 1 after N+3 for the new instruction. mul_start = pcpi_wait && !pcpi_wait_q (2219) sees the new rising edge, so the multiply restarts correctly and the results are right (the scoreboard passes). The fail log fits this one-fail-per-op-with-1-cycle-gap pattern. In CHK-003 (MUL) fails come about every 370 ns (sim.log:36-40), which is about 37 cycles per MUL plus a 1-cycle gap. In CHK-004 (MULH) they come about every 690 ns (sim.log:870-875), about 69 cycles. Spacings of about 2x the period (e.g. 830000 → 1590000) match ops where the random gap was 2-3 cycles (test:253). With a 2-cycle gap the stale wait has already dropped before valid rises again, so the antecedent never fires.",
+   "test_does": "PcpiMaster.execute (verif/tests/test_c_pcpi_mul.py:147-172) drives valid/insn/rs1/rs2 and samples outputs on the falling edge. When it sees ready=1 it calls idle() (line 166). run_op_suite then calls `drv.gap(1 + (r.random() < 0.2) * r.randrange(1, 3))` (line 253), so about 80% of gaps are exactly 1 cycle of pcpi_valid=0 before the next MUL is issued. Other tests do the same: 1-cycle gaps at lines 299/307, 322, 358, 431. This is legal under contract.json:410 (\"at least 1 cycle\"). The SVA (verif/sva/nnc_chk_pcpi.sv:23-24) is `(pcpi_valid && pcpi_wait && !pcpi_ready) |=> (pcpi_wait || pcpi_ready)`. It has no notion of which instruction asserted pcpi_wait, so it counts the previous instruction's late pcpi_wait as wait 'asserted' for the new instruction. CHK-008 in the test (lines 344-357) passes because trace[0] is sampled after the first valid=1 edge, where wait is already 0, so the test sees 0,1,1,... with no drop. The SVA samples before that edge and sees the stale 1.",
+   "candidates": [
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "At the interface, the DUT shows pcpi_valid=1, pcpi_wait=1, ready=0 and then pcpi_wait=0 with ready still 0 while a new instruction is in flight. That is the literal pattern PM-T1.1-09 forbids. The cause is that pcpi_wait (picorv32.v:2236) is a delayed copy of the decode and is not cleared by pcpi_ready/mul_finish. It stays high for 1 cycle after ready (into the gap), and the next instruction can sample that stale value. A host that samples pcpi_wait on the first valid cycle would see a 1→0→1 glitch.",
+     "evidence_against": "The DUT never drops wait for an instruction it has already started waiting on. The 1-cycle drop happens before the DUT asserts wait for the new instruction; it is the old instruction's wait ending late. The spec only says to keep wait asserted 'until it asserts pcpi_ready' (spec md:76-77). It says nothing about how fast wait must fall afterwards. This is the unmodified upstream picorv32_pcpi_mul, and functional results and CHK-008 pass. The real PicoRV32 host leaves several cycles between PCPI instructions (fetch/decode), so it would not issue a new pcpi_valid 1 cycle after ready."
+    },
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "The failure only appears with exactly 1 cycle of pcpi_valid=0 between instructions (test lines 253, 299, 322, 358, 431). With gaps ≥2 the antecedent does not fire. That explains the skipped intervals in sim.log, e.g. 830000→1590000. The SVA cannot tell a stale wait from the previous op apart from a wait for the current instruction. The property text says 'for the instruction in flight' (contract.json:140), but the SVA does not express that. The test-side check of the same rule (CHK-008, lines 344-357) passes.",
+     "evidence_against": "contract.json:410 explicitly allows 'at least 1 cycle' of valid=0, so the stimulus is within the agreed contract. The SVA encodes the contract behavior text exactly as written (contract.json:140 vs nnc_chk_pcpi.sv:23-24). The TASK rules out weakening the check, so 'fix the test' can only mean changing the stimulus or making the property track the instruction correctly, not relaxing it."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "The spec does not define (a) when pcpi_wait must fall after pcpi_ready, (b) the minimum pcpi_valid low time between PCPI instructions, or (c) whether pcpi_wait is meaningful in the first valid cycle of a new instruction. rules.json:1079-1080 and 1088-1089 raise these exact questions, and they are unanswered (rules.json:1128). contract.json:414 decisions is empty. Whether this RTL behavior is a bug depends entirely on these missing definitions. The rule is also only a SHOULD (rules.json:356).",
+     "evidence_against": "A plain reading of 'keep it asserted until it asserts pcpi_ready' together with a 1-cycle gap that the contract allows does produce an observable drop of wait with ready=0 while valid=1. Someone could argue the RTL should simply clear wait on ready."
+    }
+   ],
+   "most_likely": "C_spec_unclear",
+   "options": "1) Clarify the spec (recommended first step): answer the open questions in rules.json:1079 and 1088. Either (a) state that pcpi_wait may stay high for up to 1 cycle after pcpi_ready, so the minimum pcpi_valid=0 gap between PCPI instructions is 2 cycles (matching the real PicoRV32 host), or (b) state that pcpi_wait must be 0 in the cycle after pcpi_ready and that back-to-back issue with a 1-cycle gap is legal. Record the answer in contract.json decisions/assumptions (line 410). 2) If (a): fix the test stimulus. Change drv.gap minimums to 2 at test_c_pcpi_mul.py:253, 299/307/311, 302, 322, 358, 431. Separately decide whether CHK-001's antecedent should bind to the current instruction, e.g. only after the DUT has raised wait for this valid (track a 'valid since previous ready' state). That changes which cycles are checked and is not a relaxation of the requirement, but the designer must approve it per the contract text. 3) If (b): fix the RTL so pcpi_wait cannot outlive the instruction. For example, gate the decode with completion: clear instr_* / pcpi_wait when mul_finish or pcpi_ready is set, or set `pcpi_wait <= instr_any_mul && pcpi_valid && !mul_finish`. Then rerun CHK-001/CHK-008 and recheck mul_start (picorv32.v:2219), because it depends on a clean 0→1 edge of pcpi_wait. Keep CHK-001 as it is in all cases."
+  }
+ ],
+ "clusters": 1,
+ "analysed": 1,
+ "usage": {
+  "calls": 1,
+  "cached": 0,
+  "cost_usd": 0.8784,
+  "input_tokens": 16,
+  "output_tokens": 7657,
+  "cache_creation_input_tokens": 81481,
+  "cache_read_input_tokens": 365935
+ },
+ "prompt_version": "triage-v1",
+ "denials": []
+}

@@ -196,6 +196,13 @@ def _has_records(work: Path, stage: str) -> bool:
             "contract": (work / "contract.json").is_file()}[stage]
 
 
+def _read_json(p: Path) -> dict | None:
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+    except ValueError:
+        return None
+
+
 def _replay_stage(d, stage: str) -> tuple[str, list[str]]:
     import shutil
     import tempfile
@@ -209,8 +216,12 @@ def _replay_stage(d, stage: str) -> tuple[str, list[str]]:
         shutil.copytree(d.root, tmp / d.root.name,
                         ignore=shutil.ignore_patterns("logs", "sim_build", "__pycache__", "runlogs"))
         copy = Design.open(tmp / d.root.name)
+        # a record made past a gate (nnc run without --gated, ROADMAP 30) is replayed the same way; it still
+        # carries its unreviewed gates, so the comparison shows if the mode differs
+        rec = _read_json(d.work / "contract.json") if stage == "contract" else None
+        unreviewed = bool(((rec or {}).get("contract") or {}).get("unreviewed_gates"))
         try:
-            flow.run_flow(copy, flow.Options(backend="replay"), stage, stage)
+            flow.run_flow(copy, flow.Options(backend="replay", unreviewed=unreviewed), stage, stage)
         except Exception as e:  # noqa: BLE001
             if "ReplayMiss" in f"{type(e).__name__} {e}" or "no cached answer" in str(e):
                 return "NOT_CACHED", [str(e).split(": no cached answer")[0][-120:] + ": no cached answer "

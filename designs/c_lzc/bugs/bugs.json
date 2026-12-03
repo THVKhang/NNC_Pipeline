@@ -1,0 +1,32 @@
+{
+ "note": "Hand-written realistic RTL faults for the bug benchmark (nnc bench, ROADMAP 30.2). Each replaces one line of rtl/; the delivered RTL is never changed. 'expect' is the correct triage verdict.",
+ "bugs": [
+  {
+   "id": "LZ1",
+   "title": "leading mode forgets to reverse the input",
+   "file": "cc_lzc.sv",
+   "find": "in_tmp[i] = in_i[Width-1-i];",
+   "replace": "in_tmp[i] = in_i[i];",
+   "spec": "leading zeros are counted from the MSB",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "LZ2",
+   "title": "empty flag with the wrong polarity",
+   "file": "cc_lzc.sv",
+   "find": "assign empty_o = NumLevels > unsigned'(0) ? ~sel_nodes[0] : ~(|in_i);",
+   "replace": "assign empty_o = NumLevels > unsigned'(0) ? sel_nodes[0] : ~(|in_i);",
+   "spec": "empty_o when no bit is one",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "LZ3",
+   "title": "a pair is 'present' only when both bits are one",
+   "file": "cc_lzc.sv",
+   "find": "assign sel_nodes[2 ** level - 1 + k] = in_tmp[k * 2] | in_tmp[k * 2 + 1];",
+   "replace": "assign sel_nodes[2 ** level - 1 + k] = in_tmp[k * 2] & in_tmp[k * 2 + 1];",
+   "spec": "empty_o only when the input has no one",
+   "expect": "A_rtl_wrong"
+  }
+ ]
+}

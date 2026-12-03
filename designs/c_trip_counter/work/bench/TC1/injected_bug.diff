@@ -1,0 +1,11 @@
+--- rtl/cc_trip_counter.sv
++++ rtl/cc_trip_counter.sv
+@@ -75,7 +75,7 @@
+     );
+ 
+     assign last_o = (q_o == bound_i);
+-    assign trip_o = last_o && en_i;
++    assign trip_o = last_o;
+ 
+     // Only flag a real overshoot, i.e. incrementing past `bound_i` without landing on it exactly.
+     // On the trip cycle itself (`last_o`), `q_o` already equals `bound_i` and `en_i` is expected to

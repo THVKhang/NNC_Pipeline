@@ -1,0 +1,175 @@
+{
+ "top": "cc_lzc",
+ "interface": {
+  "ports": [
+   {
+    "name": "nnc_clk",
+    "direction": "input",
+    "width": "1",
+    "type": "Clock (virtual)",
+    "reset_value": "Not applicable",
+    "domain": "",
+    "meaning": "virtual clock of the test bench: the design has no clock input; tests drive inputs and checkers sample outputs on its rising edge. It is not a port of the design.",
+    "virtual": true
+   },
+   {
+    "name": "in_i",
+    "direction": "input",
+    "width": "2",
+    "type": "Data",
+    "reset_value": "Not applicable",
+    "meaning": "port in_i of cc_lzc",
+    "domain": "See specification"
+   },
+   {
+    "name": "cnt_o",
+    "direction": "output",
+    "width": "1",
+    "type": "Data",
+    "reset_value": "See specification",
+    "meaning": "port cnt_o of cc_lzc",
+    "domain": "See specification"
+   },
+   {
+    "name": "empty_o",
+    "direction": "output",
+    "width": "1",
+    "type": "Data",
+    "reset_value": "See specification",
+    "meaning": "port empty_o of cc_lzc",
+    "domain": "See specification"
+   }
+  ],
+  "parameters": [
+   {
+    "name": "Width",
+    "default": "2",
+    "legal": "Not given"
+   }
+  ],
+  "clock": "nnc_clk",
+  "reset": null,
+  "clocks": [
+   {
+    "name": "nnc_clk",
+    "domain": ""
+   }
+  ],
+  "resets": [],
+  "source_table": {
+   "section": "2",
+   "line": 23
+  },
+  "fixed_parameters": [
+   {
+    "name": "Mode",
+    "value": "LZC_LEADING_ZERO_CNT"
+   }
+  ]
+ },
+ "checks": [
+  {
+   "id": "CHK-001",
+   "kind": "assertion",
+   "group": "lzc",
+   "title": "Leading-zero count for non-zero input",
+   "rules": [
+    "LZ-T1.1-02"
+   ],
+   "behavior": "At every rising edge of nnc_clk: if in_i != 2'b00, then cnt_o equals the number of leading zeros of in_i counted from the MSB, in the same sample with no delay: in_i[1]=1 (2'b10 or 2'b11) gives cnt_o=0, and in_i=2'b01 gives cnt_o=1.",
+   "stimulus": "",
+   "expected": ""
+  },
+  {
+   "id": "CHK-002",
+   "kind": "assertion",
+   "group": "lzc",
+   "title": "empty_o asserted for all-zero input",
+   "rules": [
+    "LZ-T1.1-03"
+   ],
+   "behavior": "At every rising edge of nnc_clk: if in_i == 2'b00, then empty_o == 1 in the same sample with no delay.",
+   "stimulus": "",
+   "expected": ""
+  },
+  {
+   "id": "CHK-003",
+   "kind": "assertion",
+   "group": "lzc",
+   "title": "cnt_o = Width-1 for all-zero input",
+   "rules": [
+    "LZ-T1.1-04"
+   ],
+   "behavior": "At every rising edge of nnc_clk: if in_i == 2'b00, then cnt_o == 1 (Width-1 = 2-1) in the same sample with no delay.",
+   "stimulus": "",
+   "expected": ""
+  },
+  {
+   "id": "CHK-004",
+   "kind": "assertion",
+   "group": "lzc",
+   "title": "empty_o deasserted for non-zero input",
+   "rules": [
+    "LZ-T1.1-05"
+   ],
+   "behavior": "At every rising edge of nnc_clk: if in_i != 2'b00, then empty_o == 0 in the same sample with no delay.",
+   "stimulus": "",
+   "expected": ""
+  },
+  {
+   "id": "CHK-005",
+   "kind": "test",
+   "group": "lzc",
+   "title": "Exhaustive input sweep (leading-zero mode)",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-03",
+    "LZ-T1.1-04",
+    "LZ-T1.1-05"
+   ],
+   "behavior": "Drive every value of in_i and compare cnt_o and empty_o against a reference model of the leading-zero count.",
+   "stimulus": "Drive in_i to 2'b00, 2'b01, 2'b10 and 2'b11 in turn. Change in_i only on the falling edge of nnc_clk and hold each value for 1 cycle. Then drive 200 cycles of uniform random in_i values the same way, including repeated values and back-to-back changes.",
+   "expected": "At the rising edge after each value is applied: in_i=2'b00 gives empty_o=1 and cnt_o=1; in_i=2'b01 gives empty_o=0 and cnt_o=1; in_i=2'b10 gives empty_o=0 and cnt_o=0; in_i=2'b11 gives empty_o=0 and cnt_o=0. No cycles of latency (combinational). All 4 input values are covered at least once."
+  }
+ ],
+ "not_verified": [
+  {
+   "rule": "LZ-T1.1-01",
+   "reason": "not_applicable_to_dut",
+   "note": "Mode is fixed to LZC_LEADING_ZERO_CNT for every run. The trailing-zero mode (LZC_TRAILING_ZERO_CNT) cannot be run in this configuration."
+  }
+ ],
+ "assumptions": [
+  "cc_lzc is purely combinational: cnt_o and empty_o have settled by the next rising edge of the virtual clock nnc_clk after in_i changes. So all checks compare inputs and outputs at the same sample, with no delay.",
+  "The Width parameter is 2 (default, not overridden), so cnt_o is 1 bit and the all-zero value of cnt_o is Width-1 = 1."
+ ],
+ "decisions": [],
+ "coverage": {
+  "rules": 5,
+  "in_checks": 4,
+  "not_verified": 1,
+  "uncovered_after_first_pass": 0,
+  "uncovered": [],
+  "unknown_ids": []
+ },
+ "contract": {
+  "prompt_version": "contract-v1",
+  "model": "opus",
+  "date": "2026-12-03T13:17:10+00:00",
+  "usage": {
+   "calls": 1,
+   "cached": 0,
+   "cost_usd": 0.0681,
+   "input_tokens": 2,
+   "output_tokens": 1852,
+   "cache_creation_input_tokens": 3798,
+   "cache_read_input_tokens": 981
+  },
+  "rules_sha_source": [
+   "rules_c_lzc_Design_Specification.json"
+  ],
+  "unreviewed_gates": [
+   "G1_rules"
+  ]
+ }
+}

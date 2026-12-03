@@ -145,6 +145,9 @@ def build_prompt(contract: dict, rules_doc: dict, run_opts: dict | None = None) 
         params += (f"\n  derived (computed by the design, never set): " +
                    ", ".join(f"{p['name']} = {p['derived']}" for p in iface["parameters"] if p.get("derived")) +
                    "; PARAMS holds their values for this run")
+    if iface.get("fixed_parameters"):          # not in PARAMS: the value every run elaborates (ROADMAP 30.1)
+        params += ("\n  fixed (not set by the verification, not in PARAMS; every run elaborates this value): " +
+                   ", ".join(f"{p['name']} = {p['value']}" for p in iface["fixed_parameters"]))
     return (f"DUT top: {contract['top']}  clock: {iface['clock']}  reset: {reset.get('name')} "
             f"({'active low' if reset.get('active_low') else 'active high'})\n" + _multi_clock_text(iface) +
             f"PARAMETERS: {params}\n"

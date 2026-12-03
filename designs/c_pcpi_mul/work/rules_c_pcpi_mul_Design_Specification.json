@@ -1,0 +1,426 @@
+{
+ "source": {
+  "file": "c_pcpi_mul_Design_Specification.md",
+  "sha256": "08d4eb2d068277d76938d2ee0de76718307a583c2007dce9bda5b82d4a475df3",
+  "index_version": 1
+ },
+ "extraction": {
+  "prompt_version": "extract-v2",
+  "model": "sonnet",
+  "budget_tokens": 3500,
+  "tag": "PM",
+  "sections": "all",
+  "skip": [],
+  "batches": 1,
+  "date": "2026-12-03T13:17:16+00:00",
+  "usage": {
+   "calls": 1,
+   "cached": 0,
+   "cost_usd": 0.0515,
+   "input_tokens": 2,
+   "output_tokens": 3585,
+   "cache_creation_input_tokens": 3799,
+   "cache_read_input_tokens": 1031
+  },
+  "errors": []
+ },
+ "coverage": {
+  "sentences": 26,
+  "normative_sentences": 7,
+  "normative_cited": 7,
+  "normative_skipped": 0,
+  "uncovered_after_first_pass": 0,
+  "uncovered": [],
+  "invalid_ids": []
+ },
+ "rules": [
+  {
+   "id": "PM-T1-01",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1",
+   "section_title": "PicoRV32 PCPI multiplication core",
+   "page": 5,
+   "quote": "The optional Pico Co-Processor Interface (PCPI) can be used to implement non-branching instructions in an external coprocessor. The Pico Co-Processor Interface (PCPI) can be used to implement non-branching instructions in external cores:",
+   "spec_refs": [],
+   "sentences": [
+    "T1:s1",
+    "T1.1:s1"
+   ],
+   "strength": "MAY",
+   "actor": "system",
+   "signals": [],
+   "condition": "PCPI feature is enabled",
+   "statement": "The Pico Co-Processor Interface may be used to implement non-branching instructions in an external coprocessor core.",
+   "check": "none"
+  },
+  {
+   "id": "PM-T1.1.1.2-01",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.2",
+   "section_title": "ENABLE_MUL (default = 0)",
+   "page": 29,
+   "quote": "This parameter internally enables PCPI and instantiates the picorv32_pcpi_mul core that implements the MUL[H[SU|U]] instructions.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.2:s1"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "ENABLE_MUL is set",
+   "statement": "Setting ENABLE_MUL internally enables PCPI and instantiates the picorv32_pcpi_mul core implementing the MUL[H[SU|U]] instructions.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1.1.2-02",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.2",
+   "section_title": "ENABLE_MUL (default = 0)",
+   "page": 29,
+   "quote": "The external PCPI interface only becomes functional when ENABLE_PCPI is set as well. The external PCPI interface only becomes functional when ENABLE_PCPI is set as well.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.2:s2",
+    "T1.1.1.3:s2"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "system",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_insn",
+    "pcpi_rs1",
+    "pcpi_rs2",
+    "pcpi_wr",
+    "pcpi_rd",
+    "pcpi_wait",
+    "pcpi_ready"
+   ],
+   "condition": "ENABLE_MUL or ENABLE_FAST_MUL is set but ENABLE_PCPI is not set",
+   "statement": "The external PCPI interface must not be functional unless ENABLE_PCPI is also set, even when ENABLE_MUL or ENABLE_FAST_MUL internally enables PCPI.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1.1.3-01",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.3",
+   "section_title": "ENABLE_FAST_MUL (default = 0)",
+   "page": 35,
+   "quote": "This parameter internally enables PCPI and instantiates the picorv32_pcpi_fast_mul core that implements the MUL[H[SU|U]] instructions.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.3:s1"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "ENABLE_FAST_MUL is set",
+   "statement": "Setting ENABLE_FAST_MUL internally enables PCPI and instantiates the picorv32_pcpi_fast_mul core implementing the MUL[H[SU|U]] instructions.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1.1.3-02",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.3",
+   "section_title": "ENABLE_FAST_MUL (default = 0)",
+   "page": 39,
+   "quote": "If both ENABLE_MUL and ENABLE_FAST_MUL are set then the ENABLE_MUL setting will be ignored and the fast multiplier core will be instantiated.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.3:s3"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "both ENABLE_MUL and ENABLE_FAST_MUL are set",
+   "statement": "When both ENABLE_MUL and ENABLE_FAST_MUL are set, ENABLE_MUL is ignored and the fast multiplier core is instantiated.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1.1.3-03",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.3",
+   "section_title": "ENABLE_FAST_MUL (default = 0)",
+   "page": 42,
+   "quote": "When ENABLE_MUL is activated, then a MUL instruction will execute in 40 cycles and a MULH[SU|U] instruction will execute in 72 cycles.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.3:s4"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "ENABLE_MUL is activated (picorv32_pcpi_mul used)",
+   "statement": "With ENABLE_MUL, a MUL instruction executes in 40 cycles and a MULH[SU|U] instruction executes in 72 cycles.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1-01",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 60,
+   "quote": "When an unsupported instruction is encountered and the PCPI feature is activated (see ENABLE_PCPI above), then pcpi_valid is asserted, the instruction word itself is output on pcpi_insn, the rs1 and rs2 fields are decoded and the values in those registers are output on pcpi_rs1 and pcpi_rs2.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s3"
+   ],
+   "strength": "MUST",
+   "actor": "master",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_insn"
+   ],
+   "condition": "an unsupported instruction is encountered and PCPI is activated",
+   "statement": "The PicoRV32 core asserts pcpi_valid and outputs the instruction word on pcpi_insn when an unsupported instruction is encountered with PCPI activated.",
+   "check": "both"
+  },
+  {
+   "id": "PM-T1.1-02",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 60,
+   "quote": "When an unsupported instruction is encountered and the PCPI feature is activated (see ENABLE_PCPI above), then pcpi_valid is asserted, the instruction word itself is output on pcpi_insn, the rs1 and rs2 fields are decoded and the values in those registers are output on pcpi_rs1 and pcpi_rs2.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s3"
+   ],
+   "strength": "MUST",
+   "actor": "master",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_rs1",
+    "pcpi_rs2"
+   ],
+   "condition": "pcpi_valid is asserted",
+   "statement": "The PicoRV32 core decodes the rs1 and rs2 fields and outputs the values of those registers on pcpi_rs1 and pcpi_rs2 while pcpi_valid is asserted.",
+   "check": "both"
+  },
+  {
+   "id": "PM-T1.1-03",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 66,
+   "quote": "An external PCPI core can then decode the instruction, execute it, and assert pcpi_ready when execution of the instruction is finished.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s4"
+   ],
+   "strength": "MAY",
+   "actor": "slave",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_insn"
+   ],
+   "condition": "pcpi_valid is asserted",
+   "statement": "An external PCPI core may decode and execute the instruction presented on pcpi_insn while pcpi_valid is asserted.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1-04",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 66,
+   "quote": "An external PCPI core can then decode the instruction, execute it, and assert pcpi_ready when execution of the instruction is finished.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s4"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "pcpi_ready"
+   ],
+   "condition": "PCPI core accepts and finishes executing an instruction",
+   "statement": "An external PCPI core that executes the instruction asserts pcpi_ready when execution of the instruction is finished.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1-05",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 66,
+   "quote": "Optionally a result value can be written to pcpi_rd and pcpi_wr asserted.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s5"
+   ],
+   "strength": "MAY",
+   "actor": "slave",
+   "signals": [
+    "pcpi_rd",
+    "pcpi_wr",
+    "pcpi_ready"
+   ],
+   "condition": "PCPI core finishes an instruction",
+   "statement": "A PCPI core may optionally write a result value to pcpi_rd and assert pcpi_wr when completing the instruction.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1-06",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 66,
+   "quote": "The PicoRV32 core will then decode the rd field of the instruction and write the value from pcpi_rd to the respective register.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s6"
+   ],
+   "strength": "MUST",
+   "actor": "master",
+   "signals": [
+    "pcpi_rd",
+    "pcpi_wr",
+    "pcpi_ready"
+   ],
+   "condition": "pcpi_ready is asserted with pcpi_wr asserted",
+   "statement": "The PicoRV32 core decodes the rd field of the instruction and writes the value from pcpi_rd to that register.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1-07",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 72,
+   "quote": "When no external PCPI core acknowledges the instruction within 16 clock cycles, then an illegal instruction exception is raised and the respective interrupt handler is called.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s7"
+   ],
+   "strength": "MUST",
+   "actor": "master",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_ready",
+    "pcpi_wait"
+   ],
+   "condition": "no external PCPI core acknowledges the instruction within 16 clock cycles",
+   "statement": "If no PCPI core acknowledges the instruction within 16 clock cycles of pcpi_valid, the core raises an illegal instruction exception and calls the interrupt handler.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1-08",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 72,
+   "quote": "A PCPI core that needs more than a couple of cycles to execute an instruction, should assert pcpi_wait as soon as the instruction has been decoded successfully and keep it asserted until it asserts pcpi_ready.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s8"
+   ],
+   "strength": "SHOULD",
+   "actor": "slave",
+   "signals": [
+    "pcpi_wait"
+   ],
+   "condition": "PCPI core needs more than a couple of cycles to execute an instruction",
+   "statement": "A PCPI core needing more than a couple of cycles should assert pcpi_wait as soon as the instruction has been decoded successfully.",
+   "check": "scenario"
+  },
+  {
+   "id": "PM-T1.1-09",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 72,
+   "quote": "A PCPI core that needs more than a couple of cycles to execute an instruction, should assert pcpi_wait as soon as the instruction has been decoded successfully and keep it asserted until it asserts pcpi_ready.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s8"
+   ],
+   "strength": "SHOULD",
+   "actor": "slave",
+   "signals": [
+    "pcpi_wait",
+    "pcpi_ready"
+   ],
+   "condition": "PCPI core has asserted pcpi_wait",
+   "statement": "A PCPI core that asserted pcpi_wait should keep pcpi_wait asserted until it asserts pcpi_ready.",
+   "check": "assertion"
+  },
+  {
+   "id": "PM-T1.1-10",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 72,
+   "quote": "This will prevent the PicoRV32 core from raising an illegal instruction exception.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s9"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "master",
+   "signals": [
+    "pcpi_wait",
+    "pcpi_valid"
+   ],
+   "condition": "pcpi_wait is asserted by a PCPI core",
+   "statement": "The PicoRV32 core must not raise an illegal instruction exception for an instruction while pcpi_wait is asserted by a PCPI core.",
+   "check": "scenario"
+  }
+ ],
+ "skipped": [
+  {
+   "sentence": "T1:s2",
+   "reason": "descriptive",
+   "text": "Implementations of PCPI cores that implement the M Standard Extension instructions MUL[H[SU|U]] and DIV[U]/REM[U] are included in this package."
+  },
+  {
+   "sentence": "T1.1.1.1:s1",
+   "reason": "list_lead_in",
+   "text": "This Verilog file contains the following Verilog modules:"
+  },
+  {
+   "sentence": "T1.1.1.1:s2",
+   "reason": "descriptive",
+   "text": "Module: picorv32; Description: The PicoRV32 CPU"
+  },
+  {
+   "sentence": "T1.1.1.1:s3",
+   "reason": "descriptive",
+   "text": "Module: picorv32_axi; Description: The version of the CPU with AXI4-Lite interface"
+  },
+  {
+   "sentence": "T1.1.1.1:s4",
+   "reason": "descriptive",
+   "text": "Module: picorv32_axi_adapter; Description: Adapter from PicoRV32 Memory Interface to AXI4-Lite"
+  },
+  {
+   "sentence": "T1.1.1.1:s5",
+   "reason": "descriptive",
+   "text": "Module: picorv32_wb; Description: The version of the CPU with Wishbone Master interface"
+  },
+  {
+   "sentence": "T1.1.1.1:s6",
+   "reason": "descriptive",
+   "text": "Module: picorv32_pcpi_mul; Description: A PCPI core that implements the MUL[H[SU\\|U]] instructions"
+  },
+  {
+   "sentence": "T1.1.1.1:s7",
+   "reason": "descriptive",
+   "text": "Module: picorv32_pcpi_fast_mul; Description: A version of picorv32_pcpi_fast_mul using a single cycle multiplier"
+  },
+  {
+   "sentence": "T1.1.1.1:s8",
+   "reason": "descriptive",
+   "text": "Module: picorv32_pcpi_div; Description: A PCPI core that implements the DIV[U]/REM[U] instructions"
+  },
+  {
+   "sentence": "T1.1.1.1:s9",
+   "reason": "descriptive",
+   "text": "Simply copy this file into your project."
+  },
+  {
+   "sentence": "T1.1:s2",
+   "reason": "descriptive",
+   "text": "output pcpi_valid output [31:0] pcpi_insn output [31:0] pcpi_rs1 output [31:0] pcpi_rs2 input pcpi_wr input [31:0] pcpi_rd input pcpi_wait input pcpi_ready"
+  }
+ ]
+}

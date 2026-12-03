@@ -1,0 +1,95 @@
+{
+ "design": "c_pcpi_mul",
+ "summary": {
+  "bugs": 4,
+  "caught": 4,
+  "detection_rate": 100.0,
+  "triaged": 0,
+  "triage_correct": 0,
+  "triage_accuracy": null,
+  "triage_cost_usd": 0
+ },
+ "bugs": [
+  {
+   "id": "PM1",
+   "title": "MULH returns the low half",
+   "file": "picorv32.v",
+   "spec": "MULH* return the upper 32 bits",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_004_mulh_signed",
+    "test_chk_005_mulhu_unsigned",
+    "test_chk_006_mulhsu_mixed",
+    "test_chk_007_high_low_sequence",
+    "test_chk_008_wait_handshake",
+    "test_regression_random"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "PM2",
+   "title": "MULHU decoded as signed MULH",
+   "file": "picorv32.v",
+   "spec": "MULHU treats both operands as unsigned",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_005_mulhu_unsigned",
+    "test_chk_007_high_low_sequence",
+    "test_chk_008_wait_handshake",
+    "test_regression_random"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "PM3",
+   "title": "one multiply step short",
+   "file": "picorv32.v",
+   "spec": "MUL returns the low 32 bits",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_003_mul_low",
+    "test_chk_007_high_low_sequence",
+    "test_chk_008_wait_handshake",
+    "test_regression_random"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "PM4",
+   "title": "start without edge detection",
+   "file": "picorv32.v",
+   "spec": "one result per instruction",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_003_mul_low",
+    "test_chk_004_mulh_signed",
+    "test_chk_005_mulhu_unsigned",
+    "test_chk_006_mulhsu_mixed",
+    "test_chk_007_high_low_sequence",
+    "test_chk_008_wait_handshake",
+    "test_regression_random"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  }
+ ]
+}

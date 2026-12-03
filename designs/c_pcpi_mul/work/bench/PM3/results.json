@@ -1,0 +1,490 @@
+{
+ "date": "2026-12-03T13:31:53+00:00",
+ "seed": 1,
+ "rtl_files": [
+  "picorv32.v"
+ ],
+ "integration": {
+  "ok": true,
+  "issues": []
+ },
+ "status": "ran",
+ "params": {
+  "STEPS_AT_ONCE": 1,
+  "CARRY_CHAIN": 4
+ },
+ "host": "wsl",
+ "tests": [
+  {
+   "name": "test_chk_003_mul_low",
+   "status": "fail",
+   "sim_time_ns": "5905.0",
+   "message": "CHK-003: MUL rs1=0xffffffff rs2=0x00000001 expected pcpi_rd=0xffffffff got 0x7fffffff",
+   "exception": "AssertionError",
+   "traceback": "Traceback (most recent call last):\n                                                          File \"/root/nnc_runs/sim_7f99ab94/test_c_pcpi_mul.py\", line 264, in test_chk_003_mul_low\n                                                            await run_op_suite(dut, \"MUL\", \"CHK-003\", \"chk003\")\n                                                          File \"/root/nnc_runs/sim_7f99ab94/test_c_pcpi_mul.py\", line 252, in run_op_suite\n                                                            sb.check(chk, op, a, b, res[\"rd\"])\n                                                          File \"/root/nnc_runs/sim_7f99ab94/test_c_pcpi_mul.py\", line 220, in check\n                                                            assert got == exp, (f\"{chk}: {op} rs1={a:#010x} rs2={b:#010x} expected pcpi_rd=\"\n                                                        AssertionError: CHK-003: MUL rs1=0xffffffff rs2=0x00000001 expected pcpi_rd=0xffffffff got 0x7fffffff\n                                                        assert 2147483647 == 4294967295\n  5905.00ns WARNING  cocotb.regression                  test_c_pcpi_mul.test_chk_003_mul_low failed",
+   "checks": [
+    "CHK-003"
+   ]
+  },
+  {
+   "name": "test_chk_004_mulh_signed",
+   "status": "pass",
+   "sim_time_ns": "727345.0"
+  },
+  {
+   "name": "test_chk_005_mulhu_unsigned",
+   "status": "pass",
+   "sim_time_ns": "726945.0000000001"
+  },
+  {
+   "name": "test_chk_006_mulhsu_mixed",
+   "status": "pass",
+   "sim_time_ns": "727335.0"
+  },
+  {
+   "name": "test_chk_007_high_low_sequence",
+   "status": "fail",
+   "sim_time_ns": "17045.0",
+   "message": "CHK-007: MUL rs1=0xffffffff rs2=0x00000001 expected pcpi_rd=0xffffffff got 0x7fffffff",
+   "exception": "AssertionError",
+   "traceback": "Traceback (most recent call last):\n                                                          File \"/root/nnc_runs/sim_7f99ab94/test_c_pcpi_mul.py\", line 307, in test_chk_007_high_low_sequence\n                                                            await pair_seq(a, b, 1)\n                                                          File \"/root/nnc_runs/sim_7f99ab94/test_c_pcpi_mul.py\", line 301, in pair_seq\n                                                            sb.check(chk, \"MUL\", a, b, res[\"rd\"])\n                                                          File \"/root/nnc_runs/sim_7f99ab94/test_c_pcpi_mul.py\", line 220, in check\n                                                            assert got == exp, (f\"{chk}: {op} rs1={a:#010x} rs2={b:#010x} expected pcpi_rd=\"\n                                                        AssertionError: CHK-007: MUL rs1=0xffffffff rs2=0x00000001 expected pcpi_rd=0xffffffff got 0x7fffffff\n                                                        assert 2147483647 == 4294967295\n2204575.00ns WARNING  cocotb.regression                  test_c_pcpi_mul.test_chk_007_high_low_sequence failed",
+   "checks": [
+    "CHK-007"
+   ]
+  },
+  {
+   "name": "test_chk_008_wait_handshake",
+   "status": "fail",
+   "sim_time_ns": "805.0",
+   "message": "CHK-008: MUL rs1=0xfca2f573 rs2=0xaf53f109 expected pcpi_rd=0x7c14e40b got 0xfc14e40b",
+   "exception": "AssertionError",
+   "traceback": "Traceback (most recent call last):\n                                                          File \"/root/nnc_runs/sim_7f99ab94/test_c_pcpi_mul.py\", line 337, in test_chk_008_wait_handshake\n                                                            sb.check(chk, op, a, b, res[\"rd\"])\n                                                          File \"/root/nnc_runs/sim_7f99ab94/test_c_pcpi_mul.py\", line 220, in check\n                                                            assert got == exp, (f\"{chk}: {op} rs1={a:#010x} rs2={b:#010x} expected pcpi_rd=\"\n                                                        AssertionError: CHK-008: MUL rs1=0xfca2f573 rs2=0xaf53f109 expected pcpi_rd=0x7c14e40b got 0xfc14e40b\n                                                        assert 4229227531 == 2081743883\n2205380.00ns WARNING  cocotb.regression                  test_c_pcpi_mul.test_chk_008_wait_handshake failed",
+   "checks": [
+    "CHK-008"
+   ]
+  },
+  {
+   "name": "test_chk_009_non_mul_ignored",
+   "status": "pass",
+   "sim_time_ns": "10525.0"
+  },
+  {
+   "name": "test_regression_random",
+   "status": "fail",
+   "sim_time_ns": "3725.0",
+   "message": "CHK-007: MUL rs1=0x8ddcdb17 rs2=0x00000015 expected pcpi_rd=0xa31df8e3 got 0x231df8e3",
+   "exception": "AssertionError",
+   "traceback": "635000\nNNC_FAIL CHK-001 @2153325000\nNNC_FAIL CHK-001 @2154725000\nNNC_FAIL CHK-001 @2155415000\nNNC_FAIL CHK-001 @2156105000\nNNC_FAIL CHK-001 @2156795000\nNNC_FAIL CHK-001 @2157485000\nNNC_FAIL CHK-001 @2158175000\nNNC_FAIL CHK-001 @2158865000\nNNC_FAIL CHK-001 @2160265000\nNNC_FAIL CHK-001 @2161655000\nNNC_FAIL CHK-001 @2162345000\nNNC_FAIL CHK-001 @2163035000\nNNC_FAIL CHK-001 @2164425000\nNNC_FAIL CHK-001 @2165115000\nNNC_FAIL CHK-001 @2165805000\nNNC_FAIL CHK-001 @2166495000\nNNC_FAIL CHK-001 @2167185000\nNNC_FAIL CHK-001 @2169295000\nNNC_FAIL CHK-001 @2169985000\nNNC_FAIL CHK-001 @2171375000\nNNC_FAIL CHK-001 @2172065000\nNNC_FAIL CHK-001 @2172755000\nNNC_FAIL CHK-001 @2174145000\nNNC_FAIL CHK-001 @2174835000\nNNC_FAIL CHK-001 @2175525000\nNNC_FAIL CHK-001 @2176215000\nNNC_FAIL CHK-001 @2177615000\nNNC_FAIL CHK-001 @2178305000\nNNC_FAIL CHK-001 @2178995000\nNNC_FAIL CHK-001 @2179685000\nNNC_FAIL CHK-001 @2180375000\nNNC_FAIL CHK-001 @2182465000\nNNC_FAIL CHK-001 @2183155000\nNNC_FAIL CHK-001 @2185255000\nNNC_FAIL CHK-001 @2185945000\nNNC_FAIL CHK-001 @2188310000\nNNC_FAIL CHK-001 @2188670000\nNNC_FAIL CHK-001 @2189360000\nNNC_FAIL CHK-001 @2190430000\nNNC_FAIL CHK-001 @2191490000\nNNC_FAIL CHK-001 @2192560000\nNNC_FAIL CHK-001 @2192920000\nNNC_FAIL CHK-001 @2193610000\nNNC_FAIL CHK-001 @2194680000\nNNC_FAIL CHK-001 @2195750000\nNNC_FAIL CHK-001 @2196810000\nNNC_FAIL CHK-001 @2197880000\nNNC_FAIL CHK-001 @2198240000\nNNC_FAIL CHK-001 @2198930000\nNNC_FAIL CHK-001 @2200000000\nNNC_FAIL CHK-001 @2201060000\nNNC_FAIL CHK-001 @2201420000\nNNC_FAIL CHK-001 @2202110000\nNNC_FAIL CHK-001 @2203170000\nNNC_FAIL CHK-001 @2204240000\nNNC_FAIL CHK-001 @2216685000\nNNC_FAIL CHK-001 @2217045000\n- (null):0: Verilog $finish\nNNC_COVER COVP-001 hits=0\nNNC_COVER COVP-002 hits=0\nNNC_COVER COVP-003 hits=0\nNNC_COVER COVP-004 hits=0\nNNC_COVER COVP-005 hits=80\nNNC_COVER COVP-006 hits=180\nNNC_COVER COVP-007 hits=643\nNNC_COVER COVP-008 hits=540\nNNC_COVER COVP-009 hits=3204\nNNC_COVER COVP-010 hits=0\nNNC_COVER COVP-011 hits=0\nNNC_COVER COVP-012 hits=0\nNNC_COVER COVP-013 hits=0\nNNC_COVER COVP-014 hits=0\nNNC_COVER COVP-015 hits=0\nNNC_COVER COVP-016 hits=0\nNNC_COVER COVP-017 hits=0\nNNC_COVER COVP-018 hits=0\nNNC_COVER COVP-019 hits=0\nNNC_COVER COVP-020 hits=0\nNNC_COVER COVP-021 hits=0\nNNC_COVER COVP-022 hits=0\nNNC_COVER COVP-023 hits=0\nNNC_COVER COVP-024 hits=0\nNNC_COVER COVP-025 hits=0\nNNC_COVER COVP-026 hits=0\nNNC_COVER COVP-027 hits=0\nNNC_COVER COVP-028 hits=0\nNNC_COVER COVP-029 hits=0\nNNC_COVER COVP-030 hits=0\nNNC_COVER COVP-031 hits=0\nNNC_CHECK CHK-001 hits=212797 fails=2554\nNNC_CHECK CHK-002 hits=3203 fails=0\nmake[1]: *** [/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] Error 4\nmake[1]: Leaving directory '/root/nnc_runs/sim_7f99ab94'\nmake: *** [/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2\nNNC_MAKE_RC=2\n",
+   "checks": [
+    "CHK-007"
+   ]
+  }
+ ],
+ "assertions": {
+  "CHK-001": {
+   "hits": 212797,
+   "fails": 2554,
+   "first_fail_time": 450000
+  },
+  "CHK-002": {
+   "hits": 3203,
+   "fails": 0
+  }
+ },
+ "not_verifiable": {},
+ "coverage": {
+  "status": "measured",
+  "metric": "line",
+  "hit": 82,
+  "total": 85,
+  "percent": 96.5,
+  "files": {
+   "picorv32.v": {
+    "hit": 82,
+    "total": 85
+   }
+  },
+  "executed_lines": {
+   "picorv32.v": "2201,2203-2210,2212-2216,2218-2219,2221-2225,2227-2232,2236-2237,2240-2245,2249-2253,2255-2257,2261-2266,2268-2269,2273-2276,2278-2280,2282,2284-2285,2287,2289-2297,2299-2302,2307-2313"
+  },
+  "metrics": {
+   "line": {
+    "hit": 82,
+    "total": 85,
+    "percent": 96.5,
+    "files": {
+     "picorv32.v": {
+      "hit": 82,
+      "total": 85
+     }
+    }
+   },
+   "block": {
+    "hit": 24,
+    "total": 25,
+    "percent": 96.0,
+    "files": {
+     "picorv32.v": {
+      "hit": 24,
+      "total": 25
+     }
+    }
+   },
+   "expression": {
+    "hit": 33,
+    "total": 33,
+    "percent": 100.0,
+    "files": {
+     "picorv32.v": {
+      "hit": 33,
+      "total": 33
+     }
+    }
+   },
+   "toggle": {
+    "hit": 1290,
+    "total": 1290,
+    "percent": 100.0,
+    "files": {
+     "picorv32.v": {
+      "hit": 1290,
+      "total": 1290
+     }
+    }
+   },
+   "functional": {
+    "hit": 5,
+    "total": 31,
+    "percent": 16.1,
+    "files": {
+     "nnc_cov.sv": {
+      "hit": 5,
+      "total": 31
+     }
+    }
+   }
+  },
+  "uncovered": [
+   {
+    "metric": "block",
+    "file": "picorv32.v",
+    "line": 2257,
+    "what": "if",
+    "points": 1,
+    "detail": [
+     "if"
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "picorv32.v",
+    "line": 2258,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "picorv32.v",
+    "line": 2259,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "picorv32.v",
+    "line": 2260,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-001",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-002",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-003",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-004",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-010",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-011",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-012",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-013",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-014",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-015",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-016",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-017",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-018",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-019",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-020",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-021",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-022",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-023",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-024",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-025",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-026",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-027",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-028",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-029",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-030",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-031",
+    "points": 1,
+    "detail": []
+   }
+  ],
+  "design_scope": {
+   "rule": "left out: never-executed points of package code that the elaborated design does not contain (Verilator instruments every function of an imported package, called or not), and toggles of signal bits that Yosys constant propagation proves constant with the run's parameters, except on signals where the simulator recorded a toggle of such a bit (then the signal counts whole)",
+   "left_out": {
+    "line": 0,
+    "toggle": 296
+   },
+   "scope_conflicts": 0,
+   "signals_kept_whole": [],
+   "all_points": {
+    "block": {
+     "hit": 24,
+     "total": 25,
+     "percent": 96.0
+    },
+    "expression": {
+     "hit": 33,
+     "total": 33,
+     "percent": 100.0
+    },
+    "line": {
+     "hit": 82,
+     "total": 85,
+     "percent": 96.5
+    },
+    "toggle": {
+     "hit": 1290,
+     "total": 1586,
+     "percent": 81.3
+    }
+   }
+  }
+ },
+ "functional": {
+  "COVP-001": 0,
+  "COVP-002": 0,
+  "COVP-003": 0,
+  "COVP-004": 0,
+  "COVP-005": 80,
+  "COVP-006": 180,
+  "COVP-007": 643,
+  "COVP-008": 540,
+  "COVP-009": 3204,
+  "COVP-010": 0,
+  "COVP-011": 0,
+  "COVP-012": 0,
+  "COVP-013": 0,
+  "COVP-014": 0,
+  "COVP-015": 0,
+  "COVP-016": 0,
+  "COVP-017": 0,
+  "COVP-018": 0,
+  "COVP-019": 0,
+  "COVP-020": 0,
+  "COVP-021": 0,
+  "COVP-022": 0,
+  "COVP-023": 0,
+  "COVP-024": 0,
+  "COVP-025": 0,
+  "COVP-026": 0,
+  "COVP-027": 0,
+  "COVP-028": 0,
+  "COVP-029": 0,
+  "COVP-030": 0,
+  "COVP-031": 0
+ },
+ "make_rc": 2,
+ "built": true,
+ "build_errors": [],
+ "unreviewed_gates": [
+  "G1_rules",
+  "G2_contract",
+  "G3_verif_sources"
+ ]
+}

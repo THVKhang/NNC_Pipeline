@@ -1,0 +1,32 @@
+{
+ "note": "Hand-written realistic RTL faults for the bug benchmark (nnc bench, ROADMAP 30.2). Each replaces one line of rtl/; the delivered RTL is never changed. 'expect' is the correct triage verdict.",
+ "bugs": [
+  {
+   "id": "TC1",
+   "title": "trips without a step",
+   "file": "cc_trip_counter.sv",
+   "find": "assign trip_o = last_o && en_i;",
+   "replace": "assign trip_o = last_o;",
+   "spec": "trip_o when stepping during the last iteration",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "TC2",
+   "title": "clear input ignored",
+   "file": "cc_trip_counter.sv",
+   "find": ".clr_i(clr_i || trip_o),",
+   "replace": ".clr_i(trip_o),",
+   "spec": "clr_i clears the counter",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "TC3",
+   "title": "steps by one instead of delta_i",
+   "file": "cc_delta_counter.sv",
+   "find": "counter_d = counter_q + delta_i;",
+   "replace": "counter_d = counter_q + 1'b1;",
+   "spec": "q_o advances by delta_i",
+   "expect": "A_rtl_wrong"
+  }
+ ]
+}

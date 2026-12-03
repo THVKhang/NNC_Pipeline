@@ -1,0 +1,253 @@
+{
+ "module": "nnc_cov",
+ "file": "nnc_cov.sv",
+ "points": [
+  {
+   "id": "COVP-001",
+   "title": "All-zero input driven",
+   "rules": [
+    "LZ-T1.1-03",
+    "LZ-T1.1-04"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003",
+    "CHK-005"
+   ],
+   "condition": "At a rising edge of nnc_clk, in_i equals 2'b00."
+  },
+  {
+   "id": "COVP-002",
+   "title": "Input 2'b01 driven (one leading zero)",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-05"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-004",
+    "CHK-005"
+   ],
+   "condition": "At a rising edge of nnc_clk, in_i equals 2'b01."
+  },
+  {
+   "id": "COVP-003",
+   "title": "Input 2'b10 driven (MSB only set)",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-05"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-004",
+    "CHK-005"
+   ],
+   "condition": "At a rising edge of nnc_clk, in_i equals 2'b10."
+  },
+  {
+   "id": "COVP-004",
+   "title": "Input 2'b11 driven (all ones)",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-05"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-004",
+    "CHK-005"
+   ],
+   "condition": "At a rising edge of nnc_clk, in_i equals 2'b11."
+  },
+  {
+   "id": "COVP-005",
+   "title": "Empty response class: empty_o=1 with cnt_o=1",
+   "rules": [
+    "LZ-T1.1-03",
+    "LZ-T1.1-04"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "At a rising edge of nnc_clk, in_i equals 2'b00, empty_o is 1 and cnt_o is 1."
+  },
+  {
+   "id": "COVP-006",
+   "title": "Non-empty response with zero leading zeros",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-05"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-004"
+   ],
+   "condition": "At a rising edge of nnc_clk, in_i[1] is 1, empty_o is 0 and cnt_o is 0."
+  },
+  {
+   "id": "COVP-007",
+   "title": "Non-empty response with maximum leading zeros",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-05"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-004"
+   ],
+   "condition": "At a rising edge of nnc_clk, in_i equals 2'b01, empty_o is 0 and cnt_o is 1."
+  },
+  {
+   "id": "COVP-008",
+   "title": "Cross: same cnt_o=1 with empty and non-empty inputs seen",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-04"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-003"
+   ],
+   "condition": "At a rising edge of nnc_clk, cnt_o is 1 and both in_i=2'b00 and in_i=2'b01 have been driven (including this sample)."
+  },
+  {
+   "id": "COVP-009",
+   "title": "Transition from empty to non-empty input",
+   "rules": [
+    "LZ-T1.1-03",
+    "LZ-T1.1-05"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-004"
+   ],
+   "condition": "At a rising edge of nnc_clk, the previous sampled in_i was 2'b00 and the current in_i is not 2'b00."
+  },
+  {
+   "id": "COVP-010",
+   "title": "Transition from non-empty to empty input",
+   "rules": [
+    "LZ-T1.1-03",
+    "LZ-T1.1-05"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-004"
+   ],
+   "condition": "At a rising edge of nnc_clk, the previous sampled in_i was not 2'b00 and the current in_i is 2'b00."
+  },
+  {
+   "id": "COVP-011",
+   "title": "Transition 2'b00 to 2'b01 (cnt_o stays 1, empty_o falls)",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-04"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-003"
+   ],
+   "condition": "At a rising edge of nnc_clk, the previous sampled in_i was 2'b00 and the current in_i is 2'b01."
+  },
+  {
+   "id": "COVP-012",
+   "title": "Transition 2'b01 to 2'b10 (cnt_o 1 to 0)",
+   "rules": [
+    "LZ-T1.1-02"
+   ],
+   "checks": [
+    "CHK-001"
+   ],
+   "condition": "At a rising edge of nnc_clk, the previous sampled in_i was 2'b01 and the current in_i is 2'b10."
+  },
+  {
+   "id": "COVP-013",
+   "title": "Transition 2'b10 to 2'b01 (cnt_o 0 to 1)",
+   "rules": [
+    "LZ-T1.1-02"
+   ],
+   "checks": [
+    "CHK-001"
+   ],
+   "condition": "At a rising edge of nnc_clk, the previous sampled in_i was 2'b10 and the current in_i is 2'b01."
+  },
+  {
+   "id": "COVP-014",
+   "title": "Transition 2'b11 to 2'b00 (all bits fall at once)",
+   "rules": [
+    "LZ-T1.1-03",
+    "LZ-T1.1-04"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "At a rising edge of nnc_clk, the previous sampled in_i was 2'b11 and the current in_i is 2'b00."
+  },
+  {
+   "id": "COVP-015",
+   "title": "LSB toggle under set MSB (cnt_o unchanged at 0)",
+   "rules": [
+    "LZ-T1.1-02"
+   ],
+   "checks": [
+    "CHK-001"
+   ],
+   "condition": "At a rising edge of nnc_clk, the previous sampled in_i had bit 1 set, the current in_i has bit 1 set, and bit 0 differs between the two samples."
+  },
+  {
+   "id": "COVP-016",
+   "title": "All-zero input held for consecutive samples",
+   "rules": [
+    "LZ-T1.1-03",
+    "LZ-T1.1-04"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "At a rising edge of nnc_clk, both the previous sampled in_i and the current in_i are 2'b00."
+  },
+  {
+   "id": "COVP-017",
+   "title": "Non-zero input held unchanged for consecutive samples",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-05"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-004"
+   ],
+   "condition": "At a rising edge of nnc_clk, the current in_i is not 2'b00 and equals the previous sampled in_i."
+  },
+  {
+   "id": "COVP-018",
+   "title": "Exhaustive sweep complete",
+   "rules": [
+    "LZ-T1.1-02",
+    "LZ-T1.1-03",
+    "LZ-T1.1-04",
+    "LZ-T1.1-05"
+   ],
+   "checks": [
+    "CHK-005"
+   ],
+   "condition": "At a rising edge of nnc_clk, all four values of in_i (2'b00, 2'b01, 2'b10, 2'b11) have been driven, counting the current sample."
+  }
+ ],
+ "status": "lint_clean",
+ "attempts": 1,
+ "problems": [],
+ "lint_errors": "",
+ "usage": {
+  "calls": 1,
+  "cached": 0,
+  "cost_usd": 0.0624,
+  "input_tokens": 2,
+  "output_tokens": 5068,
+  "cache_creation_input_tokens": 2851,
+  "cache_read_input_tokens": 718
+ },
+ "prompt_version": "cov-v2"
+}

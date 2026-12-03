@@ -1,0 +1,1129 @@
+{
+ "sources": [
+  "rules_c_pcpi_mul_Design_Specification.json",
+  "rules_riscv_m_extension.json",
+  "rules_riscv_rv32m_listing.json"
+ ],
+ "review": {
+  "prompt_version": "review-v1",
+  "model": "sonnet",
+  "chunks": 3,
+  "date": "2026-12-03T13:18:11+00:00",
+  "usage": {
+   "calls": 4,
+   "cached": 0,
+   "cost_usd": 0.1713,
+   "input_tokens": 6,
+   "output_tokens": 6952,
+   "cache_creation_input_tokens": 12485,
+   "cache_read_input_tokens": 2988
+  },
+  "errors": [],
+  "unknown_ids": []
+ },
+ "counts": {
+  "input": 42,
+  "kept": 38,
+  "fixed": 2,
+  "merged": 0,
+  "rejected": 4,
+  "unreviewed": 0,
+  "questions_raised": 7,
+  "questions_answered": 0,
+  "questions_duplicate": 0
+ },
+ "rules": [
+  {
+   "id": "PM-T1.1.1.2-01",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.2",
+   "section_title": "ENABLE_MUL (default = 0)",
+   "page": 29,
+   "quote": "This parameter internally enables PCPI and instantiates the picorv32_pcpi_mul core that implements the MUL[H[SU|U]] instructions.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.2:s1"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "ENABLE_MUL is set",
+   "statement": "Setting ENABLE_MUL internally enables PCPI and instantiates the picorv32_pcpi_mul core implementing the MUL[H[SU|U]] instructions.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states ENABLE_MUL enables PCPI internally and instantiates picorv32_pcpi_mul; configuration scenario."
+   }
+  },
+  {
+   "id": "PM-T1.1.1.2-02",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.2",
+   "section_title": "ENABLE_MUL (default = 0)",
+   "page": 29,
+   "quote": "The external PCPI interface only becomes functional when ENABLE_PCPI is set as well. The external PCPI interface only becomes functional when ENABLE_PCPI is set as well.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.2:s2",
+    "T1.1.1.3:s2"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "system",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_insn",
+    "pcpi_rs1",
+    "pcpi_rs2",
+    "pcpi_wr",
+    "pcpi_rd",
+    "pcpi_wait",
+    "pcpi_ready"
+   ],
+   "condition": "ENABLE_MUL or ENABLE_FAST_MUL is set but ENABLE_PCPI is not set",
+   "statement": "The external PCPI interface must not be functional unless ENABLE_PCPI is also set, even when ENABLE_MUL or ENABLE_FAST_MUL internally enables PCPI.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states external PCPI interface only functional when ENABLE_PCPI is also set; MUST_NOT phrasing correct."
+   }
+  },
+  {
+   "id": "PM-T1.1.1.3-01",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.3",
+   "section_title": "ENABLE_FAST_MUL (default = 0)",
+   "page": 35,
+   "quote": "This parameter internally enables PCPI and instantiates the picorv32_pcpi_fast_mul core that implements the MUL[H[SU|U]] instructions.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.3:s1"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "ENABLE_FAST_MUL is set",
+   "statement": "Setting ENABLE_FAST_MUL internally enables PCPI and instantiates the picorv32_pcpi_fast_mul core implementing the MUL[H[SU|U]] instructions.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states ENABLE_FAST_MUL enables PCPI and instantiates picorv32_pcpi_fast_mul."
+   }
+  },
+  {
+   "id": "PM-T1.1.1.3-02",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.3",
+   "section_title": "ENABLE_FAST_MUL (default = 0)",
+   "page": 39,
+   "quote": "If both ENABLE_MUL and ENABLE_FAST_MUL are set then the ENABLE_MUL setting will be ignored and the fast multiplier core will be instantiated.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.3:s3"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "both ENABLE_MUL and ENABLE_FAST_MUL are set",
+   "statement": "When both ENABLE_MUL and ENABLE_FAST_MUL are set, ENABLE_MUL is ignored and the fast multiplier core is instantiated.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote directly states priority of ENABLE_FAST_MUL over ENABLE_MUL."
+   }
+  },
+  {
+   "id": "PM-T1.1.1.3-03",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1.1.3",
+   "section_title": "ENABLE_FAST_MUL (default = 0)",
+   "page": 42,
+   "quote": "When ENABLE_MUL is activated, then a MUL instruction will execute in 40 cycles and a MULH[SU|U] instruction will execute in 72 cycles.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1.1.3:s4"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "ENABLE_MUL is activated (picorv32_pcpi_mul used)",
+   "statement": "With ENABLE_MUL, a MUL instruction executes in 40 cycles and a MULH[SU|U] instruction executes in 72 cycles.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote gives 40/72 cycle latencies for ENABLE_MUL; measurable by scenario."
+   }
+  },
+  {
+   "id": "PM-T1.1-01",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 60,
+   "quote": "When an unsupported instruction is encountered and the PCPI feature is activated (see ENABLE_PCPI above), then pcpi_valid is asserted, the instruction word itself is output on pcpi_insn, the rs1 and rs2 fields are decoded and the values in those registers are output on pcpi_rs1 and pcpi_rs2.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s3"
+   ],
+   "strength": "MUST",
+   "actor": "master",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_insn"
+   ],
+   "condition": "an unsupported instruction is encountered and PCPI is activated",
+   "statement": "The PicoRV32 core asserts pcpi_valid and outputs the instruction word on pcpi_insn when an unsupported instruction is encountered with PCPI activated.",
+   "check": "scenario",
+   "review": {
+    "verdict": "fix",
+    "reason": "Whether an instruction is 'unsupported' is not observable from interface signals each cycle; must be exercised by instruction scenarios, not a pure assertion.",
+    "changes": {
+     "check": [
+      "both",
+      "scenario"
+     ]
+    }
+   }
+  },
+  {
+   "id": "PM-T1.1-02",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 60,
+   "quote": "When an unsupported instruction is encountered and the PCPI feature is activated (see ENABLE_PCPI above), then pcpi_valid is asserted, the instruction word itself is output on pcpi_insn, the rs1 and rs2 fields are decoded and the values in those registers are output on pcpi_rs1 and pcpi_rs2.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s3"
+   ],
+   "strength": "MUST",
+   "actor": "master",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_rs1",
+    "pcpi_rs2"
+   ],
+   "condition": "pcpi_valid is asserted",
+   "statement": "The PicoRV32 core decodes the rs1 and rs2 fields and outputs the values of those registers on pcpi_rs1 and pcpi_rs2 while pcpi_valid is asserted.",
+   "check": "scenario",
+   "review": {
+    "verdict": "fix",
+    "reason": "Register-file values of rs1/rs2 are not visible on the PCPI interface; checking pcpi_rs1/pcpi_rs2 needs a reference model/scenario.",
+    "changes": {
+     "check": [
+      "both",
+      "scenario"
+     ]
+    }
+   }
+  },
+  {
+   "id": "PM-T1.1-04",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 66,
+   "quote": "An external PCPI core can then decode the instruction, execute it, and assert pcpi_ready when execution of the instruction is finished.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s4"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "pcpi_ready"
+   ],
+   "condition": "PCPI core accepts and finishes executing an instruction",
+   "statement": "An external PCPI core that executes the instruction asserts pcpi_ready when execution of the instruction is finished.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states the core asserts pcpi_ready when execution finishes."
+   }
+  },
+  {
+   "id": "PM-T1.1-05",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 66,
+   "quote": "Optionally a result value can be written to pcpi_rd and pcpi_wr asserted.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s5"
+   ],
+   "strength": "MAY",
+   "actor": "slave",
+   "signals": [
+    "pcpi_rd",
+    "pcpi_wr",
+    "pcpi_ready"
+   ],
+   "condition": "PCPI core finishes an instruction",
+   "statement": "A PCPI core may optionally write a result value to pcpi_rd and assert pcpi_wr when completing the instruction.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states optional result via pcpi_rd/pcpi_wr; MAY correct."
+   }
+  },
+  {
+   "id": "PM-T1.1-06",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 66,
+   "quote": "The PicoRV32 core will then decode the rd field of the instruction and write the value from pcpi_rd to the respective register.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s6"
+   ],
+   "strength": "MUST",
+   "actor": "master",
+   "signals": [
+    "pcpi_rd",
+    "pcpi_wr",
+    "pcpi_ready"
+   ],
+   "condition": "pcpi_ready is asserted with pcpi_wr asserted",
+   "statement": "The PicoRV32 core decodes the rd field of the instruction and writes the value from pcpi_rd to that register.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states PicoRV32 writes pcpi_rd to rd register; scenario check with register readback."
+   }
+  },
+  {
+   "id": "PM-T1.1-07",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 72,
+   "quote": "When no external PCPI core acknowledges the instruction within 16 clock cycles, then an illegal instruction exception is raised and the respective interrupt handler is called.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s7"
+   ],
+   "strength": "MUST",
+   "actor": "master",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_ready",
+    "pcpi_wait"
+   ],
+   "condition": "no external PCPI core acknowledges the instruction within 16 clock cycles",
+   "statement": "If no PCPI core acknowledges the instruction within 16 clock cycles of pcpi_valid, the core raises an illegal instruction exception and calls the interrupt handler.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states illegal-instruction exception after 16 cycles without acknowledgement."
+   }
+  },
+  {
+   "id": "PM-T1.1-08",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 72,
+   "quote": "A PCPI core that needs more than a couple of cycles to execute an instruction, should assert pcpi_wait as soon as the instruction has been decoded successfully and keep it asserted until it asserts pcpi_ready.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s8"
+   ],
+   "strength": "SHOULD",
+   "actor": "slave",
+   "signals": [
+    "pcpi_wait"
+   ],
+   "condition": "PCPI core needs more than a couple of cycles to execute an instruction",
+   "statement": "A PCPI core needing more than a couple of cycles should assert pcpi_wait as soon as the instruction has been decoded successfully.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote uses 'should' for asserting pcpi_wait after decode for multi-cycle instructions."
+   }
+  },
+  {
+   "id": "PM-T1.1-09",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 72,
+   "quote": "A PCPI core that needs more than a couple of cycles to execute an instruction, should assert pcpi_wait as soon as the instruction has been decoded successfully and keep it asserted until it asserts pcpi_ready.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s8"
+   ],
+   "strength": "SHOULD",
+   "actor": "slave",
+   "signals": [
+    "pcpi_wait",
+    "pcpi_ready"
+   ],
+   "condition": "PCPI core has asserted pcpi_wait",
+   "statement": "A PCPI core that asserted pcpi_wait should keep pcpi_wait asserted until it asserts pcpi_ready.",
+   "check": "assertion",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote 'should keep it asserted until it asserts pcpi_ready'; checkable on interface signals every cycle."
+   }
+  },
+  {
+   "id": "PM-T1.1-10",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 72,
+   "quote": "This will prevent the PicoRV32 core from raising an illegal instruction exception.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s9"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "master",
+   "signals": [
+    "pcpi_wait",
+    "pcpi_valid"
+   ],
+   "condition": "pcpi_wait is asserted by a PCPI core",
+   "statement": "The PicoRV32 core must not raise an illegal instruction exception for an instruction while pcpi_wait is asserted by a PCPI core.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "Quote states pcpi_wait prevents the illegal instruction exception."
+   }
+  },
+  {
+   "id": "RVM-T1.1-01",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 12,
+   "quote": "mul performs an XLEN-bit×XLEN-bit multiplication of rs1 by rs2 and places the lower XLEN bits in the destination register. mulh, mulhu, and mulhsu perform the same multiplication but return the upper XLEN bits of the full 2×XLEN-bit product, for signed×signed, unsigned×unsigned, and rs1×unsigned rs2 multiplication.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s2"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "mul instruction",
+   "statement": "mul multiplies XLEN-bit rs1 by XLEN-bit rs2 and writes the lower XLEN bits of the product to the destination register.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states directly that mul places the lower XLEN bits of the XLEN×XLEN product in rd. The strength, actor and check are correct."
+   }
+  },
+  {
+   "id": "RVM-T1.1-02",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 12,
+   "quote": "mul performs an XLEN-bit×XLEN-bit multiplication of rs1 by rs2 and places the lower XLEN bits in the destination register. mulh, mulhu, and mulhsu perform the same multiplication but return the upper XLEN bits of the full 2×XLEN-bit product, for signed×signed, unsigned×unsigned, and rs1×unsigned rs2 multiplication.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s2"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "mulh instruction",
+   "statement": "mulh writes the upper XLEN bits of the full 2×XLEN-bit signed×signed product of rs1 and rs2 to the destination register.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states that mulh returns the upper XLEN bits of the full signed×signed product."
+   }
+  },
+  {
+   "id": "RVM-T1.1-03",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 12,
+   "quote": "mul performs an XLEN-bit×XLEN-bit multiplication of rs1 by rs2 and places the lower XLEN bits in the destination register. mulh, mulhu, and mulhsu perform the same multiplication but return the upper XLEN bits of the full 2×XLEN-bit product, for signed×signed, unsigned×unsigned, and rs1×unsigned rs2 multiplication.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s2"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "mulhu instruction",
+   "statement": "mulhu writes the upper XLEN bits of the full 2×XLEN-bit unsigned×unsigned product of rs1 and rs2 to the destination register.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states that mulhu returns the upper XLEN bits of the full unsigned×unsigned product."
+   }
+  },
+  {
+   "id": "RVM-T1.1-04",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 12,
+   "quote": "mul performs an XLEN-bit×XLEN-bit multiplication of rs1 by rs2 and places the lower XLEN bits in the destination register. mulh, mulhu, and mulhsu perform the same multiplication but return the upper XLEN bits of the full 2×XLEN-bit product, for signed×signed, unsigned×unsigned, and rs1×unsigned rs2 multiplication.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s2"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "mulhsu instruction",
+   "statement": "mulhsu writes the upper XLEN bits of the full 2×XLEN-bit product of signed rs1 by unsigned rs2 to the destination register.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states that mulhsu returns the upper XLEN bits for rs1 × unsigned rs2. Contrasted with 'unsigned', the rs1 operand is the signed one."
+   }
+  },
+  {
+   "id": "RVM-T1.1-05",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 14,
+   "quote": "If both the high and low bits of the same product are required, the recommended code sequence is mulh rdh,rs1,rs2 followed by mul rdl,rs1,rs2. mulhu or mulhsu can be used instead of mulh if appropriate.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s3"
+   ],
+   "strength": "SHOULD",
+   "actor": "any",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "both high and low bits of the same product are required",
+   "statement": "Software should use the sequence mulh rdh,rs1,rs2 followed by mul rdl,rs1,rs2.",
+   "check": "none",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote recommends this code sequence. SHOULD and check=none fit a software guideline."
+   }
+  },
+  {
+   "id": "RVM-T1.1-06",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 14,
+   "quote": "If both the high and low bits of the same product are required, the recommended code sequence is mulh rdh,rs1,rs2 followed by mul rdl,rs1,rs2. mulhu or mulhsu can be used instead of mulh if appropriate.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s3"
+   ],
+   "strength": "MAY",
+   "actor": "any",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "both high and low bits of the same product are required",
+   "statement": "mulhu or mulhsu may be used instead of mulh in the recommended high/low multiply sequence when appropriate.",
+   "check": "none",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says mulhu or mulhsu 'can be used instead of mulh if appropriate', so MAY is the right strength."
+   }
+  },
+  {
+   "id": "RVM-T1.1-07",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 14,
+   "quote": "Note that the source register specifiers, rs1 and rs2, must be in same order and rdh cannot be the same as rs1 or rs2.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s4"
+   ],
+   "strength": "MUST",
+   "actor": "any",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "recommended mulh/mul fusible sequence",
+   "statement": "The source register specifiers rs1 and rs2 must appear in the same order in both instructions of the high/low multiply sequence.",
+   "check": "none",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says rs1 and rs2 'must be in same order'. This is a constraint on the sequence that software writes."
+   }
+  },
+  {
+   "id": "RVM-T1.1-08",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 14,
+   "quote": "Note that the source register specifiers, rs1 and rs2, must be in same order and rdh cannot be the same as rs1 or rs2.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s4"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "any",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "recommended mulh/mul fusible sequence",
+   "statement": "In the high/low multiply sequence, rdh must not be the same register as rs1 or rs2.",
+   "check": "none",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says rdh 'cannot be the same as rs1 or rs2'. MUST_NOT is the right strength for this constraint on the sequence."
+   }
+  },
+  {
+   "id": "RVM-T1.1-09",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 14,
+   "quote": "Microarchitectures can then fuse these into a single multiply operation instead of performing two separate multiplies.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s5"
+   ],
+   "strength": "MAY",
+   "actor": "system",
+   "signals": [],
+   "condition": "recommended mulh/mul sequence is used",
+   "statement": "Microarchitectures may fuse the mulh/mul sequence into a single multiply operation instead of performing two separate multiplies.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says microarchitectures 'can' fuse the sequence. This is an optional hardware feature that a scenario can exercise."
+   }
+  },
+  {
+   "id": "RVM-T1.1-10",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 19,
+   "quote": "mulw is an RV64 instruction that multiplies the lower 32 bits of the source registers, placing the sign extension of the lower 32 bits of the result into the destination register.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s7"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "mulw instruction in RV64",
+   "statement": "mulw multiplies the lower 32 bits of the source registers and writes the sign extension of the lower 32 bits of the result to the destination register.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote defines the mulw result: the lower 32 bits of the product, sign-extended."
+   }
+  },
+  {
+   "id": "RVM-T1.1-11",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.1",
+   "section_title": "Multiplication Operations",
+   "page": 21,
+   "quote": "Note: In RV64, mul can be used to obtain the upper 32 bits of the 64-bit product, but signed arguments must be proper 32-bit signed values, whereas unsigned arguments must have their upper 32 bits clear.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s8"
+   ],
+   "strength": "MUST",
+   "actor": "any",
+   "signals": [],
+   "condition": "RV64, using mul to obtain the upper 32 bits of a 64-bit product",
+   "statement": "Signed arguments must be proper 32-bit signed values and unsigned arguments must have their upper 32 bits clear.",
+   "check": "none",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states operand preconditions that software must meet when it uses mul for a 32×32 upper product. check=none is right."
+   }
+  },
+  {
+   "id": "RVM-T1.2-01",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 28,
+   "quote": "div and divu perform an XLEN bits by XLEN bits signed and unsigned integer division of rs1 by rs2, rounding towards zero. rem and remu provide the remainder of the corresponding division operation.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s2"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "div or divu instruction",
+   "statement": "div and divu perform XLEN-bit signed and unsigned integer division of rs1 by rs2 respectively, rounding towards zero.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states that div and divu do signed and unsigned XLEN division, rounding towards zero."
+   }
+  },
+  {
+   "id": "RVM-T1.2-02",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 28,
+   "quote": "div and divu perform an XLEN bits by XLEN bits signed and unsigned integer division of rs1 by rs2, rounding towards zero. rem and remu provide the remainder of the corresponding division operation.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s2"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "rem or remu instruction",
+   "statement": "rem and remu return the remainder of the corresponding signed and unsigned division of rs1 by rs2.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states that rem and remu provide the remainder of the matching division."
+   }
+  },
+  {
+   "id": "RVM-T1.2-03",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 28,
+   "quote": "For rem, the sign of a nonzero result equals the sign of the dividend.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s3"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "rem result is nonzero",
+   "statement": "The sign of a nonzero rem result equals the sign of the dividend.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states the sign rule for a nonzero rem result directly."
+   }
+  },
+  {
+   "id": "RVM-T1.2-04",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 30,
+   "quote": "Note: For both signed and unsigned division, except in the case of overflow, it holds that dividend = divisor × quotient + remainder.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s4"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "signed or unsigned division without overflow",
+   "statement": "Results satisfy dividend = divisor × quotient + remainder.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote states the identity dividend = divisor × quotient + remainder for all cases except overflow. It can be checked in a scenario."
+   }
+  },
+  {
+   "id": "RVM-T1.2-05",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 33,
+   "quote": "If both the quotient and remainder are required from the same division, the recommended code sequence is div rdq,rs1,rs2 followed by rem[rdr,rs1,rs2]. divu and remu can also be used if appropriate.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s5"
+   ],
+   "strength": "SHOULD",
+   "actor": "any",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "both quotient and remainder of the same division are required",
+   "statement": "Software should use div rdq,rs1,rs2 followed by rem rdr,rs1,rs2; divu and remu may be used if appropriate.",
+   "check": "none",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote recommends this code sequence and allows divu/remu. SHOULD and check=none fit a software guideline."
+   }
+  },
+  {
+   "id": "RVM-T1.2-06",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 33,
+   "quote": "Note that rdq can not be the same as rs1 or rs2.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s6"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "any",
+   "signals": [
+    "rs1",
+    "rs2"
+   ],
+   "condition": "recommended div/rem fusible sequence",
+   "statement": "In the quotient/remainder sequence, rdq must not be the same register as rs1 or rs2.",
+   "check": "none",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says rdq 'can not be the same as rs1 or rs2', so MUST_NOT is right."
+   }
+  },
+  {
+   "id": "RVM-T1.2-07",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 33,
+   "quote": "Microarchitectures can then fuse these into a single divide operation instead of performing two separate divides.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s7"
+   ],
+   "strength": "MAY",
+   "actor": "system",
+   "signals": [],
+   "condition": "recommended div/rem sequence is used",
+   "statement": "Microarchitectures may fuse the div/rem sequence into a single divide operation instead of performing two separate divides.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says microarchitectures 'can' fuse the div/rem sequence, so MAY is right."
+   }
+  },
+  {
+   "id": "RVM-T1.2-08",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 35,
+   "quote": "divw and divuw are RV64 instructions that divide the lower 32 bits of rs1 by the lower 32 bits of rs2, treating them as signed and unsigned integers, placing the 32-bit quotient in rd, sign-extended to 64 bits. remw and remuw are RV64 instructions that provide the corresponding signed and unsigned remainder operations.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s8"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [
+    "rs1",
+    "rs2",
+    "rd"
+   ],
+   "condition": "divw or divuw instruction in RV64",
+   "statement": "divw and divuw divide the lower 32 bits of rs1 by the lower 32 bits of rs2 (signed/unsigned), placing the 32-bit quotient sign-extended to 64 bits in rd.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote defines the divw/divuw result: the 32-bit quotient, sign-extended to 64 bits."
+   }
+  },
+  {
+   "id": "RVM-T1.2-09",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 35,
+   "quote": "divw and divuw are RV64 instructions that divide the lower 32 bits of rs1 by the lower 32 bits of rs2, treating them as signed and unsigned integers, placing the 32-bit quotient in rd, sign-extended to 64 bits. remw and remuw are RV64 instructions that provide the corresponding signed and unsigned remainder operations. Both remw and remuw always sign-extend the 32-bit result to 64 bits, including on a divide by zero.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s8",
+    "T1.2:s9"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "remw or remuw instruction in RV64",
+   "statement": "remw and remuw return the signed and unsigned 32-bit remainder, always sign-extended to 64 bits, including on a divide by zero.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote says remw and remuw always sign-extend the 32-bit result, including on divide by zero."
+   }
+  },
+  {
+   "id": "RVM-T1.2-10",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 35,
+   "quote": "The quotient of division by zero has all bits set, and the remainder of division by zero equals the dividend. L is the width of the operation in bits: XLEN for div, divu, rem, and remu, or 32 for divw, divuw, remw, and remuw. Condition: Division by zero; Dividend: _x_; Divisor: 0; divu/divuw: 2^(L)-1; remu/remuw: _x_; div/divw: −1; rem/remw: _x_",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s11",
+    "T1.2:s16",
+    "T1.2:s17"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "divisor is zero",
+   "statement": "Division by zero returns a quotient with all bits set (2^L-1 for divu/divuw, −1 for div/divw) and a remainder equal to the dividend.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote and its table give the divide-by-zero results: all ones (2^L-1 or -1) for the quotient, and the dividend for the remainder."
+   }
+  },
+  {
+   "id": "RVM-T1.2-11",
+   "doc": "riscv_m_extension.adoc",
+   "section": "T1.2",
+   "section_title": "Division Operations",
+   "page": 35,
+   "quote": "Signed division overflow occurs only when the most-negative integer is divided by −1. The quotient of a signed division with overflow is equal to the dividend, and the remainder is zero. L is the width of the operation in bits: XLEN for div, divu, rem, and remu, or 32 for divw, divuw, remw, and remuw. Condition: Overflow (signed only); Dividend: -2^(L-1); Divisor: −1; divu/divuw: --; remu/remuw: --; div/divw: -2^(L-1); rem/remw: 0",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s12",
+    "T1.2:s13",
+    "T1.2:s16",
+    "T1.2:s18"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "signed division of -2^(L-1) by −1 (overflow)",
+   "statement": "Signed division overflow returns a quotient equal to the dividend -2^(L-1) for div/divw and a remainder of zero for rem/remw.",
+   "check": "scenario",
+   "review": {
+    "verdict": "keep",
+    "reason": "The quote and its table give the signed overflow results: the quotient is -2^(L-1) and the remainder is 0."
+   }
+  },
+  {
+   "id": "RVL-T1-01",
+   "doc": "riscv_rv32m_listing.adoc",
+   "section": "T1",
+   "section_title": "RV32/64G Instruction Set Listings",
+   "page": 15,
+   "quote": "Opcodes marked as _reserved_ should be avoided for custom instruction-set extensions as they might be used by future standard extensions.",
+   "spec_refs": [],
+   "sentences": [
+    "T1:s11"
+   ],
+   "strength": "SHOULD_NOT",
+   "actor": "system",
+   "signals": [],
+   "condition": "When defining custom instruction-set extensions",
+   "statement": "Custom instruction-set extensions should avoid using major opcodes marked _reserved_, as these might be used by future standard extensions.",
+   "check": "none",
+   "review": {
+    "verdict": "keep",
+    "reason": "Câu trích dẫn nói rõ: khi làm extension tùy chỉnh thì nên tránh các opcode đánh dấu reserved. Đây là hướng dẫn mức SHOULD_NOT cho người thiết kế extension tùy chỉnh. Chỉ kiểm được bằng cách xem lại bảng mã hóa lệnh, không có tín hiệu để kiểm, nên check=none là đúng."
+   }
+  },
+  {
+   "id": "RVL-T1-03",
+   "doc": "riscv_rv32m_listing.adoc",
+   "section": "T1",
+   "section_title": "RV32/64G Instruction Set Listings",
+   "page": 15,
+   "quote": "Major opcodes marked as _custom-0_ through _custom-3_ will be avoided by future standard extensions and are recommended for use by custom instruction-set extensions within the base 32-bit instruction format.",
+   "spec_refs": [],
+   "sentences": [
+    "T1:s12"
+   ],
+   "strength": "SHOULD",
+   "actor": "system",
+   "signals": [],
+   "condition": "When defining custom instruction-set extensions within the base 32-bit instruction format",
+   "statement": "Custom instruction-set extensions within the base 32-bit instruction format should use the major opcodes _custom-0_ through _custom-3_.",
+   "check": "none",
+   "review": {
+    "verdict": "keep",
+    "reason": "Câu trích dẫn nói rõ custom-0 đến custom-3 là các opcode được khuyên dùng cho extension tùy chỉnh trong định dạng lệnh 32-bit cơ bản. Đây là hướng dẫn mức SHOULD. Chỉ kiểm được bằng cách xem lại bảng mã hóa lệnh, nên check=none là đúng."
+   }
+  }
+ ],
+ "rejected": [
+  {
+   "id": "PM-T1-01",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1",
+   "section_title": "PicoRV32 PCPI multiplication core",
+   "page": 5,
+   "quote": "The optional Pico Co-Processor Interface (PCPI) can be used to implement non-branching instructions in an external coprocessor. The Pico Co-Processor Interface (PCPI) can be used to implement non-branching instructions in external cores:",
+   "spec_refs": [],
+   "sentences": [
+    "T1:s1",
+    "T1.1:s1"
+   ],
+   "strength": "MAY",
+   "actor": "system",
+   "signals": [],
+   "condition": "PCPI feature is enabled",
+   "statement": "The Pico Co-Processor Interface may be used to implement non-branching instructions in an external coprocessor core.",
+   "check": "none",
+   "review": {
+    "verdict": "reject",
+    "reason": "General feature description ('can be used'); nothing concrete to verify or exercise."
+   }
+  },
+  {
+   "id": "PM-T1.1-03",
+   "doc": "c_pcpi_mul_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Pico Co-Processor Interface (PCPI)",
+   "page": 66,
+   "quote": "An external PCPI core can then decode the instruction, execute it, and assert pcpi_ready when execution of the instruction is finished.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s4"
+   ],
+   "strength": "MAY",
+   "actor": "slave",
+   "signals": [
+    "pcpi_valid",
+    "pcpi_insn"
+   ],
+   "condition": "pcpi_valid is asserted",
+   "statement": "An external PCPI core may decode and execute the instruction presented on pcpi_insn while pcpi_valid is asserted.",
+   "check": "scenario",
+   "review": {
+    "verdict": "reject",
+    "reason": "Describes capability of an external core ('can decode, execute'); no verifiable requirement beyond PM-T1.1-04."
+   }
+  },
+  {
+   "id": "RVL-T1-02",
+   "doc": "riscv_rv32m_listing.adoc",
+   "section": "T1",
+   "section_title": "RV32/64G Instruction Set Listings",
+   "page": 15,
+   "quote": "Major opcodes marked as _custom-0_ through _custom-3_ will be avoided by future standard extensions and are recommended for use by custom instruction-set extensions within the base 32-bit instruction format.",
+   "spec_refs": [],
+   "sentences": [
+    "T1:s12"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "system",
+   "signals": [],
+   "condition": "When defining future standard extensions",
+   "statement": "Future standard extensions will avoid the major opcodes marked _custom-0_ through _custom-3_.",
+   "check": "none",
+   "review": {
+    "verdict": "reject",
+    "reason": "Câu trích dẫn chỉ là cam kết của RISC-V về các extension chuẩn trong tương lai. Nó không đặt yêu cầu gì cho một thiết kế hiện tại. Không có gì để kiểm hay chạy thử trên phần cứng. Phần dùng được của câu này đã có trong RVL-T1-03."
+   }
+  },
+  {
+   "id": "RVL-T1-04",
+   "doc": "riscv_rv32m_listing.adoc",
+   "section": "T1",
+   "section_title": "RV32/64G Instruction Set Listings",
+   "page": 17,
+   "quote": "The optional compressed instruction-set extension c can be added (forming RV32GC and RV64GC) to improve performance, code size, and energy efficiency, though with some additional hardware complexity.",
+   "spec_refs": [],
+   "sentences": [
+    "T1:s14"
+   ],
+   "strength": "MAY",
+   "actor": "system",
+   "signals": [],
+   "condition": "",
+   "statement": "The optional compressed instruction-set extension C may be added to RV32G or RV64G, forming RV32GC and RV64GC.",
+   "check": "none",
+   "review": {
+    "verdict": "reject",
+    "reason": "Câu này chỉ giới thiệu extension C là tùy chọn và nêu lợi ích của nó. Nó không đặt yêu cầu hay ràng buộc nào cho một thiết kế RV32M, nên không có gì để kiểm hay chạy thử."
+   }
+  }
+ ],
+ "questions": [
+  {
+   "rules": [
+    "PM-T1.1-07",
+    "PM-T1.1-10"
+   ],
+   "question": "From which cycle are the 16 clock cycles counted (first cycle pcpi_valid is high?), and does 'acknowledges' mean asserting pcpi_wait or pcpi_ready within that window?",
+   "note": "The spec only says 'within 16 clock cycles' (T1.1:s7). It does not say which cycle starts the count, for example the first cycle pcpi_valid is high. T1.1:s8-s9 say that asserting pcpi_wait prevents the illegal instruction exception, which suggests that either pcpi_wait or pcpi_ready counts as acknowledging, but 'acknowledges' is never formally defined. The designer must define the start cycle and the exact acknowledge condition."
+  },
+  {
+   "rules": [
+    "PM-T1.1-01",
+    "PM-T1.1-02",
+    "PM-T1.1-04"
+   ],
+   "question": "Must pcpi_insn, pcpi_rs1 and pcpi_rs2 stay stable for the whole time pcpi_valid is high, and when does pcpi_valid deassert relative to pcpi_ready?",
+   "note": "The spec does not say whether pcpi_insn, pcpi_rs1 and pcpi_rs2 must stay stable while pcpi_valid is high. It also does not say when pcpi_valid deasserts relative to pcpi_ready. The designer must define this handshake timing."
+  },
+  {
+   "rules": [
+    "PM-T1.1-05",
+    "PM-T1.1-06",
+    "PM-T1.1-09"
+   ],
+   "question": "Is pcpi_wr only sampled in the cycle where pcpi_ready is high, and must pcpi_wait be deasserted in the same cycle as pcpi_ready or one cycle later?",
+   "note": "The spec only says that pcpi_wr is asserted together with the result (T1.1:s5) and that pcpi_wait is kept asserted 'until it asserts pcpi_ready' (T1.1:s8). It does not say whether pcpi_wr is sampled only in the pcpi_ready cycle. It also does not say whether pcpi_wait must drop in the same cycle as pcpi_ready or one cycle later. The designer must define both."
+  },
+  {
+   "rules": [
+    "PM-T1.1.1.3-01",
+    "PM-T1.1.1.3-03"
+   ],
+   "question": "What is the expected MUL/MULH latency when ENABLE_FAST_MUL is used? The spec only gives cycle counts for ENABLE_MUL.",
+   "note": "Cycle counts are given only for ENABLE_MUL: 40 cycles for MUL and 72 cycles for MULH[SU|U]. For picorv32_pcpi_fast_mul the spec only says it uses a single-cycle multiplier and gives no instruction latency. The designer must specify the latency for ENABLE_FAST_MUL."
+  },
+  {
+   "rules": [
+    "RVM-T1.1-07",
+    "RVM-T1.1-08",
+    "RVM-T1.1-09",
+    "RVM-T1.2-06",
+    "RVM-T1.2-07"
+   ],
+   "question": "The spec only puts the register constraints (same rs1/rs2 order, rdh/rdq not equal to rs1/rs2) on software. If the core fuses these sequences, must its fusion logic check these conditions and fall back to two separate operations when they fail? If so, should verification test that results stay correct when rdh or rdq aliases a source register?",
+   "note": "The register constraints are written only as conditions on the recommended software sequence. The spec does not say whether the hardware must check them before fusing or fall back to two separate operations. It also does not say whether verification must test that results stay correct when rdh or rdq aliases a source register. The designer must decide."
+  },
+  {
+   "rules": [
+    "RVM-T1.2-05",
+    "RVM-T1.2-06",
+    "RVM-T1.2-07"
+   ],
+   "question": "For the mul sequence, the spec requires rs1 and rs2 to be in the same order in both instructions. For the div/rem sequence, it only says rdq must differ from rs1 and rs2. Does the div/rem fusion also require identical rs1/rs2 order? It should, since division is not commutative. Should this be added as an explicit rule?",
+   "note": "For div/rem, the spec only says that rdq cannot be the same as rs1 or rs2. It does not state the same-order rs1/rs2 requirement that it gives for mul. Whether the div/rem fusion also requires the same operand order, and whether to add this as an explicit rule, is not stated in the documents."
+  },
+  {
+   "rules": [
+    "RVM-T1.1-09",
+    "RVM-T1.2-07"
+   ],
+   "question": "Is the core expected to implement mul/mulh or div/rem fusion at all? If it is not, the MAY fusion rules should be marked not applicable, not left as open scenarios.",
+   "note": "The spec only says that microarchitectures 'can' fuse these sequences, so fusion is optional. The PCPI mul/div core descriptions never say whether this core fuses them. The designer must state whether fusion is implemented, or mark the fusion rules as not applicable."
+  }
+ ],
+ "answered_questions": []
+}

@@ -1,0 +1,248 @@
+{
+ "source": {
+  "file": "c_trip_counter_Design_Specification.md",
+  "sha256": "73eae89dc86ae98f6c5017b33335acd667960ed3ce7c2c141c486c580c7ab490",
+  "index_version": 1
+ },
+ "extraction": {
+  "prompt_version": "extract-v2",
+  "model": "sonnet",
+  "budget_tokens": 3500,
+  "tag": "TC",
+  "sections": "all",
+  "skip": [],
+  "batches": 3,
+  "date": "2026-12-03T13:06:30+00:00",
+  "usage": {
+   "calls": 3,
+   "cached": 0,
+   "cost_usd": 0.0494,
+   "input_tokens": 6,
+   "output_tokens": 2097,
+   "cache_creation_input_tokens": 6859,
+   "cache_read_input_tokens": 3093
+  },
+  "errors": []
+ },
+ "coverage": {
+  "sentences": 13,
+  "normative_sentences": 1,
+  "normative_cited": 0,
+  "normative_skipped": 1,
+  "uncovered_after_first_pass": 0,
+  "uncovered": [],
+  "invalid_ids": []
+ },
+ "rules": [
+  {
+   "id": "TC-T1-01",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T1",
+   "section_title": "cc_trip_counter",
+   "page": 5,
+   "quote": "From the module table of the README: Counter that resets automatically when it reaches a specified bound. Counter which resets automatically after it reaches a specified bound, i.e. when it \"trips\".",
+   "spec_refs": [],
+   "sentences": [
+    "T1:s1",
+    "T1.1:s1"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [],
+   "condition": "when the counter value reaches the specified bound",
+   "statement": "The cc_trip_counter must automatically reset its count when it reaches the specified bound (trips), without needing an external reset.",
+   "check": "both"
+  },
+  {
+   "id": "TC-T2-01",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 16,
+   "quote": "Set delta_i to j_incr and bound_i to j_bound, and q_o will track j in the following loop nest: for (int i = 0; i <= i_bound; i+=i_incr) for (int j = 0; j <= j_bound; j+=j_incr)",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s1",
+    "T2:s2"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "delta_i",
+    "bound_i",
+    "q_o"
+   ],
+   "condition": "delta_i is set to j_incr and bound_i is set to j_bound",
+   "statement": "q_o must track the inner loop variable j, starting at 0 and incrementing by delta_i each step up to bound_i.",
+   "check": "scenario"
+  },
+  {
+   "id": "TC-T2-02",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 22,
+   "quote": "Step the j loop iterations by asserting en_i for each iteration.",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s3"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "en_i",
+    "q_o"
+   ],
+   "condition": "en_i is asserted",
+   "statement": "Each assertion of en_i must step the counter by one loop iteration, advancing q_o by delta_i.",
+   "check": "scenario"
+  },
+  {
+   "id": "TC-T2-03",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 22,
+   "quote": "The last_o flag is asserted when the last iteration of the j loop is reached.",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s4"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "last_o",
+    "q_o",
+    "bound_i"
+   ],
+   "condition": "counter has reached the last iteration of the loop",
+   "statement": "last_o must be asserted when the counter reaches the last iteration of the loop bounded by bound_i.",
+   "check": "both"
+  },
+  {
+   "id": "TC-T2-04",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 22,
+   "quote": "The trip_o flag is asserted when stepping the loop during the last iteration, after which the counter is reset.",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s5"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "trip_o",
+    "en_i",
+    "last_o"
+   ],
+   "condition": "en_i is asserted during the last iteration",
+   "statement": "trip_o must be asserted when en_i steps the loop during the last iteration, i.e. while last_o is asserted.",
+   "check": "assertion"
+  },
+  {
+   "id": "TC-T2-05",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T2",
+   "section_title": "Example use case",
+   "page": 22,
+   "quote": "The trip_o flag is asserted when stepping the loop during the last iteration, after which the counter is reset.",
+   "spec_refs": [],
+   "sentences": [
+    "T2:s5"
+   ],
+   "strength": "MUST",
+   "actor": "slave",
+   "signals": [
+    "trip_o",
+    "q_o"
+   ],
+   "condition": "after the loop is stepped during the last iteration (trip_o asserted)",
+   "statement": "After stepping during the last iteration, the counter must reset so that q_o returns to its initial value of 0.",
+   "check": "both"
+  },
+  {
+   "id": "TC-T3-01",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T3",
+   "section_title": "Caveats",
+   "page": 31,
+   "quote": "To reduce ambiguity and complexity, we require the counter to land exactly on the bound on the last iteration. For example, the {0 2 4 6} sequence could be obtained by setting j_incr to 2 and j_bound to either 6 or 7. With this constraint, only the prior is valid, and the latter will trigger the CounterExceedsBound assertion.",
+   "spec_refs": [],
+   "sentences": [
+    "T3:s1",
+    "T3:s3",
+    "T3:s4"
+   ],
+   "strength": "MUST",
+   "actor": "source",
+   "signals": [
+    "j_incr",
+    "j_bound"
+   ],
+   "condition": "",
+   "statement": "The bound input j_bound must be chosen so the counter, stepping by j_incr, lands exactly on j_bound on the last iteration.",
+   "check": "scenario"
+  },
+  {
+   "id": "TC-T3-02",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T3",
+   "section_title": "Caveats",
+   "page": 31,
+   "quote": "With this constraint, only the prior is valid, and the latter will trigger the CounterExceedsBound assertion.",
+   "spec_refs": [],
+   "sentences": [
+    "T3:s4"
+   ],
+   "strength": "MUST",
+   "actor": "system",
+   "signals": [
+    "j_incr",
+    "j_bound"
+   ],
+   "condition": "when the counter would step past j_bound without landing exactly on it",
+   "statement": "The CounterExceedsBound assertion must fire when the counter sequence, stepping by j_incr, does not land exactly on j_bound and exceeds it.",
+   "check": "both"
+  },
+  {
+   "id": "TC-T3-03",
+   "doc": "c_trip_counter_Design_Specification.md",
+   "section": "T3",
+   "section_title": "Caveats",
+   "page": 39,
+   "quote": "To track the induction variable of a loop with increment incr and N iterations, set delta_i to incr and bound_i to (N-1)*incr.",
+   "spec_refs": [],
+   "sentences": [
+    "T3:s5"
+   ],
+   "strength": "SHOULD",
+   "actor": "source",
+   "signals": [
+    "delta_i",
+    "bound_i"
+   ],
+   "condition": "when tracking a loop induction variable with increment incr and N iterations",
+   "statement": "To track a loop with increment incr and N iterations, delta_i should be set to incr and bound_i to (N-1)*incr.",
+   "check": "scenario"
+  }
+ ],
+ "skipped": [
+  {
+   "sentence": "T1.1:s2",
+   "reason": "informative_note",
+   "text": "Useful e.g. for implementing hardware loop logic, where the counter can be used to track the induction variable of a loop."
+  },
+  {
+   "sentence": "T3:s2",
+   "reason": "descriptive",
+   "text": "This ensures there exists an injective function between increment and bound inputs and the output induction variable sequence."
+  },
+  {
+   "sentence": "T3:s3",
+   "reason": "example_or_figure",
+   "text": "For example, the {0 2 4 6} sequence could be obtained by setting j_incr to 2 and j_bound to either 6 or 7."
+  }
+ ]
+}

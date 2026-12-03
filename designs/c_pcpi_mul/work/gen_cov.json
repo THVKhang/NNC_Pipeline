@@ -1,0 +1,403 @@
+{
+ "module": "nnc_cov",
+ "file": "nnc_cov.sv",
+ "points": [
+  {
+   "id": "COVP-001",
+   "title": "MUL completed",
+   "rules": [
+    "RVM-T1.1-01",
+    "PM-T1.1-04",
+    "PM-T1.1-05"
+   ],
+   "checks": [
+    "CHK-003",
+    "CHK-002"
+   ],
+   "condition": "pcpi_valid and pcpi_ready are high while pcpi_insn decodes as MUL (opcode 0110011, funct7 0000001, funct3 000)."
+  },
+  {
+   "id": "COVP-002",
+   "title": "MULH completed",
+   "rules": [
+    "RVM-T1.1-02",
+    "PM-T1.1-04",
+    "PM-T1.1-05"
+   ],
+   "checks": [
+    "CHK-004",
+    "CHK-002"
+   ],
+   "condition": "pcpi_valid and pcpi_ready are high while pcpi_insn decodes as MULH (funct3 001)."
+  },
+  {
+   "id": "COVP-003",
+   "title": "MULHSU completed",
+   "rules": [
+    "RVM-T1.1-04",
+    "PM-T1.1-04",
+    "PM-T1.1-05"
+   ],
+   "checks": [
+    "CHK-006",
+    "CHK-002"
+   ],
+   "condition": "pcpi_valid and pcpi_ready are high while pcpi_insn decodes as MULHSU (funct3 010)."
+  },
+  {
+   "id": "COVP-004",
+   "title": "MULHU completed",
+   "rules": [
+    "RVM-T1.1-03",
+    "PM-T1.1-04",
+    "PM-T1.1-05"
+   ],
+   "checks": [
+    "CHK-005",
+    "CHK-002"
+   ],
+   "condition": "pcpi_valid and pcpi_ready are high while pcpi_insn decodes as MULHU (funct3 011)."
+  },
+  {
+   "id": "COVP-005",
+   "title": "DIV/REM-class instruction presented (near-miss decode)",
+   "rules": [
+    "PM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "pcpi_valid is high with an OP opcode, funct7 0000001 and funct3[2]=1 (DIV/DIVU/REM/REMU)."
+  },
+  {
+   "id": "COVP-006",
+   "title": "Base R-type ALU instruction presented",
+   "rules": [
+    "PM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "pcpi_valid is high with opcode 0110011 and funct7 different from 0000001."
+  },
+  {
+   "id": "COVP-007",
+   "title": "Non-R-type opcode presented",
+   "rules": [
+    "PM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "pcpi_valid is high with opcode different from 0110011."
+  },
+  {
+   "id": "COVP-008",
+   "title": "Non-multiply instruction held valid long (host timeout window)",
+   "rules": [
+    "PM-T1.1-04",
+    "PM-T1.1-08"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "A non-multiply instruction has been held with pcpi_valid high for at least 8 cycles without completion."
+  },
+  {
+   "id": "COVP-009",
+   "title": "pcpi_wait raised early for a multiply",
+   "rules": [
+    "PM-T1.1-08"
+   ],
+   "checks": [
+    "CHK-008"
+   ],
+   "condition": "For a valid multiply, pcpi_wait rises (was low the previous cycle) within the first 2 cycles of pcpi_valid being high."
+  },
+  {
+   "id": "COVP-010",
+   "title": "pcpi_wait held up to completion",
+   "rules": [
+    "PM-T1.1-09",
+    "PM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-008"
+   ],
+   "condition": "A multiply completes (pcpi_valid and pcpi_ready) and pcpi_wait was high in the previous cycle."
+  },
+  {
+   "id": "COVP-011",
+   "title": "Multi-cycle multiply (latency >= 8 cycles)",
+   "rules": [
+    "PM-T1.1-08",
+    "PM-T1.1-09"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-008"
+   ],
+   "condition": "A multiply completes after pcpi_valid was high for at least 8 cycles."
+  },
+  {
+   "id": "COVP-012",
+   "title": "Zero operand on completion",
+   "rules": [
+    "RVM-T1.1-01",
+    "RVM-T1.1-02",
+    "RVM-T1.1-03",
+    "RVM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-003",
+    "CHK-004",
+    "CHK-005",
+    "CHK-006"
+   ],
+   "condition": "A multiply completes with pcpi_rs1 or pcpi_rs2 equal to zero."
+  },
+  {
+   "id": "COVP-013",
+   "title": "MULH most-negative squared",
+   "rules": [
+    "RVM-T1.1-02"
+   ],
+   "checks": [
+    "CHK-004"
+   ],
+   "condition": "MULH completes with rs1 = rs2 = 0x80000000."
+  },
+  {
+   "id": "COVP-014",
+   "title": "MULH mixed signs",
+   "rules": [
+    "RVM-T1.1-02"
+   ],
+   "checks": [
+    "CHK-004"
+   ],
+   "condition": "MULH completes with non-zero operands of opposite sign."
+  },
+  {
+   "id": "COVP-015",
+   "title": "MULH both negative",
+   "rules": [
+    "RVM-T1.1-02"
+   ],
+   "checks": [
+    "CHK-004"
+   ],
+   "condition": "MULH completes with both rs1 and rs2 negative."
+  },
+  {
+   "id": "COVP-016",
+   "title": "MULHSU negative rs1 with large unsigned rs2",
+   "rules": [
+    "RVM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-006"
+   ],
+   "condition": "MULHSU completes with rs1[31]=1 and rs2[31]=1."
+  },
+  {
+   "id": "COVP-017",
+   "title": "MULHSU positive rs1 with large unsigned rs2",
+   "rules": [
+    "RVM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-006"
+   ],
+   "condition": "MULHSU completes with rs1 positive non-zero and rs2[31]=1."
+  },
+  {
+   "id": "COVP-018",
+   "title": "MULHU all-ones operands",
+   "rules": [
+    "RVM-T1.1-03"
+   ],
+   "checks": [
+    "CHK-005"
+   ],
+   "condition": "MULHU completes with rs1 = rs2 = 0xFFFFFFFF."
+  },
+  {
+   "id": "COVP-019",
+   "title": "MUL with both operands negative",
+   "rules": [
+    "RVM-T1.1-01"
+   ],
+   "checks": [
+    "CHK-003"
+   ],
+   "condition": "MUL completes with rs1[31]=1 and rs2[31]=1."
+  },
+  {
+   "id": "COVP-020",
+   "title": "MUL with overflowing product",
+   "rules": [
+    "RVM-T1.1-01"
+   ],
+   "checks": [
+    "CHK-003"
+   ],
+   "condition": "MUL completes with both operands having non-zero upper 16 bits."
+  },
+  {
+   "id": "COVP-021",
+   "title": "Upper-half result all ones",
+   "rules": [
+    "RVM-T1.1-02",
+    "RVM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-004",
+    "CHK-006"
+   ],
+   "condition": "MULH or MULHSU completes with pcpi_rd = 0xFFFFFFFF."
+  },
+  {
+   "id": "COVP-022",
+   "title": "Upper-half result zero with non-zero operands",
+   "rules": [
+    "RVM-T1.1-02",
+    "RVM-T1.1-03",
+    "RVM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-004",
+    "CHK-005",
+    "CHK-006"
+   ],
+   "condition": "A high-half multiply completes with pcpi_rd = 0 and both operands non-zero."
+  },
+  {
+   "id": "COVP-023",
+   "title": "Fusable sequence MULH then MUL",
+   "rules": [
+    "RVM-T1.1-09",
+    "RVM-T1.1-01",
+    "RVM-T1.1-02"
+   ],
+   "checks": [
+    "CHK-007"
+   ],
+   "condition": "MUL completes and the previous completed instruction was MULH with the same rs1 and rs2."
+  },
+  {
+   "id": "COVP-024",
+   "title": "Fusable sequence MULHSU then MUL",
+   "rules": [
+    "RVM-T1.1-09",
+    "RVM-T1.1-01",
+    "RVM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-007"
+   ],
+   "condition": "MUL completes and the previous completed instruction was MULHSU with the same rs1 and rs2."
+  },
+  {
+   "id": "COVP-025",
+   "title": "Fusable sequence MULHU then MUL",
+   "rules": [
+    "RVM-T1.1-09",
+    "RVM-T1.1-01",
+    "RVM-T1.1-03"
+   ],
+   "checks": [
+    "CHK-007"
+   ],
+   "condition": "MUL completes and the previous completed instruction was MULHU with the same rs1 and rs2."
+  },
+  {
+   "id": "COVP-026",
+   "title": "High-half then MUL on different operands",
+   "rules": [
+    "RVM-T1.1-09",
+    "RVM-T1.1-01"
+   ],
+   "checks": [
+    "CHK-007",
+    "CHK-003"
+   ],
+   "condition": "MUL completes right after a high-half multiply completion whose rs1 or rs2 differed."
+  },
+  {
+   "id": "COVP-027",
+   "title": "Back-to-back multiply start",
+   "rules": [
+    "PM-T1.1-04",
+    "PM-T1.1-08"
+   ],
+   "checks": [
+    "CHK-008",
+    "CHK-001"
+   ],
+   "condition": "A multiply starts (pcpi_valid rises) at most 1 cycle after the previous completion."
+  },
+  {
+   "id": "COVP-028",
+   "title": "Multiply start after long idle",
+   "rules": [
+    "PM-T1.1-08"
+   ],
+   "checks": [
+    "CHK-008"
+   ],
+   "condition": "A multiply starts (pcpi_valid rises) at least 7 cycles after the previous completion."
+  },
+  {
+   "id": "COVP-029",
+   "title": "Non-multiply right after a multiply completion",
+   "rules": [
+    "PM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "A non-multiply instruction is presented at most 1 cycle after a multiply completed."
+  },
+  {
+   "id": "COVP-030",
+   "title": "First multiply after reset completes",
+   "rules": [
+    "PM-T1.1-04",
+    "PM-T1.1-05"
+   ],
+   "checks": [
+    "CHK-002"
+   ],
+   "condition": "The first multiply completion after a reset release."
+  },
+  {
+   "id": "COVP-031",
+   "title": "Recovery after reset during an in-flight multiply",
+   "rules": [
+    "PM-T1.1-09",
+    "PM-T1.1-04"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-002"
+   ],
+   "condition": "A multiply completes after resetn was taken low while a multiply was in flight (pcpi_wait high, pcpi_ready low)."
+  }
+ ],
+ "status": "lint_clean",
+ "attempts": 2,
+ "problems": [],
+ "lint_errors": "",
+ "usage": {
+  "calls": 2,
+  "cached": 0,
+  "cost_usd": 0.2505,
+  "input_tokens": 4,
+  "output_tokens": 19910,
+  "cache_creation_input_tokens": 12472,
+  "cache_read_input_tokens": 1436
+ },
+ "prompt_version": "cov-v2"
+}

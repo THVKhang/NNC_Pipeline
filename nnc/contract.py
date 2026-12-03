@@ -213,6 +213,16 @@ def extract_interface(index: dict, top: str | None = None) -> dict:
                              f"(default {p['default']!r}); write it as an expression of the other parameters "
                              f"in the parameter table")
     params = [q for q in params if not q.get("unresolved")]
+    # parameters the verification does not set (an enum, a type): the value every run elaborates (nnc adapt
+    # writes this table from the RTL), so that the plan does not guess the configuration (ROADMAP 30.1)
+    fixed = []
+    ft = _find_table(index, "fixed parameter", "value")
+    if ft is not None:
+        fn, fv = _col(ft["header"], "fixed parameter"), _col(ft["header"], "value")
+        for row in ft["rows"]:
+            name = row[fn].strip().strip("`") if fn is not None and fn < len(row) else ""
+            if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name) and fv is not None and fv < len(row):
+                fixed.append({"name": name, "value": row[fv].strip().strip("`")})
 
     def pick(kind: str, names: tuple[str, ...]) -> dict | None:
         for p in ports:
@@ -250,7 +260,8 @@ def extract_interface(index: dict, top: str | None = None) -> dict:
     return {"ports": ports, "parameters": params, "clock": clk["name"] if clk else None, "reset": reset,
             "clocks": [{"name": c["name"], "domain": c["domain"]} for c in clocks],
             "resets": [{"name": r["name"], "active_low": active_low(r), "clock": clock_of(r)} for r in resets],
-            "source_table": {"section": pt["section"], "line": pt["line"]}}
+            "source_table": {"section": pt["section"], "line": pt["line"]},
+            **({"fixed_parameters": fixed} if fixed else {})}
 
 
 def width_decl(width: str) -> str:
@@ -398,6 +409,9 @@ def _iface_text(iface: dict, top: str) -> str:
             f"Reset: {iface['reset']['name']} ({'active low' if iface['reset']['active_low'] else 'active high'})"
             if iface.get("reset") else "Reset: none found"] + _domains_text(iface) + [
             "Parameters: " + ", ".join(f"{p['name']}={p['default']} ({p['legal']})" for p in iface["parameters"]),
+            *(["Fixed parameters (not set by the verification; every run elaborates this value): "
+               + ", ".join(f"{p['name']}={p['value']}" for p in iface["fixed_parameters"])]
+              if iface.get("fixed_parameters") else []),
             "Ports (name | direction | width | type | reset value | meaning):"]
     rows += [f"  {p['name']} | {p['direction']} | {p['width']} | {p['type']} | {p['reset_value']} | {p['meaning']}"
              for p in iface["ports"]]

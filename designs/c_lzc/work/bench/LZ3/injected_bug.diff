@@ -1,0 +1,11 @@
+--- rtl/cc_lzc.sv
++++ rtl/cc_lzc.sv
+@@ -72,7 +72,7 @@
+         for (genvar k = 0; k < 2 ** level; k++) begin : g_level
+           // if two successive indices are still in the vector...
+           if (unsigned'(k) * 2 < Width - 1) begin : g_reduce
+-            assign sel_nodes[2 ** level - 1 + k] = in_tmp[k * 2] | in_tmp[k * 2 + 1];
++            assign sel_nodes[2 ** level - 1 + k] = in_tmp[k * 2] & in_tmp[k * 2 + 1];
+             assign index_nodes[2 ** level - 1 + k] = (in_tmp[k * 2] == 1'b1)
+               ? index_lut[k * 2] :
+                 index_lut[k * 2 + 1];

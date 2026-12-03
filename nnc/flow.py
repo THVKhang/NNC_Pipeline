@@ -531,6 +531,7 @@ def stage_cover(d: Design, o: Options) -> None:
                     t = titles[u["what"]]
                     u["detail"] = [f"{t['title']}: {t['condition']}"]
         else:
+            files.update(sim.rtl_headers(rtl))
             for f in rtl:
                 files[f"rtl/{f.name}"] = f
         for f in test_files(d):
@@ -612,6 +613,10 @@ def stage_gen_env(d: Design, o: Options) -> None:
     rep = gen_env.generate(contract_mod.selected(_read(d.work / "contract.json")), _read(d.work / "rules.json"),
                            _backend(d, o), _logs(d), default_host(), env_file(d), model=o.contract_model,
                            feedback=feedback)
+    try:  # the record is committed: the file relative to the design, never an absolute path of this machine
+        rep["file"] = Path(rep["file"]).resolve().relative_to(d.root.resolve()).as_posix()
+    except ValueError:
+        rep["file"] = Path(rep["file"]).name
     _write(d.work / "gen_env.json", rep)
     o.say(f"[gen-env] {len(rep['assumptions'])} assumptions, {rep['status']} after {rep['attempts']} attempt(s)"
           + (f" PROBLEMS {rep['problems'][:3]} {rep['lint_errors'][:300]}" if rep["status"] == "failed" else "")
@@ -741,6 +746,7 @@ def stage_formal(d: Design, o: Options) -> None:
         files: dict[str, Path] = {"contract.json": d.work / "contract.json", "rules.json": d.work / "rules.json"}
         for doc in d.documents():
             files[f"spec/{Path(doc['file']).name}"] = d.root / doc["file"]
+        files.update(sim.rtl_headers(sim.rtl_files(d.root / "rtl")))
         for f in sim.rtl_files(d.root / "rtl"):
             files[f"rtl/{f.name}"] = f
         for f in sorted((d.root / "verif" / "sva").glob("nnc_chk_*.sv")):
@@ -788,6 +794,7 @@ def run_inject(d: Design, o: Options, patch: Path, out: Path, do_triage: bool = 
             files[f"sim_runs/{f.name}"] = f
         for doc in d.documents():
             files[f"spec/{Path(doc['file']).name}"] = d.root / doc["file"]
+        files.update(sim.rtl_headers(sim.rtl_files(out / "rtl")))
         for f in sim.rtl_files(out / "rtl"):
             files[f"rtl/{f.name}"] = f
         for f in sorted((d.root / "verif").rglob("*")):
@@ -826,6 +833,7 @@ def stage_triage(d: Design, o: Options) -> None:
             files[f"sim_runs/{lbl}.log"] = d.work / "sim" / "runs" / f"{lbl}.log"
     for doc in d.documents():
         files[f"spec/{Path(doc['file']).name}"] = d.root / doc["file"]
+    files.update(sim.rtl_headers(sim.rtl_files(d.root / "rtl")))
     for f in sim.rtl_files(d.root / "rtl"):
         files[f"rtl/{f.name}"] = f
     for f in sorted((d.root / "verif").rglob("*")):
@@ -866,6 +874,7 @@ def stage_mutate(d: Design, o: Options) -> None:
     threshold = float(d.config().get("mutation_threshold", 85))
     res["threshold"] = threshold
     files: dict[str, Path] = {"contract.json": d.work / "contract.json", "rules.json": d.work / "rules.json"}
+    files.update(sim.rtl_headers(sim.rtl_files(d.root / "rtl")))
     for f in sim.rtl_files(d.root / "rtl"):
         files[f"rtl/{f.name}"] = f
     if res.get("runs") and run_set_path(d).is_file():

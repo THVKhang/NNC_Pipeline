@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from nnc.contract import is_async
-from nnc.sim import _strip_x_init_guard, checker_files, rtl_files, tb_top
+from nnc.sim import _strip_x_init_guard, checker_files, rtl_files, tb_top, rtl_headers
 from nnc.simhost import SimHost
 
 DEFAULT_DEPTH = 20
@@ -370,7 +370,7 @@ def build(contract: dict, rtl_dir: Path, sva_dir: Path, env_file: Path | None, *
         raise ValueError(f"formal frontend must be 'verilog' or 'slang', not {frontend!r}")
     rtl = rtl_files(rtl_dir)
     chk = [f for f in checker_files(sva_dir) if f.name.startswith("nnc_chk_")]
-    files: dict[str, object] = {f"src/{f.name}": f for f in rtl}
+    files: dict[str, object] = {**rtl_headers(rtl, "src"), **{f"src/{f.name}": f for f in rtl}}
     props: list[Prop] = []
     used = []
     one_clock = not is_async(contract["interface"])

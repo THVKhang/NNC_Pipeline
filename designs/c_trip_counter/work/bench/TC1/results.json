@@ -1,0 +1,480 @@
+{
+ "date": "2026-12-03T13:31:22+00:00",
+ "seed": 1,
+ "rtl_files": [
+  "cc_trip_counter.sv",
+  "cc_delta_counter.sv"
+ ],
+ "integration": {
+  "ok": true,
+  "issues": []
+ },
+ "status": "ran",
+ "params": {
+  "Width": 4
+ },
+ "host": "wsl",
+ "tests": [
+  {
+   "name": "test_chk_007_basic_loop",
+   "status": "pass",
+   "sim_time_ns": "175.0"
+  },
+  {
+   "name": "test_chk_008_random_en_gaps",
+   "status": "fail",
+   "sim_time_ns": "164.99999999999997",
+   "message": "CHK-002: trip_o=0 for en_i=0 last_o=1 (cycle 11) got 1",
+   "exception": "AssertionError",
+   "traceback": "Traceback (most recent call last):\n                                                          File \"/root/nnc_runs/sim_d462bd02/test_c_trip_counter.py\", line 212, in test_chk_008_random_en_gaps\n                                                            sb.check(obs, en, delta, bound, i)\n                                                          File \"/root/nnc_runs/sim_d462bd02/test_c_trip_counter.py\", line 139, in check\n                                                            assert trip == exp_trip, \\\n                                                        AssertionError: CHK-002: trip_o=0 for en_i=0 last_o=1 (cycle 11) got 1\n                                                        assert 1 == 0\n   340.00ns WARNING  cocotb.regression                  test_c_trip_counter.test_chk_008_random_en_gaps failed",
+   "checks": [
+    "CHK-002",
+    "CHK-008"
+   ]
+  },
+  {
+   "name": "test_chk_009_loop_tracking",
+   "status": "fail",
+   "sim_time_ns": "845.0",
+   "message": "CHK-002: trip_o=0 for en_i=0 last_o=1 (cycle 2) got 1",
+   "exception": "AssertionError",
+   "traceback": "Traceback (most recent call last):\n                                                          File \"/root/nnc_runs/sim_d462bd02/test_c_trip_counter.py\", line 259, in test_chk_009_loop_tracking\n                                                            sb.check(obs, 0, incr, bound, 2 * n)\n                                                          File \"/root/nnc_runs/sim_d462bd02/test_c_trip_counter.py\", line 139, in check\n                                                            assert trip == exp_trip, \\\n                                                        AssertionError: CHK-002: trip_o=0 for en_i=0 last_o=1 (cycle 2) got 1\n                                                        assert 1 == 0\n  1185.00ns WARNING  cocotb.regression                  test_c_trip_counter.test_chk_009_loop_tracking failed",
+   "checks": [
+    "CHK-002",
+    "CHK-009"
+   ]
+  },
+  {
+   "name": "test_chk_010_reset_mid_loop",
+   "status": "pass",
+   "sim_time_ns": "225.0"
+  },
+  {
+   "name": "test_regression_random",
+   "status": "fail",
+   "sim_time_ns": "105.0",
+   "message": "CHK-002: trip_o=0 for en_i=0 last_o=1 (cycle 5) got 1",
+   "exception": "AssertionError",
+   "traceback": "ounter.test_chk_007_basic_loop       PASS         175.00           0.00     266716.28  **\n                                                        ** test_c_trip_counter.test_chk_008_random_en_gaps   FAIL         165.00           0.00     210736.95  **\n                                                        ** test_c_trip_counter.test_chk_009_loop_tracking    FAIL         845.00           0.00     361725.54  **\n                                                        ** test_c_trip_counter.test_chk_010_reset_mid_loop   PASS         225.00           0.00     383625.37  **\n                                                        ** test_c_trip_counter.test_regression_random        FAIL         105.00           0.00     165192.02  **\n                                                        *********************************************************************************************************\n                                                        ** TESTS=5 PASS=2 FAIL=3 SKIP=0                                  1515.00           0.01     125034.68  **\n                                                        *********************************************************************************************************\nNNC_FAIL CHK-002 @335000\nNNC_FAIL CHK-005 @340000\nNNC_FAIL CHK-002 @1120000\nNNC_FAIL CHK-002 @1130000\nNNC_FAIL CHK-005 @1130000\nNNC_FAIL CHK-002 @1150000\nNNC_FAIL CHK-005 @1160000\nNNC_FAIL CHK-002 @1180000\nNNC_FAIL CHK-002 @1185000\nNNC_FAIL CHK-005 @1185000\nNNC_FAIL CHK-005 @1195000\nNNC_FAIL CHK-004 @1420000\nNNC_FAIL CHK-002 @1510000\n- (null):0: Verilog $finish\nNNC_COVER COVP-001 hits=81\nNNC_COVER COVP-002 hits=21\nNNC_COVER COVP-003 hits=3\nNNC_COVER COVP-004 hits=6\nNNC_COVER COVP-005 hits=19\nNNC_COVER COVP-006 hits=0\nNNC_COVER COVP-007 hits=0\nNNC_COVER COVP-008 hits=0\nNNC_COVER COVP-009 hits=0\nNNC_COVER COVP-010 hits=17\nNNC_COVER COVP-011 hits=15\nNNC_COVER COVP-012 hits=53\nNNC_COVER COVP-013 hits=4\nNNC_COVER COVP-014 hits=6\nNNC_COVER COVP-015 hits=6\nNNC_COVER COVP-016 hits=0\nNNC_COVER COVP-017 hits=13\nNNC_COVER COVP-018 hits=2\nNNC_COVER COVP-019 hits=0\nNNC_COVER COVP-020 hits=0\nNNC_COVER COVP-021 hits=2\nNNC_COVER COVP-022 hits=0\nNNC_COVER COVP-023 hits=7\nNNC_COVER COVP-024 hits=9\nNNC_COVER COVP-025 hits=5\nNNC_COVER COVP-026 hits=1\nNNC_COVER COVP-027 hits=2\nNNC_COVER COVP-028 hits=0\nNNC_COVER COVP-029 hits=1\nNNC_COVER COVP-030 hits=4\nNNC_CHECK CHK-006 hits=28 fails=0\nNNC_CHECK CHK-001 hits=136 fails=0\nNNC_CHECK CHK-002 hits=136 fails=7\nNNC_CHECK CHK-003 hits=21 fails=0\nNNC_CHECK CHK-004 hits=81 fails=1\nNNC_CHECK CHK-005 hits=40 fails=5\nmake[1]: *** [/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] Error 3\nmake[1]: Leaving directory '/root/nnc_runs/sim_d462bd02'\nmake: *** [/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2\nNNC_MAKE_RC=2\n",
+   "checks": [
+    "CHK-002"
+   ]
+  }
+ ],
+ "assertions": {
+  "CHK-006": {
+   "hits": 28,
+   "fails": 0
+  },
+  "CHK-001": {
+   "hits": 136,
+   "fails": 0
+  },
+  "CHK-002": {
+   "hits": 136,
+   "fails": 7,
+   "first_fail_time": 335000
+  },
+  "CHK-003": {
+   "hits": 21,
+   "fails": 0
+  },
+  "CHK-004": {
+   "hits": 81,
+   "fails": 1,
+   "first_fail_time": 1420000
+  },
+  "CHK-005": {
+   "hits": 40,
+   "fails": 5,
+   "first_fail_time": 340000
+  }
+ },
+ "not_verifiable": {},
+ "coverage": {
+  "status": "measured",
+  "metric": "line",
+  "hit": 22,
+  "total": 30,
+  "percent": 73.3,
+  "files": {
+   "cc_delta_counter.sv": {
+    "hit": 14,
+    "total": 21
+   },
+   "cc_trip_counter.sv": {
+    "hit": 8,
+    "total": 9
+   }
+  },
+  "executed_lines": {
+   "cc_delta_counter.sv": "19-22,25,27,30,55-56,60-61,63-64,69",
+   "cc_trip_counter.sv": "51-52,54-59"
+  },
+  "metrics": {
+   "line": {
+    "hit": 22,
+    "total": 30,
+    "percent": 73.3,
+    "files": {
+     "cc_delta_counter.sv": {
+      "hit": 14,
+      "total": 21
+     },
+     "cc_trip_counter.sv": {
+      "hit": 8,
+      "total": 9
+     }
+    }
+   },
+   "block": {
+    "hit": 9,
+    "total": 11,
+    "percent": 81.8,
+    "files": {
+     "cc_delta_counter.sv": {
+      "hit": 9,
+      "total": 11
+     }
+    }
+   },
+   "expression": {
+    "hit": 2,
+    "total": 2,
+    "percent": 100.0,
+    "files": {
+     "cc_delta_counter.sv": {
+      "hit": 2,
+      "total": 2
+     }
+    }
+   },
+   "toggle": {
+    "hit": 72,
+    "total": 82,
+    "percent": 87.8,
+    "files": {
+     "cc_delta_counter.sv": {
+      "hit": 40,
+      "total": 46
+     },
+     "cc_trip_counter.sv": {
+      "hit": 32,
+      "total": 36
+     }
+    }
+   },
+   "functional": {
+    "hit": 21,
+    "total": 30,
+    "percent": 70.0,
+    "files": {
+     "nnc_cov.sv": {
+      "hit": 21,
+      "total": 30
+     }
+    }
+   }
+  },
+  "uncovered": [
+   {
+    "metric": "block",
+    "file": "cc_delta_counter.sv",
+    "line": 58,
+    "what": "elsif",
+    "points": 1,
+    "detail": [
+     "elsif"
+    ]
+   },
+   {
+    "metric": "block",
+    "file": "cc_delta_counter.sv",
+    "line": 61,
+    "what": "if",
+    "points": 1,
+    "detail": [
+     "if"
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "cc_delta_counter.sv",
+    "line": 23,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "cc_delta_counter.sv",
+    "line": 24,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "cc_delta_counter.sv",
+    "line": 26,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "cc_delta_counter.sv",
+    "line": 28,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "cc_delta_counter.sv",
+    "line": 58,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "cc_delta_counter.sv",
+    "line": 59,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "cc_delta_counter.sv",
+    "line": 62,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "cc_trip_counter.sv",
+    "line": 53,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_delta_counter.sv",
+    "line": 25,
+    "what": "delta_i",
+    "points": 2,
+    "detail": [
+     "delta_i[3]:0->1",
+     "delta_i[3]:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_delta_counter.sv",
+    "line": 28,
+    "what": "overflow_o",
+    "points": 2,
+    "detail": [
+     "overflow_o:0->1",
+     "overflow_o:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_delta_counter.sv",
+    "line": 30,
+    "what": "counter_q",
+    "points": 2,
+    "detail": [
+     "counter_q[4]:0->1",
+     "counter_q[4]:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_trip_counter.sv",
+    "line": 53,
+    "what": "clr_i",
+    "points": 2,
+    "detail": [
+     "clr_i:0->1",
+     "clr_i:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_trip_counter.sv",
+    "line": 55,
+    "what": "delta_i",
+    "points": 2,
+    "detail": [
+     "delta_i[3]:0->1",
+     "delta_i[3]:1->0"
+    ]
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-006",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-007",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-008",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-009",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-016",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-019",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-020",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-022",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-028",
+    "points": 1,
+    "detail": []
+   }
+  ],
+  "design_scope": {
+   "rule": "left out: never-executed points of package code that the elaborated design does not contain (Verilator instruments every function of an imported package, called or not), and toggles of signal bits that Yosys constant propagation proves constant with the run's parameters, except on signals where the simulator recorded a toggle of such a bit (then the signal counts whole)",
+   "left_out": {
+    "line": 0,
+    "toggle": 12
+   },
+   "scope_conflicts": 0,
+   "signals_kept_whole": [],
+   "all_points": {
+    "block": {
+     "hit": 9,
+     "total": 11,
+     "percent": 81.8
+    },
+    "expression": {
+     "hit": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "line": {
+     "hit": 22,
+     "total": 30,
+     "percent": 73.3
+    },
+    "toggle": {
+     "hit": 72,
+     "total": 94,
+     "percent": 76.6
+    }
+   }
+  }
+ },
+ "functional": {
+  "COVP-001": 81,
+  "COVP-002": 21,
+  "COVP-003": 3,
+  "COVP-004": 6,
+  "COVP-005": 19,
+  "COVP-006": 0,
+  "COVP-007": 0,
+  "COVP-008": 0,
+  "COVP-009": 0,
+  "COVP-010": 17,
+  "COVP-011": 15,
+  "COVP-012": 53,
+  "COVP-013": 4,
+  "COVP-014": 6,
+  "COVP-015": 6,
+  "COVP-016": 0,
+  "COVP-017": 13,
+  "COVP-018": 2,
+  "COVP-019": 0,
+  "COVP-020": 0,
+  "COVP-021": 2,
+  "COVP-022": 0,
+  "COVP-023": 7,
+  "COVP-024": 9,
+  "COVP-025": 5,
+  "COVP-026": 1,
+  "COVP-027": 2,
+  "COVP-028": 0,
+  "COVP-029": 1,
+  "COVP-030": 4
+ },
+ "make_rc": 2,
+ "built": true,
+ "build_errors": [],
+ "unreviewed_gates": [
+  "G1_rules",
+  "G2_contract",
+  "G3_verif_sources"
+ ]
+}
