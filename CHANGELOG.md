@@ -8,6 +8,43 @@ approval is recorded as delegated. See [docs/G4_REVIEW_REQUEST.md](docs/G4_REVIE
 
 ## Unreleased
 
+### Phase 28: results a reader who is not a verification engineer can follow
+- `nnc/readable.py` (data only; the dashboard renders it). Everything is written by code from the files of
+  `work/`; no agent.
+- Specification check on the inbox page, before any agent: the shape check of `nnc spec-check` (sections, port and
+  parameter tables, legal values, requirement IDs) and, once an intake has run, the port names of the
+  specification against those of the RTL top. Cached in `inbox/<name>/.spec_check.json`.
+- Failures page (`/d/<name>/failures`): one block per check that failed in simulation or has a formal
+  counterexample: the failing tests and their messages, the kind of error the triage agent gave (RTL error, test
+  bench error, specification unclear: an analysis to check, not a verdict), the rules the check verifies with the
+  sentences of the specification they come from, the triage's analysis, and the waveform of the counterexample.
+  Failing tests that name no check (a random regression) are listed too: found on ahb2axi_bridge, where
+  `test_regression_random` was missing from the first version of the page.
+- Coverage page (`/d/<name>/coverage`): the places no test reached, by metric, each a link to the RTL with the line
+  marked (source files are shown with line numbers); the branches and expression points proven unreachable (UNR).
+- Summary in a few sentences on the design page, English and Vietnamese, from `report.json` and `results.json`
+  ("25/25 tests pass; 25 of 25 checks pass; 7 properties proven, 1 timed out, ...; Not signed off").
+- Waveform of a formal counterexample (`/d/<name>/wave/<CHK>_<config>`): the VCD of SymbiYosys drawn as SVG, one
+  column per solver step, the failing step shaded; no GTKWave needed.
+
+### Phase 27: gate review in the browser
+- A page per gate (`/d/<name>/gate/<gate>`), linked from the design page: its state, what changed when it is
+  STALE, the review sheets to read (rules.md, contract.md, review_packet.md, report.md), and:
+  - G1: every open question with a field for the decision (written as `nnc answer` writes it);
+  - G2: the checks of the contract with a box each (written as `nnc plan --select`; leaving checks out needs a
+    reason);
+  - Approve: the reviewer's name and a review note are required; the note records that the approval was made in
+    the dashboard. G4 shows a warning that it is the sign-off of a hardware designer and needs a confirmation box
+    ("I am a hardware designer ... under my own name"); without it the sign-off is refused. Revoke.
+- No decision is taken while a run of the design is going on or queued.
+- After an approval, **Run** goes on from that gate (phase 25). Checked with `replay` on a scratch copy of
+  sync_fifo: the run stopped before `contract` (G1); G1 approved on the page, Run went on through `contract` and
+  stopped before `gen-sva` (G2); G2 approved, Run went on from `gen-sva`. It stopped there on a replay miss (the
+  committed assertions were written by an earlier prompt, so the cache has no answer for this one). G4 without the
+  confirmation was refused.
+- Fixed: a cost cap of 0 USD stopped runs with `replay`, which never calls a model; the cap now applies only to
+  backends that do.
+
 ### Phase 26: cost estimate, cost cap, run history, queue
 - Cost estimate before a run, with no agent: `nnc/costmodel.py` fits cost = c * tokens^k on the recorded agent cost
   of the 13 committed designs with their own verification (`work/logs/agents`, every call, re-runs and repairs

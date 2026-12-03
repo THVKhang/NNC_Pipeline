@@ -575,6 +575,38 @@ trần cao hơn: câu trả lời đã trả tiền lấy từ cache, và lần 
 `work/run_history/`, liệt kê trên trang thiết kế kèm chi phí và thời gian. Với `nnc ui --parallel N`, chỉ N lần chạy
 cùng lúc; các lần khác chờ trong hàng đợi.
 
+**Gates on the page.** Each gate in the design page's table opens its page: the state (and what changed when it is
+STALE), the review sheets, and the decisions. G1 lists the open questions, each with a field for the decision
+(the same record as `nnc answer`). G2 lists the checks of the contract with a box each (the same record as
+`nnc plan --select`; leaving checks out needs a reason). **Approve** needs your name and a review note; the note
+records that it was made in the dashboard, and the approval is yours, under the name you typed. G4 is the sign-off of
+a hardware designer: its form has a confirmation box, and the sign-off is refused without it. Nothing can be
+decided while a run of the design goes on. After an approval, **Run** goes on from that gate. These forms work on
+every design shown, the committed ones too: they change `nnc_state.json` and `work/` as the commands do.
+
+**Reading the results.** The inbox page shows the specification check (no agent): what the flow can read from the
+specification and, after an intake, whether its port table matches the RTL. The design page starts with a summary
+in English and Vietnamese, written by code from `report.json`. **Failures** lists each failing check: the tests
+that failed, the kind of error the triage agent gave (an analysis to check), the rules the check verifies and the
+sentences of the specification behind them, and the waveform of a formal counterexample, drawn on the page.
+**Coverage** lists the places no test reached, each a link to the RTL with the line marked, and the points proven
+unreachable (UNR).
+
+**Gate trên trang.** Mỗi gate trong bảng của trang thiết kế mở ra một trang riêng: trạng thái (và cái gì đã đổi khi
+gate STALE), các file cần đọc, và các quyết định. G1 liệt kê câu hỏi mở, mỗi câu một ô trả lời (ghi giống
+`nnc answer`). G2 liệt kê các check của contract, mỗi check một ô chọn (ghi giống `nnc plan --select`; bỏ check thì
+phải ghi lý do). **Approve** cần tên và ghi chú duyệt; ghi chú ghi lại rằng duyệt trên dashboard, và phê duyệt là
+của người có tên đã nhập. G4 là chữ ký của người thiết kế phần cứng: form có một ô xác nhận, không đánh dấu thì bị
+từ chối. Đang chạy thì không quyết định được gì. Duyệt xong, **Run** đi tiếp từ gate đó. Các form này dùng được trên
+mọi thiết kế hiển thị, kể cả thiết kế đã commit: chúng sửa `nnc_state.json` và `work/` giống các lệnh.
+
+**Đọc kết quả.** Trang inbox có phần kiểm spec (không agent): flow đọc được gì từ spec, và sau intake thì bảng port
+có khớp RTL không. Trang thiết kế mở đầu bằng một đoạn tóm tắt tiếng Anh và tiếng Việt, do code viết từ
+`report.json`. **Failures** liệt kê từng check lỗi: test nào lỗi, loại lỗi theo agent triage (là phân tích cần kiểm
+lại), luật mà check kiểm và câu spec gốc, và dạng sóng của phản ví dụ formal vẽ ngay trên trang. **Coverage** liệt kê
+chỗ chưa test nào chạy tới, mỗi chỗ có link tới RTL với dòng được đánh dấu, và các điểm đã chứng minh không tới được
+(UNR).
+
 ## Exploratory run | Chạy thăm dò
 
 ```bash

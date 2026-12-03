@@ -32,14 +32,14 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from nnc import __version__, autorun, costmodel, flow
+from nnc import __version__, autorun, costmodel, flow, readable
 from nnc.project import Design, ProjectError
 from nnc.tools import find_claude
 
 MAX_UPLOAD = 256 * 1024 * 1024
 LOG_TAIL = 160
 TEXT_EXT = (".md", ".json", ".log", ".txt", ".sv", ".v", ".svh", ".vh", ".f", ".py", ".tsv", ".csv", ".sby", ".yml",
-            ".yaml", ".info", ".mk")
+            ".yaml", ".info", ".mk", ".vcd")
 REPORTS = (("report.md", "Report"), ("review_packet.md", "Review packet"), ("rules.md", "Rules (G1)"),
            ("contract.md", "Contract (G2)"), ("triage.md", "Triage"), ("coverage.md", "Coverage"),
            ("formal.md", "Formal"), ("unr.md", "Unreachable points"), ("cdc.md", "Clock domain crossings"),
@@ -593,6 +593,22 @@ def design_page(db: Dashboard, name: str, msg: str = "") -> bytes:
                            f'inputmode="decimal" value="{cap}" style="width:70px"></label><button>Run</button></form>')
         files = ", ".join(_esc(p.name) for p in ([box["spec"]] if box["spec"] else []) + box["standards"])
         probs = "".join(f"<li class=bad>{_esc(p)}</li>" for p in box["problems"])
+        sc = spec_check(db, name) if box["spec"] and not db.running(name) else None
+        if sc is not None:
+            found = sc.get("findings") or []
+            errs = sum(1 for f in found if f.get("severity") == "error")
+            items = "".join(f'<li class="{"bad" if f.get("severity") == "error" else "warn"}">{_esc(f.get("message"))}'
+                            "</li>" for f in found[:40])
+            counts = (f'{sc.get("ports", "?")} ports, {sc.get("parameters", "?")} parameters, '
+                      f'{sc.get("requirements", "?")} requirement IDs, {sc.get("normative", "?")} normative sentences'
+                      if "ports" in sc else "")
+            match = {True: "; the port names match the RTL", False: "; the port names do not match the RTL"}.get(
+                sc.get("port_match"), "")
+            plan += (f'<details{" open" if errs else ""}><summary>Specification check (no agent): '
+                     f'{"<b class=bad>" + str(errs) + " error(s)</b>, " if errs else ""}{len(found) - errs} warning(s)'
+                     f'</summary><p class="mute">{counts}{match}. What the flow reads from the specification; '
+                     'docs/SPEC_TEMPLATE.md gives the shape it reads best.</p>'
+                     + (f"<ul>{items}</ul>" if items else "<p>Nothing to report.</p>") + "</details>")
         parts.append(f'<section><div class="row" style="justify-content:space-between"><div><h1>{_esc(name)}</h1>'
                      f'<span class="mute">inbox/{_esc(name)}: specification {files or "–"}; {len(box["rtl"])} RTL '
                      f'file(s)</span></div>{buttons}</div>{plan}{f"<ul>{probs}</ul>" if probs else ""}</section>')
@@ -650,19 +666,28 @@ def design_page(db: Dashboard, name: str, msg: str = "") -> bytes:
             cards.append(("Formal", _formal_text(num["formal"]), ""))
         if cards:
             unrev = num.get("unreviewed")
+            summ = readable.summary(root)
+            nfail = len(readable.failures(root))
+            more = [f'<a href="/d/{name}/failures">Failures ({nfail})</a>' if nfail else "",
+                    f'<a href="/d/{name}/coverage">Coverage: what no test reached</a>' if num.get("coverage") else ""]
             parts.append('<section><h2>Results</h2>' + (
+                f'<p>{_esc(summ["en"])}</p><p class="mute" lang="vi">{_esc(summ["vi"])}</p>' if summ else "") + (
                 f'<p class="note">UNREVIEWED: gates {", ".join(map(_esc, unrev))} were not reviewed by a person.</p>'
                 if unrev else "") + '<div class="grid">' + "".join(
                 f'<div class="card"><div class="k">{_esc(k)}</div><div class="v {cls}{" s" if len(v) > 14 else ""}">'
                 f'{_esc(v)}</div></div>'
-                for k, v, cls in cards) + "</div></section>")
+                for k, v, cls in cards) + "</div>"
+                + (f'<p class="row" style="margin-top:12px">{" · ".join(x for x in more if x)}</p>'
+                   if any(more) else "") + "</section>")
         if num.get("gates"):
             parts.append('<section><h2>Gates</h2><div class="tw"><table><thead><tr><th>Gate</th><th>State</th>'
                          '<th>Detail</th></tr></thead><tbody>' + "".join(
-                             f'<tr><td>{_esc(g)}</td><td><span class="chip {"ok" if s == "APPROVED" else ""}">'
-                             f'{_esc(s)}</span></td><td class="mute">{_esc(d)}</td></tr>' for g, s, d in num["gates"])
-                         + '</tbody></table></div><p class="mute">Approve a gate after reading its review sheet: '
-                         f'<code>nnc gate approve {_esc(name)} &lt;gate&gt; --by "Your Name"</code>.</p></section>')
+                             f'<tr><td><a href="/d/{name}/gate/{_esc(g)}">{_esc(g)}</a></td><td><span class="chip '
+                             f'{"ok" if s == "APPROVED" else ""}">{_esc(s)}</span></td><td class="mute">{_esc(d)}</td>'
+                             '</tr>' for g, s, d in num["gates"])
+                         + '</tbody></table></div><p class="mute">Open a gate to read its review sheet, answer the '
+                         'open questions (G1), choose the test plan (G2) and approve under your own name. G4 is the '
+                         'sign-off of a hardware designer.</p></section>')
         links = [f'<a href="/d/{name}/f/work/{f}">{t}</a>' for f, t in REPORTS if (root / "work" / f).is_file()]
         if links:
             parts.append('<section><h2>Reports</h2><div class="row">' + " · ".join(links) + "</div></section>")
@@ -692,7 +717,7 @@ def log_page(db: Dashboard, name: str, st: str) -> bytes:
                  f'<section><pre>{_esc(p.read_text(encoding="utf-8", errors="replace"))}</pre></section>')
 
 
-def file_page(db: Dashboard, name: str, rel: str) -> bytes:
+def file_page(db: Dashboard, name: str, rel: str, hl: int | None = None) -> bytes:
     base = (db.root / name).resolve()
     target = (base / rel).resolve()
     if not target.is_relative_to(base) or not target.is_file() or target.suffix.lower() not in TEXT_EXT:
@@ -703,10 +728,328 @@ def file_page(db: Dashboard, name: str, rel: str) -> bytes:
         text = text[:3_000_000] + "\n... (cut)"
     if target.suffix.lower() == ".md":
         inner = '<section class="md">' + md_to_html(text, _link_for(name, relp)) + "</section>"
+    elif target.suffix.lower() in (".sv", ".v", ".svh", ".vh", ".py", ".sby", ".f"):
+        # source with line numbers; ?hl=N marks a line (links of the coverage and failure pages)
+        rows = "".join(f'<tr id="L{i}"{" class=hl" if i == hl else ""}><td class="ln">{i}</td><td>{_esc(t)}</td></tr>'
+                       for i, t in enumerate(text.split("\n"), 1))
+        inner = (f'<style>table.src{{font:12.5px/1.45 ui-monospace,Consolas,monospace;width:auto}}table.src td'
+                 f'{{border:0;padding:0 8px;white-space:pre;overflow-wrap:normal}}td.ln{{color:var(--mute);'
+                 f'text-align:right;user-select:none}}tr.hl td{{background:var(--chip);font-weight:600}}</style>'
+                 f'<section class="tw"><table class="src">{rows}</table></section>')
     else:
         inner = f"<section><pre>{_esc(text)}</pre></section>"
     return _page(f"{relp} · {name}", f'<p><a href="/d/{name}">← {_esc(name)}</a> · <code>{_esc(relp)}</code></p>'
                  + inner)
+
+
+# ------------------------------------------------------------------------------------------ gates (ROADMAP 27)
+SHEETS = {"G1_rules": ("rules.md", "spec_lint.md"), "G2_contract": ("contract.md",), "D1_config": ("final_config.md",),
+          "D2_rtl": ("rtl_gen.md",), "G3_verif_sources": ("review_packet.md",), "G4_signoff": ("report.md",
+                                                                                            "review_packet.md")}
+WEB_NOTE = "[approved in the nnc dashboard by the name entered]"
+G4_CONFIRM = ("I am a hardware designer, I reviewed the report, the failures and the review packet of this design, "
+              "and I sign off its verification under my own name.")
+
+
+def _busy(db: Dashboard, name: str) -> None:
+    """Gate decisions change the files a run reads: refuse them while a run of the design goes on."""
+    if db.running(name) or db.queued(name) or ((db.record(name) or {}).get("state") == "running"):
+        raise ProjectError(f"{name} is running or queued: decide after the run ends (or stop it)")
+
+
+def _design(db: Dashboard, name: str) -> Design:
+    autorun.check_name(name)
+    return Design.open(db.root / name)
+
+
+def answer_question(db: Dashboard, name: str, number: str, text: str, by: str) -> str:
+    """G1: the decision on an open question, written as `nnc answer` writes it."""
+    from nnc import review
+    _busy(db, name)
+    d = _design(db, name)
+    path = d.work / "rules.json"
+    if not path.is_file():
+        raise ProjectError("no work/rules.json yet: the run has not reached the review")
+    try:
+        res = review.record_answer(json.loads(path.read_text(encoding="utf-8")), int(number), text or "", by or "")
+    except ValueError as e:
+        raise ProjectError(str(e)) from None
+    review.write_outputs(res, d.work)
+    left = sum(1 for q in res["questions"] if not q.get("decision"))
+    return f"decision recorded for question {number}; {left} open question(s) left"
+
+
+def select_checks(db: Dashboard, name: str, chosen: list[str], by: str, reason: str) -> str:
+    """G2: the test plan, written as `nnc plan --select` writes it (every check selected = all)."""
+    from nnc import contract as contract_mod
+    _busy(db, name)
+    d = _design(db, name)
+    path = d.work / "contract.json"
+    if not path.is_file():
+        raise ProjectError("no work/contract.json yet")
+    if not (by or "").strip():
+        raise ProjectError("a test-plan selection needs the name of the person who decides")
+    c = json.loads(path.read_text(encoding="utf-8"))
+    ids = [x["id"] for x in c["checks"]]
+    keep = [i for i in ids if i in set(chosen)]
+    if not keep:
+        raise ProjectError("select at least one check")
+    if len(keep) < len(ids) and not (reason or "").strip():
+        raise ProjectError("leaving checks out needs a reason")
+    contract_mod.select_checks(c, None if len(keep) == len(ids) else keep, by.strip(), (reason or "").strip())
+    contract_mod.write_outputs(c, d.work)
+    return (f"test plan: {len(keep)} of {len(ids)} checks selected by {by.strip()}; the contract changed, so G2 "
+            "must be approved again")
+
+
+def approve_gate(db: Dashboard, name: str, gate: str, by: str, note: str, confirm: str = "") -> str:
+    """An approval made on the page: the reviewer's name and a note are required; G4 also needs the
+    confirmation that the person signing is a hardware designer. The note records that it was made here."""
+    _busy(db, name)
+    d = _design(db, name)
+    if gate not in d.gates():
+        raise ProjectError(f"unknown gate {gate}")
+    if not (by or "").strip():
+        raise ProjectError("an approval needs the reviewer's name")
+    if not (note or "").strip():
+        raise ProjectError("an approval needs a review note (what was read, what was decided)")
+    if gate == "G4_signoff" and confirm != "yes":
+        raise ProjectError("G4 is a sign-off by a hardware designer: tick the confirmation to sign")
+    st = d.approve(gate, by, f"{note.strip()} {WEB_NOTE}")
+    return f"{gate}: {st.state} ({st.detail})"
+
+
+def revoke_gate(db: Dashboard, name: str, gate: str) -> str:
+    _busy(db, name)
+    d = _design(db, name)
+    if gate not in d.gates():
+        raise ProjectError(f"unknown gate {gate}")
+    d.revoke(gate)
+    return f"{gate}: approval revoked"
+
+
+def gate_page(db: Dashboard, name: str, gate: str, msg: str = "") -> bytes:
+    root = db.root / name
+    if not (root / "nnc_state.json").is_file():
+        raise FileNotFoundError(name)
+    d = Design.open(root)
+    if gate not in d.gates():
+        raise FileNotFoundError(gate)
+    st = next(s for s in d.status() if s.gate == gate)
+    rec = (d._read_state().get("gates") or {}).get(gate) or {}
+    busy = db.running(name) or bool(db.queued(name))
+    parts = [f"<p class=note>{_esc(msg)}</p>" if msg else "",
+             f'<p><a href="/d/{name}">← {_esc(name)}</a></p><section><h1>{_esc(gate)} <span class="chip '
+             f'{"ok" if st.state == "APPROVED" else "warn" if st.state in ("STALE", "PENDING") else ""}">'
+             f'{_esc(st.state)}</span></h1><p class="mute">{_esc(st.detail)}</p>'
+             + (f'<p>Note of the approval: {_esc(rec.get("note", ""))}</p>' if rec.get("note") else "")]
+    sheets = [f'<a href="/d/{name}/f/work/{f}">{_esc(f)}</a>' for f in SHEETS.get(gate, ())
+              if (root / "work" / f).is_file()]
+    parts.append("<p>Read before deciding: " + (" · ".join(sheets) or "no review sheet yet") + "</p>"
+                 + ('<p class="note">A run of this design is going on or queued: decisions wait until it ends.</p>'
+                    if busy else "") + "</section>")
+    if gate == "G1_rules":
+        rules = _read(root / "work" / "rules.json") or {}
+        rows = []
+        for i, q in enumerate(rules.get("questions") or [], 1):
+            dec = q.get("decision")
+            body = (f'<p class="ok">Decided by {_esc(dec.get("by"))} ({_esc(dec.get("at"))}): {_esc(dec.get("answer"))}'
+                    '</p>' if dec else "")
+            rows.append(f'<div class="card" style="margin:0 0 10px"><b>Question {i}</b> <span class="mute">rules '
+                        f'{_esc(", ".join(q.get("rules") or []))}</span><p>{_esc(q.get("question", ""))}</p>'
+                        f'<p class="mute">{_esc(q.get("note", ""))}</p>{body}'
+                        f'<form method="post" action="/d/{name}/answer" class="up"><input type="hidden" '
+                        f'name="number" value="{i}"><div><label>{"New decision" if dec else "Decision"}</label>'
+                        '<input type="text" name="text" required></div><div><label>Your name</label><input '
+                        'type="text" name="by" required></div><div class="row" style="align-self:end">'
+                        '<button>Record the decision</button></div></form></div>')
+        parts.append("<section><h2>Open questions</h2>" + ("".join(rows) or "<p>No open question.</p>")
+                     + '<p class="mute">A decision is written to <code>work/rules.json</code> like '
+                       '<code>nnc answer</code>; it changes the G1 artifact, so G1 has to be approved after it.</p>'
+                     "</section>")
+    if gate == "G2_contract":
+        c = _read(root / "work" / "contract.json") or {}
+        sel = c.get("selection") or {}
+        on = set(sel.get("checks") or []) if sel.get("mode") == "selected" else None
+        rows = "".join(f'<tr><td><input type="checkbox" name="check" value="{_esc(x["id"])}"'
+                       f'{" checked" if on is None or x["id"] in on else ""}></td><td>{_esc(x["id"])}</td>'
+                       f'<td>{_esc(x.get("kind", ""))}</td><td>{_esc(x.get("title", ""))}</td></tr>'
+                       for x in c.get("checks") or [])
+        if rows:
+            now = (f'{len(sel.get("checks") or [])} selected by {_esc(sel.get("by"))}' if sel.get("mode") == "selected"
+                   else f'all, by {_esc(sel.get("by"))}' if sel else "all (default, not recorded)")
+            parts.append(f'<section><h2>Test plan</h2><p class="mute">Now: {now}. A check left out is reported '
+                         'NOT_SELECTED, never PASS.</p><form method="post" action="/d/' + name + '/plan">'
+                         '<div class="tw"><table><thead><tr><th></th><th>Check</th><th>Kind</th><th>Title</th></tr>'
+                         f'</thead><tbody>{rows}</tbody></table></div><div class="up" style="margin-top:10px">'
+                         '<div><label>Your name</label><input type="text" name="by" required></div><div><label>'
+                         'Reason (needed when checks are left out)</label><input type="text" name="reason"></div>'
+                         '<div class="row" style="align-self:end"><button>Record the test plan</button></div></div>'
+                         "</form></section>")
+    if st.state == "BLOCKED":
+        parts.append(f'<section><h2>Approve</h2><p>{_esc(st.detail)}: approve those first.</p></section>')
+    else:
+        g4 = gate == "G4_signoff"
+        warn = ('<p class="note"><b>G4 is the sign-off of a hardware designer.</b> It says the design is verified '
+                'against its specification. Only a person qualified to judge the RTL signs it; an assistant never '
+                'signs it, and a student or a tool user should not either.</p>' if g4 else "")
+        stale = (f'<p class="note">The gate is STALE: {_esc(st.detail)}. Read what changed before approving again.'
+                 '</p>' if st.state == "STALE" else "")
+        confirm = (f'<div style="grid-column:1/-1"><label style="color:var(--ink)"><input type="checkbox" '
+                   f'name="confirm" value="yes"> {_esc(G4_CONFIRM)}</label></div>' if g4 else "")
+        approve = ("" if st.state == "APPROVED" else
+                   f'<form method="post" action="/d/{name}/approve/{gate}" class="up">'
+                   '<div><label>Your name (recorded as the reviewer)</label><input type="text" name="by" required>'
+                   '</div><div><label>Review note (what you read, what you decided)</label><input type="text" '
+                   f'name="note" required></div>{confirm}<div class="row" style="align-self:end"><button>'
+                   f'{"Sign off" if g4 else "Approve"}</button></div></form>')
+        revoke = (f'<form method="post" action="/d/{name}/revoke/{gate}" style="margin-top:10px"><button '
+                  'class="stop">Revoke the approval</button></form>' if rec else "")
+        parts.append(f'<section><h2>{"Sign off" if g4 else "Approve"}</h2>{warn}{stale}{approve}{revoke}'
+                     '<p class="mute">An approval made here is recorded under the name entered, with a note that '
+                     'it was made in the dashboard. It is the same record as <code>nnc gate approve</code>. After '
+                     'it, <b>Run</b> on the design page goes on from this gate.</p></section>')
+    return _page(f"{gate} · {name}", "".join(parts))
+
+
+# ------------------------------------------------------------------------------------------ results (ROADMAP 28)
+def _rtl_link(name: str, rel: str | None, line, label: str | None = None) -> str:
+    text = _esc(label or f"{Path(rel).name if rel else ''}:{line}")
+    if not rel:
+        return text
+    return f'<a href="/d/{name}/f/{urllib.parse.quote(rel)}?hl={int(line or 0)}#L{int(line or 0)}">{text}</a>'
+
+
+def failures_page(db: Dashboard, name: str) -> bytes:
+    root = db.root / name
+    if not (root / "nnc_state.json").is_file():
+        raise FileNotFoundError(name)
+    items = readable.failures(root)
+    cards = []
+    for f in items:
+        cause = f["cause_text"]
+        chip = (f'<span class="chip {"bad" if f["cause"] == "A_rtl_wrong" else "warn"}">{_esc(cause[0])} · '
+                f'{_esc(cause[1])}</span>' if cause else '<span class="chip">not analysed by the triage</span>')
+        tests = "".join(f'<li><code>{_esc(t["name"])}</code>: {_esc(t["message"][:400])}</li>' for t in f["tests"])
+        rules = "".join(f'<li><b>{_esc(r["rule"])}</b> ({_esc(r.get("doc") or "")} §{_esc(r.get("section") or "")}): '
+                        f'{_esc(r["statement"])}' + "".join(f'<blockquote>{_esc(q)}</blockquote>' for q in r["quotes"])
+                        + "</li>" for r in f["rules"][:6])
+        a = f["analysis"] or {}
+        analysis = "".join(f'<p><b>{k}</b> {_esc(a[key])}</p>' for key, k in (
+            ("spec_says", "The specification says:"), ("rtl_does", "The RTL does:"), ("test_does", "The test does:"),
+            ("options", "What to do:")) if a.get(key))
+        waves = " ".join(f'<a href="/d/{name}/wave/{_esc(Path(t).stem)}">waveform {_esc(Path(t).stem)}</a>'
+                         for t in f["traces"])
+        fails = f" ({f['fails']} assertion failures)" if str(f.get("fails") or "0") not in ("0", "") else ""
+        status = " · ".join(x for x in (f"simulation {f['status']}{fails}" if f["status"] else "",
+                                        f"formal {f['formal']}" if f["formal"] else "") if x)
+        cards.append(f'<section><h2>{_esc(f["check"])} {_esc(f["title"])}</h2><p class="row">{chip}'
+                     f'<span class="mute">{_esc(status)}</span>{waves}</p>'
+                     + (f"<h3>Failing tests</h3><ul>{tests}</ul>" if tests else "")
+                     + (f"<h3>Rules it checks</h3><ul>{rules}</ul>" if rules else "")
+                     + (f'<details><summary>Analysis of the triage</summary>{analysis}</details>' if analysis else "")
+                     + "</section>")
+    head = (f'<p><a href="/d/{name}">← {_esc(name)}</a></p><section><h1>Failures of {_esc(name)}</h1><p>'
+            f'{len(items)} check(s) failed in simulation or have a formal counterexample. The kind of error comes from '
+            'the triage agent (A9); it is an analysis to check, not a verdict. A check without an analysis was '
+            'not among the groups the triage looked at.</p></section>')
+    return _page(f"failures · {name}", head + ("".join(cards) or "<section><p>No failure.</p></section>"))
+
+
+def coverage_page(db: Dashboard, name: str) -> bytes:
+    root = db.root / name
+    if not (root / "nnc_state.json").is_file():
+        raise FileNotFoundError(name)
+    g = readable.coverage_gaps(root)
+    m = g["metrics"]
+    cards = "".join(f'<div class="card"><div class="k">{_esc(k)}</div><div class="v">{_pct(v.get("percent"))}</div>'
+                    f'<div class="k">{v.get("hit")}/{v.get("total")}</div></div>' for k, v in m.items())
+    by: dict[str, list] = {}
+    for u in g["uncovered"]:
+        by.setdefault(u["metric"], []).append(u)
+    secs = []
+    for metric, rows in by.items():
+        trs = "".join(f'<tr><td style="white-space:nowrap">'
+                      f'{_rtl_link(name, u["rtl"], u["line"], u["file"] + ":" + str(u["line"]))}</td>'
+                      f'<td>{_esc(u["what"])}</td><td class="r">{u["points"]}</td><td class="mute">'
+                      f'{_esc(", ".join(x for x in u.get("detail") or [] if x != u["what"])[:160])}</td></tr>'
+                      for u in rows)
+        secs.append(f'<section><h2>Not reached: {_esc(metric)} ({len(rows)} places)</h2><div class="tw"><table>'
+                    '<thead><tr><th>Where</th><th>What</th><th class="r">Points</th><th>Detail</th></tr></thead>'
+                    f'<tbody>{trs}</tbody></table></div></section>')
+    unr = g["unr"]
+    proven = []
+    for kind, rows in g["proven"].items():
+        trs = "".join(f'<tr><td style="white-space:nowrap">'
+                      f'{_rtl_link(name, u["rtl"], u["line"], u["file"] + ":" + str(u["line"]))}</td>'
+                      f'<td><span class="chip ok">UNR</span></td><td>{_esc(u["what"])}</td></tr>' for u in rows[:300])
+        proven.append(f'<h3>{_esc(kind)} ({len(rows)})</h3><div class="tw"><table><thead><tr><th>Where</th><th></th>'
+                      f'<th>Point</th></tr></thead><tbody>{trs}</tbody></table></div>')
+    if g["proven_toggle"]:
+        proven.append(f'<h3>toggle bits that cannot change after reset ({len(g["proven_toggle"])} signals)</h3><p '
+                      'class="mute">' + _esc(", ".join(f"{k} [{v}]" for k, v in list(g["proven_toggle"].items())[:80]))
+                      + "</p>")
+    head = (f'<p><a href="/d/{name}">← {_esc(name)}</a></p><section><h1>Coverage of {_esc(name)}</h1>'
+            f'<div class="grid">{cards}</div><p class="mute">A place listed under "not reached" was never executed '
+            'by a test. A point marked UNR was proven unreachable by SymbiYosys and is left out of the numbers. '
+            'Click a place to read the RTL around it.</p></section>')
+    tail = (f'<section><h2>Proven unreachable (UNR)</h2><p class="mute">{_esc(unr.get("status") or "")}</p>'
+            + "".join(proven) + "</section>") if proven else ""
+    return _page(f"coverage · {name}", head + ("".join(secs) or "<section><p>Every point was reached.</p></section>")
+                 + tail)
+
+
+WAVE_CSS = (".wave .grid{stroke:var(--line)}.wave .sig{stroke:var(--ok);stroke-width:1.5}.wave .bad{stroke:var(--bad)}"
+            ".wave .bus{fill:none;stroke:var(--accent)}.wave .hit{fill:var(--bad);opacity:.15}.wave .ink{fill:var(--ink)}"
+            ".wave .mute{fill:var(--mute)}")
+
+
+def wave_page(db: Dashboard, name: str, trace: str) -> bytes:
+    if not re.match(r"^CHK-\d+(_[A-Za-z0-9_-]+)?$", trace):
+        raise FileNotFoundError(trace)
+    root = db.root / name
+    p = root / "work" / "formal" / f"{trace}.vcd"
+    if not p.is_file():
+        raise FileNotFoundError(trace)
+    check = trace.split("_")[0]
+    info = ((_read(root / "work" / "formal.json") or {}).get("checks") or {}).get(check) or {}
+    title = next((c.get("title", "") for c in (_read(root / "work" / "contract.json") or {}).get("checks") or []
+                  if c["id"] == check), "")
+    vcd = readable.parse_vcd(p.read_text(encoding="utf-8", errors="replace"))
+    svg = readable.vcd_svg(vcd, info.get("cex_step"))
+    return _page(f"{trace} · {name}", f'<style>{WAVE_CSS}</style><p><a href="/d/{name}/failures">← failures of '
+                 f'{_esc(name)}</a></p><section><h1>{_esc(check)} {_esc(title)}</h1><p>Counterexample found by '
+                 f'the formal tool ({_esc(trace)}): the inputs below make the check fail'
+                 + (f' at step {info["cex_step"]} (shaded)' if info.get("cex_step") is not None else "")
+                 + '. One column per clock step; buses show their value in hex above 4 bits.</p><div class="tw">'
+                 f'{svg}</div><p class="mute"><a href="/d/{name}/f/work/formal/{_esc(trace)}.vcd">VCD file</a></p>'
+                 "</section>")
+
+
+def spec_check(db: Dashboard, name: str) -> dict | None:
+    """28.1: the shape of the inbox's specification, and its ports against the RTL's (from the intake of an
+    earlier run). Cached in inbox/<name>/.spec_check.json for the same specification and RTL ports."""
+    import hashlib
+    box = autorun.read_inbox(db.inbox / name)
+    if not box["spec"]:
+        return None
+    intake = _read(db.root / name / "work" / "intake.json") or {}
+    ports = [p["name"] for p in intake.get("ports") or []]
+    top = (box["config"] or {}).get("top") or (intake.get("collect") or {}).get("top")
+    key = hashlib.sha256(box["spec"].read_bytes() + json.dumps([ports, top]).encode()).hexdigest()
+    cache = db.inbox / name / ".spec_check.json"
+    old = _read(cache)
+    if old and old.get("key") == key:
+        return old["result"]
+    try:
+        res = readable.spec_check(box["spec"], top, ports)
+    except Exception as e:  # noqa: BLE001 - the page says why instead of failing
+        res = {"findings": [{"severity": "error", "message": f"the check failed: {e}"}]}
+    try:
+        cache.write_text(json.dumps({"key": key, "result": res}, indent=1) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+    return res
 
 
 # ------------------------------------------------------------------------------------------ HTTP
@@ -775,7 +1118,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, design_page(self.db, m.group(1), msg))
             m = re.match(r"^/d/([A-Za-z][A-Za-z0-9_-]*)/f/(.+)$", path)
             if m:
-                return self._send(200, file_page(self.db, m.group(1), m.group(2)))
+                hl = (q.get("hl") or [""])[0]
+                return self._send(200, file_page(self.db, m.group(1), m.group(2), int(hl) if hl.isdigit() else None))
+            m = re.match(r"^/d/([A-Za-z][A-Za-z0-9_-]*)/gate/([A-Za-z0-9_]+)$", path)
+            if m:
+                return self._send(200, gate_page(self.db, m.group(1), m.group(2), msg))
+            m = re.match(r"^/d/([A-Za-z][A-Za-z0-9_-]*)/(failures|coverage)$", path)
+            if m:
+                fn = failures_page if m.group(2) == "failures" else coverage_page
+                return self._send(200, fn(self.db, m.group(1)))
+            m = re.match(r"^/d/([A-Za-z][A-Za-z0-9_-]*)/wave/([A-Za-z0-9_-]+)$", path)
+            if m:
+                return self._send(200, wave_page(self.db, m.group(1), m.group(2)))
             m = re.match(r"^/d/([A-Za-z][A-Za-z0-9_-]*)/log/([0-9TZ]+)$", path)
             if m:
                 return self._send(200, log_page(self.db, m.group(1), m.group(2)))
@@ -817,6 +1171,25 @@ class Handler(BaseHTTPRequestHandler):
             if m:
                 self.db.stop(m.group(2))
                 return self._redirect(f"/d/{m.group(2)}?msg=" + urllib.parse.quote("stopped"))
+            m = re.match(r"^/d/([A-Za-z][A-Za-z0-9_-]*)/(answer|plan|approve|revoke)(?:/([A-Za-z0-9_]+))?$", path)
+            if m:
+                name, act, gate = m.group(1), m.group(2), m.group(3)
+                back = f"/d/{name}/gate/" + {"answer": "G1_rules", "plan": "G2_contract"}.get(act, gate or "")
+                try:
+                    if act == "answer":
+                        done = answer_question(self.db, name, first("number"), first("text"), first("by"))
+                    elif act == "plan":
+                        chosen = [v for v in fields.get("check") or [] if isinstance(v, str)]
+                        done = select_checks(self.db, name, chosen, first("by"), first("reason"))
+                    elif act == "approve" and gate:
+                        done = approve_gate(self.db, name, gate, first("by"), first("note"), first("confirm"))
+                    elif act == "revoke" and gate:
+                        done = revoke_gate(self.db, name, gate)
+                    else:
+                        return self._error(404, "not found")
+                except ProjectError as e:
+                    return self._redirect(back + "?msg=" + urllib.parse.quote(f"error: {e}"))
+                return self._redirect(back + "?msg=" + urllib.parse.quote(done))
         except ProjectError as e:
             back = "/" if path == "/upload" else f"/d/{path.rsplit('/', 1)[-1]}"
             return self._redirect(back + "?msg=" + urllib.parse.quote(f"error: {e}"))
