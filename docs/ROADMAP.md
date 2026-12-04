@@ -397,6 +397,12 @@ thức độ rộng thay vì con số.
 | 33.1 | Bước mới: đưa agent viết test danh sách bin chức năng chưa trúng (không cho xem RTL, như A17), ghi thành test riêng. | Unit test bằng backend giả. |
 | 33.2 | Chạy trên c_pcpi_mul (16,1 %). Ước tính 1–4 USD; đặt `--max-cost`. | Coverage chức năng trước/sau trong EVALUATION. |
 
+**Trạng thái (2026-12-04).** Xong, tốn 2,71 USD (trần 4). Bước 33.1 đã có sẵn (`nnc cover --metric functional`);
+sửa hai lỗi của flow: agent closure không được xem module cover nên không biết điểm cover lấy mẫu ở cạnh lên
+(test helper của c_pcpi_mul hạ `pcpi_valid` sớm nửa chu kỳ, nên 22/26 điểm không bao giờ trúng); closure bị chặn
+mãi bởi lỗi đã triage loại C. c_pcpi_mul: coverage chức năng 16,1 % -> 100 % sau một vòng. 7/9 test mới lỗi, triage
+loại C, cùng câu hỏi mở CHK-001 (`pcpi_wait` hạ khi nào sau `pcpi_ready`), để người thiết kế quyết.
+
 ### Giai đoạn 34: dọn việc tồn (không tốn tiền)
 
 | Bước | Việc | Kiểm |

@@ -1,30 +1,341 @@
 {
- "metric": "line",
- "target": null,
+ "metric": "functional",
+ "target": 90.0,
  "baseline": {
-  "hit": 82,
-  "total": 85,
-  "percent": 96.5,
+  "hit": 5,
+  "total": 31,
+  "percent": 16.1,
   "files": {
-   "picorv32.v": {
-    "hit": 82,
-    "total": 85
+   "nnc_cov.sv": {
+    "hit": 5,
+    "total": 31
    }
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "round": 1,
+   "scenarios": [
+    {
+     "id": "COV-101",
+     "points": [
+      0,
+      4,
+      5,
+      6,
+      13,
+      14,
+      24
+     ],
+     "checks": [
+      "CHK-003",
+      "CHK-008",
+      "CHK-002",
+      "CHK-001"
+     ],
+     "rules": [
+      "RVM-T1.1-01",
+      "PM-T1.1-04",
+      "PM-T1.1-05",
+      "PM-T1.1-08",
+      "PM-T1.1-09"
+     ],
+     "stimulus": "Why these points are missed: the existing PcpiMaster.execute() helper sees pcpi_ready=1 at the falling edge and drops pcpi_valid right away. So at the next rising edge, the one where the cover sampling sees pcpi_ready=1, pcpi_valid is already 0, and no completion is ever counted. New handshake for every multiply in this and all later scenarios (written here once): drive pcpi_valid=1 together with pcpi_insn, pcpi_rs1 and pcpi_rs2. Keep all four unchanged up to and including the rising edge at which pcpi_ready=1 (with pcpi_wr=1) is present on the outputs. In falling-edge terms: when pcpi_ready=1 is first seen at a falling edge, wait through the next rising edge before you change anything. Only then drive pcpi_valid=0 (the PicoRV32 host role: valid drops at the edge where ready is sampled). Read pcpi_rd while pcpi_ready=1. Sequence: hold resetn=0 for at least 2 cycles with pcpi_valid=0, then release it. The first operation after reset is MUL (opcode 0110011, funct7 0000001, funct3 000) with rs1=0xFFFFFFFF and rs2=0xFFFFFFFF, so both operands are negative and have non-zero upper 16 bits. Then wait 2 idle cycles and run MUL with rs1=0x00000000, rs2=0x12345678. Then run MUL with rs1=0x80000000, rs2=0xFFFFFFFF. Do not cut any operation short: let each one run until the DUT raises pcpi_ready on its own (pcpi_valid stays high for many cycles while pcpi_wait=1). Expected results come from the CHK-003 reference model.",
+     "cover_ids": [
+      "COVP-001",
+      "COVP-010",
+      "COVP-011",
+      "COVP-012",
+      "COVP-019",
+      "COVP-020",
+      "COVP-030"
+     ]
+    },
+    {
+     "id": "COV-102",
+     "points": [
+      1,
+      4,
+      5,
+      7,
+      8,
+      9,
+      15,
+      16
+     ],
+     "checks": [
+      "CHK-004",
+      "CHK-008",
+      "CHK-002"
+     ],
+     "rules": [
+      "RVM-T1.1-02",
+      "PM-T1.1-04",
+      "PM-T1.1-05",
+      "PM-T1.1-08"
+     ],
+     "stimulus": "After reset, use the hold-through-ready handshake from COV-101: pcpi_valid, pcpi_insn, pcpi_rs1 and pcpi_rs2 stay unchanged through the rising edge at which pcpi_ready=1 is present. Issue MULH (funct3 001) with these operand pairs, with at least 1 idle cycle (pcpi_valid=0) between them: (0x80000000, 0x80000000); (0x80000000, 0x00000001), which has mixed signs, non-zero operands and an upper half of all ones; (0x00000005, 0xFFFFFFFB), which has mixed signs; and (0xFFFFFFFF, 0xFFFFFFFF), which has both operands negative and an upper half of zero. Check pcpi_rd against the signed x signed upper-half reference model of CHK-004.",
+     "cover_ids": [
+      "COVP-002",
+      "COVP-010",
+      "COVP-011",
+      "COVP-013",
+      "COVP-014",
+      "COVP-015",
+      "COVP-021",
+      "COVP-022"
+     ]
+    },
+    {
+     "id": "COV-103",
+     "points": [
+      2,
+      4,
+      5,
+      10,
+      11,
+      15,
+      16
+     ],
+     "checks": [
+      "CHK-006",
+      "CHK-008",
+      "CHK-002"
+     ],
+     "rules": [
+      "RVM-T1.1-04",
+      "PM-T1.1-04",
+      "PM-T1.1-05"
+     ],
+     "stimulus": "After reset, use the hold-through-ready handshake from COV-101: inputs stay stable through the rising edge at which pcpi_ready=1 is present, and pcpi_valid drops only after that edge. Issue MULHSU (funct3 010) with these pairs, with at least 1 idle cycle between them: rs1=0xFFFFFFFF, rs2=0xFFFFFFFF (negative rs1, rs2 bit 31 set, upper half of all ones); rs1=0x80000000, rs2=0xFFFFFFFF; rs1=0x00000001, rs2=0xFFFFFFFF (positive non-zero rs1, rs2 bit 31 set, upper half of zero). Check pcpi_rd with the CHK-006 reference model.",
+     "cover_ids": [
+      "COVP-003",
+      "COVP-010",
+      "COVP-011",
+      "COVP-016",
+      "COVP-017",
+      "COVP-021",
+      "COVP-022"
+     ]
+    },
+    {
+     "id": "COV-104",
+     "points": [
+      3,
+      4,
+      5,
+      12,
+      16
+     ],
+     "checks": [
+      "CHK-005",
+      "CHK-008",
+      "CHK-002"
+     ],
+     "rules": [
+      "RVM-T1.1-03",
+      "PM-T1.1-04",
+      "PM-T1.1-05"
+     ],
+     "stimulus": "After reset, use the hold-through-ready handshake from COV-101: inputs stay stable through the rising edge at which pcpi_ready=1 is present. Issue MULHU (funct3 011) with rs1=rs2=0xFFFFFFFF. After at least 1 idle cycle, issue MULHU with rs1=0x00000003, rs2=0x00000007, so both operands are non-zero and the upper half is zero. Check pcpi_rd with the CHK-005 reference model.",
+     "cover_ids": [
+      "COVP-004",
+      "COVP-010",
+      "COVP-011",
+      "COVP-018",
+      "COVP-022"
+     ]
+    },
+    {
+     "id": "COV-105",
+     "points": [
+      0,
+      1,
+      2,
+      3,
+      17,
+      18,
+      19,
+      21
+     ],
+     "checks": [
+      "CHK-007",
+      "CHK-003",
+      "CHK-004",
+      "CHK-005",
+      "CHK-006"
+     ],
+     "rules": [
+      "RVM-T1.1-09",
+      "RVM-T1.1-05",
+      "RVM-T1.1-06",
+      "RVM-T1.1-07",
+      "RVM-T1.1-08",
+      "RVM-T1.1-01"
+     ],
+     "stimulus": "After reset, run three high/low pairs, each using the hold-through-ready handshake from COV-101. Pair 1: MULH rdh,rs1,rs2 with operands A=0x12345678, B=0x9ABCDEF0, and rdh different from the rs1 and rs2 fields. Then MUL rdl,rs1,rs2 with the same rs1/rs2 fields and the same pcpi_rs1=A, pcpi_rs2=B. Between the two, pcpi_valid must be 0 at exactly one rising edge: drop it after the edge where pcpi_ready=1 is present, and raise it again (with the MUL word and the operands) before the following rising edge. Pair 2: the same with MULHSU first and operands 0xFFFFFFFF, 0x80000001. Pair 3: the same with MULHU first and operands 0xDEADBEEF, 0x00010001. No other instruction may complete between the high and the low part. Check both results of each pair against the reference models.",
+     "cover_ids": [
+      "COVP-001",
+      "COVP-002",
+      "COVP-003",
+      "COVP-004",
+      "COVP-023",
+      "COVP-024",
+      "COVP-025",
+      "COVP-027"
+     ]
+    },
+    {
+     "id": "COV-106",
+     "points": [
+      20
+     ],
+     "checks": [
+      "CHK-007",
+      "CHK-003"
+     ],
+     "rules": [
+      "RVM-T1.1-09",
+      "RVM-T1.1-01",
+      "RVM-T1.1-02"
+     ],
+     "stimulus": "After reset, use the hold-through-ready handshake from COV-101. Complete MULH with rs1=0x11111111, rs2=0x22222222. Then, as the next completed instruction (at least 1 idle cycle in between), issue MUL with different operand values, rs1=0x33333333 and rs2=0x22222222. Check that the MUL result is the low half of the new product: no stale or mixed result from the earlier MULH.",
+     "cover_ids": [
+      "COVP-026"
+     ]
+    },
+    {
+     "id": "COV-107",
+     "points": [
+      22
+     ],
+     "checks": [
+      "CHK-003",
+      "CHK-008"
+     ],
+     "rules": [
+      "RVM-T1.1-01",
+      "PM-T1.1-04"
+     ],
+     "stimulus": "After reset, complete one MUL (rs1=0x00000007, rs2=0x00000009) using the hold-through-ready handshake from COV-101. Then keep pcpi_valid=0 for at least 8 consecutive rising edges after the completion edge. Then raise pcpi_valid with a new multiply, for example MULHU with rs1=0xFFFF0000, rs2=0x0000FFFF, and complete it with the same handshake. Check both results.",
+     "cover_ids": [
+      "COVP-028"
+     ]
+    },
+    {
+     "id": "COV-108",
+     "points": [
+      23
+     ],
+     "checks": [
+      "CHK-009",
+      "CHK-003"
+     ],
+     "rules": [
+      "PM-T1.1-04",
+      "PM-T1.1-08"
+     ],
+     "stimulus": "After reset, complete a MUL using the hold-through-ready handshake from COV-101. pcpi_valid must be 0 at exactly one rising edge. Before the next rising edge, raise pcpi_valid again with a non-multiply instruction word: for example DIV (opcode 0110011, funct7 0000001, funct3 100), or ADD (funct7 0000000), with random pcpi_rs1/pcpi_rs2. Hold it for 20 cycles and check that pcpi_wait, pcpi_ready and pcpi_wr stay 0. Then drop pcpi_valid for 2 cycles and issue a final legal MUL with the same handshake.",
+     "cover_ids": [
+      "COVP-029"
+     ]
+    },
+    {
+     "id": "COV-109",
+     "points": [
+      24,
+      25
+     ],
+     "checks": [
+      "CHK-001",
+      "CHK-002",
+      "CHK-003",
+      "CHK-008"
+     ],
+     "rules": [
+      "PM-T1.1-04",
+      "PM-T1.1-09",
+      "RVM-T1.1-01"
+     ],
+     "stimulus": "Reset (resetn=0 for at least 2 cycles), then release. Start a MULH with rs1=0x80000000, rs2=0x7FFFFFFF and hold the inputs. Wait until pcpi_wait=1 is seen and at least one more rising edge passes with resetn=1, pcpi_valid=1, pcpi_wait=1 and pcpi_ready=0, for example about 10 cycles after pcpi_valid rose. Then drive resetn=0 for at least 2 cycles before the multiply can complete, and drop pcpi_valid to 0 during the reset. Release resetn and keep pcpi_valid=0 for at least 2 cycles. Then issue MUL with rs1=0x0000ABCD, rs2=0x00001234 using the hold-through-ready handshake from COV-101, so it is the first completion after this reset. Check that it completes once, with pcpi_ready=pcpi_wr=1 and the correct low-half product. No result from the aborted MULH may appear.",
+     "cover_ids": [
+      "COVP-030",
+      "COVP-031"
+     ]
+    }
+   ],
+   "tests": [
+    "test_cov_101_mul_hold_ready",
+    "test_cov_102_mulh_corners",
+    "test_cov_103_mulhsu_corners",
+    "test_cov_104_mulhu_corners",
+    "test_cov_105_high_low_pairs",
+    "test_cov_106_high_then_mul_new_operands",
+    "test_cov_107_start_after_long_idle",
+    "test_cov_108_non_mul_after_mul",
+    "test_cov_109_reset_abort_recovery"
+   ],
+   "percent": 100.0,
+   "hit": 31,
+   "total": 31,
+   "note": "functional failure: verification finding, see triage"
+  }
+ ],
  "unreachable": [],
  "dropped": [],
- "prompt_version": "closure-v1",
- "status": "not_requested",
+ "prompt_version": "closure-v2",
+ "known_failures": [
+  {
+   "failure": "test_cov_101_mul_hold_ready",
+   "verdict": "C_spec_unclear"
+  },
+  {
+   "failure": "test_cov_102_mulh_corners",
+   "verdict": "C_spec_unclear"
+  },
+  {
+   "failure": "test_cov_103_mulhsu_corners",
+   "verdict": "C_spec_unclear"
+  },
+  {
+   "failure": "test_cov_104_mulhu_corners",
+   "verdict": "C_spec_unclear"
+  },
+  {
+   "failure": "test_cov_105_high_low_pairs",
+   "verdict": "C_spec_unclear"
+  },
+  {
+   "failure": "test_cov_106_high_then_mul_new_operands",
+   "verdict": "C_spec_unclear"
+  },
+  {
+   "failure": "test_cov_108_non_mul_after_mul",
+   "verdict": "C_spec_unclear"
+  },
+  {
+   "failure": "CHK-001",
+   "verdict": "C_spec_unclear"
+  }
+ ],
+ "usage": {
+  "calls": 0,
+  "cached": 0,
+  "cost_usd": 0.0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "status": "target_met",
  "final": {
-  "hit": 82,
-  "total": 85,
-  "percent": 96.5,
+  "hit": 31,
+  "total": 31,
+  "percent": 100.0,
   "files": {
-   "picorv32.v": {
-    "hit": 82,
-    "total": 85
+   "nnc_cov.sv": {
+    "hit": 31,
+    "total": 31
    }
   }
  }

@@ -5,7 +5,7 @@
 TOP_DIR   := $(abspath ..)
 RTL       := $(TOP_DIR)/rtl/picorv32.v
 SVA       := $(TOP_DIR)/verif/sva/nnc_chk_pcpi.sv $(TOP_DIR)/verif/sva/nnc_cov.sv
-TESTS     := test_c_pcpi_mul
+TESTS     := test_c_pcpi_mul,test_c_pcpi_mul_cov1
 TOP       := picorv32_pcpi_mul
 PARAMS    := -GSTEPS_AT_ONCE=1 -GCARRY_CHAIN=4
 DEFINES   := 

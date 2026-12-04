@@ -1,6 +1,6 @@
 {
  "design": "c_pcpi_mul",
- "date": "2026-12-03T13:29:10+00:00",
+ "date": "2026-12-04T16:25:18+00:00",
  "gates": [
   {
    "gate": "G1_rules",
@@ -31,71 +31,91 @@
  "rules": {
   "total": 38,
   "by_status": {
-   "FAILED": 1,
-   "NOT_VERIFIED_BY_SIM": 29,
-   "VERIFIED": 8
+   "FAILED": 9,
+   "NOT_VERIFIED_BY_SIM": 29
   }
  },
  "checks": {
   "total": 9,
   "by_status": {
-   "FAIL": 1,
-   "PASS": 8
+   "FAIL": 8,
+   "PASS": 1
   },
   "detail": {
    "CHK-001": {
     "status": "FAIL",
-    "hits": 403232,
-    "fails": 4816,
+    "hits": 404548,
+    "fails": 4828,
     "first_fail_time": 460000
    },
    "CHK-002": {
     "status": "PASS",
-    "hits": 7112,
+    "hits": 7137,
     "fails": 0
    },
    "CHK-003": {
-    "status": "PASS",
+    "status": "FAIL",
     "tests": [
      "test_chk_003_mul_low",
-     "test_regression_random"
+     "test_regression_random",
+     "test_cov_101_mul_hold_ready",
+     "test_cov_105_high_low_pairs",
+     "test_cov_106_high_then_mul_new_operands",
+     "test_cov_107_start_after_long_idle",
+     "test_cov_108_non_mul_after_mul",
+     "test_cov_109_reset_abort_recovery"
     ]
    },
    "CHK-004": {
-    "status": "PASS",
+    "status": "FAIL",
     "tests": [
-     "test_chk_004_mulh_signed"
+     "test_chk_004_mulh_signed",
+     "test_cov_102_mulh_corners",
+     "test_cov_105_high_low_pairs"
     ]
    },
    "CHK-005": {
-    "status": "PASS",
+    "status": "FAIL",
     "tests": [
-     "test_chk_005_mulhu_unsigned"
+     "test_chk_005_mulhu_unsigned",
+     "test_cov_104_mulhu_corners",
+     "test_cov_105_high_low_pairs"
     ]
    },
    "CHK-006": {
-    "status": "PASS",
+    "status": "FAIL",
     "tests": [
-     "test_chk_006_mulhsu_mixed"
+     "test_chk_006_mulhsu_mixed",
+     "test_cov_103_mulhsu_corners",
+     "test_cov_105_high_low_pairs"
     ]
    },
    "CHK-007": {
-    "status": "PASS",
+    "status": "FAIL",
     "tests": [
-     "test_chk_007_high_low_sequence"
+     "test_chk_007_high_low_sequence",
+     "test_cov_105_high_low_pairs",
+     "test_cov_106_high_then_mul_new_operands"
     ]
    },
    "CHK-008": {
-    "status": "PASS",
+    "status": "FAIL",
     "tests": [
-     "test_chk_008_wait_handshake"
+     "test_chk_008_wait_handshake",
+     "test_cov_101_mul_hold_ready",
+     "test_cov_102_mulh_corners",
+     "test_cov_103_mulhsu_corners",
+     "test_cov_104_mulhu_corners",
+     "test_cov_107_start_after_long_idle",
+     "test_cov_109_reset_abort_recovery"
     ]
    },
    "CHK-009": {
-    "status": "PASS",
+    "status": "FAIL",
     "tests": [
      "test_chk_009_non_mul_ignored",
-     "test_regression_random"
+     "test_regression_random",
+     "test_cov_108_non_mul_after_mul"
     ]
    }
   }
@@ -108,7 +128,8 @@
    "CARRY_CHAIN": 4
   },
   "tests": {
-   "pass": 8
+   "fail": 7,
+   "pass": 10
   },
   "integration": {
    "ok": true,
@@ -175,12 +196,12 @@
      }
     },
     "functional": {
-     "hit": 5,
+     "hit": 31,
      "total": 31,
-     "percent": 16.1,
+     "percent": 100.0,
      "files": {
       "nnc_cov.sv": {
-       "hit": 5,
+       "hit": 31,
        "total": 31
       }
      }
@@ -226,214 +247,6 @@
      "detail": [
       ""
      ]
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-001",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-002",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-003",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-004",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-010",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-011",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-012",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-013",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-014",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-015",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-016",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-017",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-018",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-019",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-020",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-021",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-022",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-023",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-024",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-025",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-026",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-027",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-028",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-029",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-030",
-     "points": 1,
-     "detail": []
-    },
-    {
-     "metric": "functional",
-     "file": "nnc_cov.sv",
-     "line": 0,
-     "what": "COVP-031",
-     "points": 1,
-     "detail": []
     }
    ],
    "design_scope": {
@@ -484,35 +297,35 @@
   ]
  },
  "coverage_closure": {
-  "metric": "line",
-  "target": null,
-  "status": "not_requested",
+  "metric": "functional",
+  "target": 90.0,
+  "status": "target_met",
   "baseline": {
-   "hit": 82,
-   "total": 85,
-   "percent": 96.5,
+   "hit": 5,
+   "total": 31,
+   "percent": 16.1,
    "files": {
-    "picorv32.v": {
-     "hit": 82,
-     "total": 85
+    "nnc_cov.sv": {
+     "hit": 5,
+     "total": 31
     }
    }
   },
   "final": {
-   "hit": 82,
-   "total": 85,
-   "percent": 96.5,
+   "hit": 31,
+   "total": 31,
+   "percent": 100.0,
    "files": {
-    "picorv32.v": {
-     "hit": 82,
-     "total": 85
+    "nnc_cov.sv": {
+     "hit": 31,
+     "total": 31
     }
    }
   }
  },
  "triage": {
-  "clusters": 1,
-  "analysed": 1
+  "clusters": 8,
+  "analysed": 8
  },
  "formal": null,
  "cdc": {
@@ -525,10 +338,12 @@
   }
  },
  "agent_cost_usd": {
-  "total_usd": 2.2795,
-  "calls": 14,
+  "total_usd": 4.9813,
+  "calls": 18,
   "by_agent": {
    "A1": 0.1346,
+   "A10": 0.5909,
+   "A11": 1.0845,
    "A12": 0.2013,
    "A2": 0.1209,
    "A3": 0.0503,
@@ -536,7 +351,7 @@
    "A5": 0.0279,
    "A6": 0.2505,
    "A7": 0.3561,
-   "A9": 0.8784
+   "A9": 1.9048
   },
   "failed_usd": 0.0,
   "failed_calls": 0
@@ -570,6 +385,8 @@
     }
    ]
   },
-  "inputs": []
+  "inputs": [],
+  "config_only": [],
+  "fixed_width_checks": {}
  }
 }

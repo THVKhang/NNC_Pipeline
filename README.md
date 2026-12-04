@@ -142,7 +142,7 @@ Measurements and history: [EVALUATION.md](docs/EVALUATION.md), [CHANGELOG.md](CH
 | [axil_regfile](designs/axil_regfile) | 21/21 | 37/37 | 15 proven / 1 bounded / 1 simulation-only | 93.1 % (27/29); 100.0 % without 2 proven equivalent | pending (not signed) |
 | [c_lzc](designs/c_lzc) | 0/2 | 4/5 | not run | 83.3 % (5/6) | blocked (not signed) |
 | [c_pcpi_div](designs/c_pcpi_div) | 7/7 | 9/9 | not run | 100.0 % (12/12) | pending (not signed) |
-| [c_pcpi_mul](designs/c_pcpi_mul) | 8/8 | 8/9 | not run | 91.7 % (11/12) | blocked (not signed) |
+| [c_pcpi_mul](designs/c_pcpi_mul) | 10/17 | 1/9 | not run | 91.7 % (11/12) | blocked (not signed) |
 | [c_trip_counter](designs/c_trip_counter) | 5/5 | 9/10 | not run | 100.0 % (4/4) | blocked (not signed) |
 | [c_uart](designs/c_uart) | 5/8 | 6/11 | not run | 83.3 % (10/12) | pending (not signed) |
 | [gen_apb_tlul_bridge](designs/gen_apb_tlul_bridge) | 17/17 | 31/31 | 17 proven | 100.0 % (36/36) | pending (not signed) |

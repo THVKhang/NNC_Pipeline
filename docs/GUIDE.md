@@ -236,6 +236,7 @@ python -m nnc flow my_ip --from sim
 ```bash
 python -m nnc cover my_ip                                   # baseline of every metric, no agent
 python -m nnc cover my_ip --target 98 --metric line         # closure: new spec-based tests, at most 5 rounds
+python -m nnc cover my_ip --target 90 --metric functional --max-cost 4   # cover points of the plan, cost cap in USD
 python -m nnc config my_ip mutation_threshold=85            # per-rule mutation threshold (default 85)
 ```
 
