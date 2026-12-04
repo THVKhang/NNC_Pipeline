@@ -1,41 +1,216 @@
 {
  "analyses": [
   {
-   "failure": "CHK-001 'pcpi_wait held until pcpi_ready' — 4816 fails / 403232 hits, first fail at 460000 (460 ns). All 8 cocotb tests pass (results.json:17-57), including CHK-008, which tests the same wait-hold property from the test side.",
-   "spec_says": "spec/c_pcpi_mul_Design_Specification.md:74-77: \"A PCPI core that needs more than a couple of cycles to execute an instruction, should assert `pcpi_wait` as soon as the instruction has been decoded successfully and keep it asserted until it asserts `pcpi_ready`.\" This becomes rule PM-T1.1-09 (rules.json:346-369, strength SHOULD, condition \"PCPI core has asserted pcpi_wait\"). The spec does not say when pcpi_wait must drop after pcpi_ready, and it does not set a minimum pcpi_valid=0 gap between instructions. rules.json:1088-1089 already raises this as an open question: \"must pcpi_wait be deasserted in the same cycle as pcpi_ready or one cycle later?\" rules.json:1079 also asks \"when does pcpi_valid deassert relative to pcpi_ready?\" Neither question has an answer (answered_questions is empty, rules.json:1128). contract.json:410 assumes the master \"drops pcpi_valid for at least 1 cycle\".",
-   "rtl_does": "rtl/picorv32.v:2221-2238: instr_mul* are re-decoded on every clock from pcpi_valid/pcpi_insn (2227-2234), and `pcpi_wait <= instr_any_mul;` (2236). So pcpi_wait is pcpi_valid&&is_mul delayed by 2 registers and does not depend on pcpi_ready. pcpi_ready is a 1-cycle pulse registered from mul_finish (2307-2314). Failing sequence with a 1-cycle gap: edge N produces ready=1 (wait=1). The TB drops valid, so edge N+1 samples valid=0. instr is still 1 from edge N, so wait stays 1 after N+1, and ready returns to 0. The TB raises valid for the next multiply, so edge N+2 samples valid=1, wait=1 (stale from the previous op) and ready=0, and the CHK-001 antecedent fires. instr was 0 at N+1, so wait=0 after N+2. Edge N+3 samples wait=0 and ready=0, and the assertion FAILS. wait then returns to 1 after N+3 for the new instruction. mul_start = pcpi_wait && !pcpi_wait_q (2219) sees the new rising edge, so the multiply restarts correctly and the results are right (the scoreboard passes). The fail log fits this one-fail-per-op-with-1-cycle-gap pattern. In CHK-003 (MUL) fails come about every 370 ns (sim.log:36-40), which is about 37 cycles per MUL plus a 1-cycle gap. In CHK-004 (MULH) they come about every 690 ns (sim.log:870-875), about 69 cycles. Spacings of about 2x the period (e.g. 830000 → 1590000) match ops where the random gap was 2-3 cycles (test:253). With a 2-cycle gap the stale wait has already dropped before valid rises again, so the antecedent never fires.",
-   "test_does": "PcpiMaster.execute (verif/tests/test_c_pcpi_mul.py:147-172) drives valid/insn/rs1/rs2 and samples outputs on the falling edge. When it sees ready=1 it calls idle() (line 166). run_op_suite then calls `drv.gap(1 + (r.random() < 0.2) * r.randrange(1, 3))` (line 253), so about 80% of gaps are exactly 1 cycle of pcpi_valid=0 before the next MUL is issued. Other tests do the same: 1-cycle gaps at lines 299/307, 322, 358, 431. This is legal under contract.json:410 (\"at least 1 cycle\"). The SVA (verif/sva/nnc_chk_pcpi.sv:23-24) is `(pcpi_valid && pcpi_wait && !pcpi_ready) |=> (pcpi_wait || pcpi_ready)`. It has no notion of which instruction asserted pcpi_wait, so it counts the previous instruction's late pcpi_wait as wait 'asserted' for the new instruction. CHK-008 in the test (lines 344-357) passes because trace[0] is sampled after the first valid=1 edge, where wait is already 0, so the test sees 0,1,1,... with no drop. The SVA samples before that edge and sees the stale 1.",
+   "failure": "test_cov_101_mul_hold_ready: CHK-001 monitor error at edge 79 (pcpi_wait=1,pcpi_ready=0 with pcpi_valid=1 at edge 78, then pcpi_wait=0,pcpi_ready=0 at edge 79)",
+   "spec_says": "c_pcpi_mul_Design_Specification.md:74-77: \"A PCPI core that needs more than a couple of cycles to execute an instruction, should assert `pcpi_wait` as soon as the instruction has been decoded successfully and keep it asserted until it asserts `pcpi_ready`.\" (rule PM-T1.1-09, rules.json:346-369, strength SHOULD). The spec does not say when pcpi_wait must drop after pcpi_ready, or how long pcpi_valid must stay low between instructions. This was raised as an open question in rules.json:1079-1089 (\"must pcpi_wait be deasserted in the same cycle as pcpi_ready or one cycle later?\"; \"when does pcpi_valid deassert relative to pcpi_ready\") and is still unanswered (answered_questions=[] at rules.json:1128). contract.json:140 turns the rule into: valid&&wait&&!ready at edge N |=> wait||ready at N+1, \"for the instruction in flight\". CHK-003 stimulus (contract.json:171) only asks for \"pcpi_valid=0 for at least 1 cycle\".",
+   "rtl_does": "rtl/picorv32.v:2221-2238: pcpi_wait comes from a 2-flop pipeline. instr_* <= decode(pcpi_valid & insn) at each edge (2227-2234), then pcpi_wait <= instr_any_mul (2236). Nothing clears pcpi_wait on mul_finish or pcpi_ready. So pcpi_wait follows pcpi_valid two edges late. With the hold-through-ready driver, the MUL ready (produced at edge R, line 2310-2313) is sampled at R+1 with valid=1. valid is 0 only at R+2 (gap(1)), and the next MUL is valid from R+3. Then instr_mul is 1 after R+1, 0 after R+2, 1 after R+3, and pcpi_wait is 1 after R+2, 0 after R+3, 1 after R+4. At edge R+3 the new instruction is valid and the old MUL's leftover pcpi_wait=1 with ready=0 is visible, which meets the CHK-001 antecedent. At R+4, wait=0 and ready=0, so CHK-001 fires. The new multiply still starts correctly: mul_start = wait && !wait_q (2219) is true at R+5. All three results are correct (sim.log:4795-4797). Only the op2→op3 boundary (gap 1) fails. The op1→op2 boundary uses gap(2) (test line 211), so the leftover wait has already dropped to 0 when valid rises.",
+   "test_does": "verif/tests/test_c_pcpi_mul_cov1.py:207-224. Issues 3 MULs with HoldMaster.execute (127-153): valid/insn/rs held until the edge after ready is first seen (lines 147-149), then drv.gap(g) with g=2,1,1 (line 211-219). EdgeMonitor._edge (61-74) sets prev_busy=(v==1 and wt==1 and ry==0) using the input at the rising edge and the outputs from the previous falling edge. It flags CHK-001 if the next edge has neither wait nor ready (71-73). The expectation is the literal contract.json:140 property. It cannot tell a leftover pcpi_wait from the previous instruction apart from a wait for the instruction now on the bus. The SVA (verif/sva/nnc_chk_pcpi.sv:23-24) uses the same property and fires the same way (4828 fails, sim.log:36ff). It also fires during the base tests that passed (test_c_pcpi_mul.py:163-166 drops valid right after ready, then gap(1) at line 253, so valid is low for exactly one edge). The 370 ns spacing between SVA fails matches one MUL period of 37 cycles.",
    "candidates": [
     {
      "cause": "A_rtl_wrong",
-     "evidence_for": "At the interface, the DUT shows pcpi_valid=1, pcpi_wait=1, ready=0 and then pcpi_wait=0 with ready still 0 while a new instruction is in flight. That is the literal pattern PM-T1.1-09 forbids. The cause is that pcpi_wait (picorv32.v:2236) is a delayed copy of the decode and is not cleared by pcpi_ready/mul_finish. It stays high for 1 cycle after ready (into the gap), and the next instruction can sample that stale value. A host that samples pcpi_wait on the first valid cycle would see a 1→0→1 glitch.",
-     "evidence_against": "The DUT never drops wait for an instruction it has already started waiting on. The 1-cycle drop happens before the DUT asserts wait for the new instruction; it is the old instruction's wait ending late. The spec only says to keep wait asserted 'until it asserts pcpi_ready' (spec md:76-77). It says nothing about how fast wait must fall afterwards. This is the unmodified upstream picorv32_pcpi_mul, and functional results and CHK-008 pass. The real PicoRV32 host leaves several cycles between PCPI instructions (fetch/decode), so it would not issue a new pcpi_valid 1 cycle after ready."
+     "evidence_for": "pcpi_wait (picorv32.v:2236) is never cleared when the core asserts pcpi_ready (2310-2313). It stays 1 for two edges after ready, and in the failing cycle it is 1 while a different instruction is on the bus. The output then goes 1→0→1 for that new instruction. A wait that is cleared by mul_finish or gated with pcpi_valid would not have this dip.",
+     "evidence_against": "This is the unmodified upstream picorv32_pcpi_mul. The spec only requires wait to stay up \"until it asserts pcpi_ready\" (spec:76-77), and the RTL does that: for each instruction, wait stays 1 from its 2nd edge until ready (CHK-008 passed in test_chk_008, sim.log:3934). All results are correct. The spec says nothing about when wait must fall after ready or about a 1-cycle valid gap."
     },
     {
      "cause": "B_test_wrong",
-     "evidence_for": "The failure only appears with exactly 1 cycle of pcpi_valid=0 between instructions (test lines 253, 299, 322, 358, 431). With gaps ≥2 the antecedent does not fire. That explains the skipped intervals in sim.log, e.g. 830000→1590000. The SVA cannot tell a stale wait from the previous op apart from a wait for the current instruction. The property text says 'for the instruction in flight' (contract.json:140), but the SVA does not express that. The test-side check of the same rule (CHK-008, lines 344-357) passes.",
-     "evidence_against": "contract.json:410 explicitly allows 'at least 1 cycle' of valid=0, so the stimulus is within the agreed contract. The SVA encodes the contract behavior text exactly as written (contract.json:140 vs nnc_chk_pcpi.sv:23-24). The TASK rules out weakening the check, so 'fix the test' can only mean changing the stimulus or making the property track the instruction correctly, not relaxing it."
+     "evidence_for": "The failing antecedent edge is the first edge of a NEW instruction. Its pcpi_wait=1 belongs to the previous, already-completed multiply, but CHK-001 as written in contract.json:140, nnc_chk_pcpi.sv:24 and test_c_pcpi_mul_cov1.py:74 treats it as \"the instruction in flight\". The checker uses pcpi_valid to stand in for instruction identity, so it is not accurate in exactly this back-to-back case. The failure happens only with exactly one idle edge (gap(1)); gap(2) and gap(10) (test_cov_107 passed, sim.log:4907) are clean.",
+     "evidence_against": "The 1-cycle gap is legal under contract.json:171 (\"at least 1 cycle\"), and CHK-007 requires it (contract.json:229 \"exactly 1 cycle\"). The stimulus is therefore within the contract. The property is a direct reading of the contract text, not a coding slip."
     },
     {
      "cause": "C_spec_unclear",
-     "evidence_for": "The spec does not define (a) when pcpi_wait must fall after pcpi_ready, (b) the minimum pcpi_valid low time between PCPI instructions, or (c) whether pcpi_wait is meaningful in the first valid cycle of a new instruction. rules.json:1079-1080 and 1088-1089 raise these exact questions, and they are unanswered (rules.json:1128). contract.json:414 decisions is empty. Whether this RTL behavior is a bug depends entirely on these missing definitions. The rule is also only a SHOULD (rules.json:356).",
-     "evidence_against": "A plain reading of 'keep it asserted until it asserts pcpi_ready' together with a 1-cycle gap that the contract allows does produce an observable drop of wait with ready=0 while valid=1. Someone could argue the RTL should simply clear wait on ready."
+     "evidence_for": "The spec (c_pcpi_mul_Design_Specification.md:74-77) says neither when pcpi_wait must be deasserted after pcpi_ready nor the minimum pcpi_valid-low time between instructions. Both points were raised as open questions in rules.json:1079-1089 and never answered (rules.json:1128). The failure depends entirely on those two undefined timings: the DUT's 2-edge wait latency combined with a 1-edge valid gap.",
+     "evidence_against": "One could argue that \"keep it asserted until it asserts pcpi_ready\" implies wait should not be presented as asserted for an instruction the core has not yet decoded. Read that way, the leftover wait is an RTL defect."
     }
    ],
    "most_likely": "C_spec_unclear",
-   "options": "1) Clarify the spec (recommended first step): answer the open questions in rules.json:1079 and 1088. Either (a) state that pcpi_wait may stay high for up to 1 cycle after pcpi_ready, so the minimum pcpi_valid=0 gap between PCPI instructions is 2 cycles (matching the real PicoRV32 host), or (b) state that pcpi_wait must be 0 in the cycle after pcpi_ready and that back-to-back issue with a 1-cycle gap is legal. Record the answer in contract.json decisions/assumptions (line 410). 2) If (a): fix the test stimulus. Change drv.gap minimums to 2 at test_c_pcpi_mul.py:253, 299/307/311, 302, 322, 358, 431. Separately decide whether CHK-001's antecedent should bind to the current instruction, e.g. only after the DUT has raised wait for this valid (track a 'valid since previous ready' state). That changes which cycles are checked and is not a relaxation of the requirement, but the designer must approve it per the contract text. 3) If (b): fix the RTL so pcpi_wait cannot outlive the instruction. For example, gate the decode with completion: clear instr_* / pcpi_wait when mul_finish or pcpi_ready is set, or set `pcpi_wait <= instr_any_mul && pcpi_valid && !mul_finish`. Then rerun CHK-001/CHK-008 and recheck mul_start (picorv32.v:2219), because it depends on a clean 0→1 edge of pcpi_wait. Keep CHK-001 as it is in all cases."
+   "options": "Designer decision needed on PM-T1.1-09 timing. (1) Clarify the spec (preferred first step): state (a) how many edges after pcpi_ready pcpi_wait may stay high, and (b) the minimum pcpi_valid-low gap between instructions. Then align contract.json CHK-001/CHK-003/CHK-007. (2) If the spec says wait must fall with or by ready, or must never be 1 for an undecoded instruction, fix the RTL. For example, clear pcpi_wait when mul_finish or pcpi_ready, or register it as instr_any_mul && pcpi_valid (picorv32.v:2236). Check that mul_start (2219) still produces exactly one start per instruction. (3) If the spec accepts the 2-edge lag as legal, fix the checker so it applies to the instruction in flight, not leftover wait. For example, only arm CHK-001 once pcpi_wait has been high for an edge where pcpi_valid was continuously high since the instruction began (track valid rise/fall). Do this identically in test_c_pcpi_mul_cov1.py:61-74 and nnc_chk_pcpi.sv:23-24, without dropping the hold-until-ready requirement. Alternatively, define a minimum gap of 2 edges in the contract and change gap(1) in CHK-003/CHK-007 stimulus (contract.json:229 currently mandates exactly 1)."
+  },
+  {
+   "failure": "test_cov_102_mulh_corners: CHK-001 monitor errors at edges 72, 142, 212",
+   "spec_says": "Same as for test_cov_101: c_pcpi_mul_Design_Specification.md:74-77 (PM-T1.1-09, SHOULD keep pcpi_wait asserted until pcpi_ready). Nothing is said about when wait drops after ready or about the minimum valid-low gap. Open questions at rules.json:1079-1089 are unanswered. CHK-004 stimulus is \"Same handshake as CHK-003\" (contract.json:185), with a valid-low time of at least 1 cycle (contract.json:171).",
+   "rtl_does": "picorv32.v:2227-2236: pcpi_wait lags pcpi_valid by 2 edges and is not cleared by ready (2307-2315). For MULH the counter starts at 63-STEPS_AT_ONCE (2291), giving 64 steps. One MULH plus 1 hold edge plus 1 gap edge is 70 edges, which matches the failing edges 72, 142 and 212 (period 70). At each boundary, the next MULH's first valid edge sees the previous MULH's leftover wait=1 with ready=0, and the next edge has wait=0. All 4 MULH results are correct, since the asserts at line 237 did not fail.",
+   "test_does": "test_c_pcpi_mul_cov1.py:228-240: 4 MULH corner pairs, each run with HoldMaster.execute (hold through the ready edge, 147-149), followed by drv.gap(1) (line 238). There are 3 back-to-back boundaries with a 1-edge gap, giving 3 CHK-001 errors from EdgeMonitor (71-74). The expectation is the contract.json:140 property.",
+   "candidates": [
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "pcpi_wait is not deasserted by ready or by valid falling (picorv32.v:2236). It shows a leftover 1 during the first edge of the next instruction, and then a 1→0→1 dip.",
+     "evidence_against": "Upstream PicoRV32 code. For each instruction, wait is held from its 2nd edge until ready, as the spec requires. CHK-008 per-op checks in execute/_check_wait (107-125) passed for these ops. Data is correct."
+    },
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "The property links leftover wait from the completed MULH to the new instruction (\"instruction in flight\", contract.json:140). Using pcpi_valid as instruction identity is not accurate at back-to-back boundaries. The failure count is exactly the number of gap(1) boundaries (3).",
+     "evidence_against": "The stimulus follows the contract handshake (contract.json:171, 185). The checker matches the contract text exactly."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "The deassertion timing of pcpi_wait after ready and the minimum inter-instruction gap are not defined (spec:72-78). Questions in rules.json:1079-1089 are unanswered. The failure depends only on these two timings.",
+     "evidence_against": "\"until it asserts pcpi_ready\" can be read as forbidding wait=1 on an instruction that has not been decoded, which would make this an RTL defect."
+    }
+   ],
+   "most_likely": "C_spec_unclear",
+   "options": "Same decision as test_cov_101. Clarify the spec on wait deassertion and valid gap. If wait must not linger, fix the RTL: clear or gate pcpi_wait with pcpi_valid or mul_finish at picorv32.v:2236, keeping mul_start (2219) at one pulse per instruction. If the lag is legal, make CHK-001 apply to the instruction in flight in both test_c_pcpi_mul_cov1.py:61-74 and nnc_chk_pcpi.sv:24, without weakening the hold-until-ready requirement. Or require a valid-low gap of 2 or more edges in the contract and the stimulus."
+  },
+  {
+   "failure": "test_cov_103_mulhsu_corners: CHK-001 monitor errors at edges 72 and 142",
+   "spec_says": "c_pcpi_mul_Design_Specification.md:74-77 (PM-T1.1-09). Timing of wait after ready and the valid gap are not specified (rules.json:1079-1089 unanswered). CHK-006 uses the CHK-003 handshake (contract.json:213, 171).",
+   "rtl_does": "Same mechanism (picorv32.v:2227-2238, 2307-2315). MULHSU takes 64 steps (2291), so the period is 70 edges. Leftover pcpi_wait=1 from the finished MULHSU is visible on the first valid edge of the next MULHSU and drops at the following edge. That happens at 2 boundaries, edges 72 and 142. The results are correct.",
+   "test_does": "test_c_pcpi_mul_cov1.py:244-255: 3 MULHSU pairs with the hold-through-ready handshake and gap(1) (line 253), giving 2 back-to-back boundaries and 2 CHK-001 errors from EdgeMonitor (71-74).",
+   "candidates": [
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "pcpi_wait is not cleared on ready (picorv32.v:2236, 2310-2313), so it shows a leftover 1 for the new instruction.",
+     "evidence_against": "Per instruction, wait stays high until ready as the spec requires. Upstream design. Data is correct."
+    },
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "The checker attributes the previous op's wait to the new op (contract.json:140). Errors occur exactly at the gap(1) boundaries.",
+     "evidence_against": "The stimulus and property follow the contract."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "The spec does not define wait deassertion or the valid gap. The open questions are unanswered (rules.json:1079-1089, 1128).",
+     "evidence_against": "The spec wording could be read strictly as an RTL obligation."
+    }
+   ],
+   "most_likely": "C_spec_unclear",
+   "options": "Same as test_cov_101: clarify the spec; fix the RTL (clear or gate pcpi_wait); or make CHK-001 identity-aware in both the cocotb monitor and the SVA, or set a minimum gap of 2 edges. Do not drop the check."
+  },
+  {
+   "failure": "test_cov_104_mulhu_corners: CHK-001 monitor error at edge 72",
+   "spec_says": "c_pcpi_mul_Design_Specification.md:74-77 (PM-T1.1-09). Wait deassertion and valid gap are unspecified (rules.json:1079-1089). CHK-005 uses the CHK-003 handshake (contract.json:199, 171).",
+   "rtl_does": "Same mechanism (picorv32.v:2236 lags valid by 2 edges and is not cleared by ready at 2310). The first MULHU finishes. After the hold edge and one gap edge, the second MULHU is valid while the leftover wait=1 is shown, and wait drops at edge 72. Both results are correct (asserts at lines 264 and 267 passed).",
+   "test_does": "test_c_pcpi_mul_cov1.py:259-269: MULHU 0xFFFFFFFF*0xFFFFFFFF, then gap(1) (line 265), then MULHU 3*7. That is one back-to-back boundary and one CHK-001 error from EdgeMonitor (71-74).",
+   "candidates": [
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "Leftover pcpi_wait=1 is seen on a new instruction because it is not cleared on ready (picorv32.v:2236).",
+     "evidence_against": "The spec's hold-until-ready requirement is met per instruction. Upstream design."
+    },
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "The property cannot tell the previous op's wait from the current op's wait (contract.json:140). It fails only at the gap(1) boundary.",
+     "evidence_against": "Legal stimulus under contract.json:171. The property matches the contract."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "The two governing timings are undefined, and the questions are unanswered (rules.json:1079-1089).",
+     "evidence_against": "The spec could be read strictly against the RTL."
+    }
+   ],
+   "most_likely": "C_spec_unclear",
+   "options": "Same as test_cov_101: spec clarification, an RTL change to pcpi_wait generation, or an identity-aware CHK-001 (monitor and SVA) or a minimum gap of 2 edges. No weakening."
+  },
+  {
+   "failure": "test_cov_105_high_low_pairs: CHK-001 monitor errors at edges 72, 181, 290",
+   "spec_says": "c_pcpi_mul_Design_Specification.md:74-77 (PM-T1.1-09). CHK-007 stimulus (contract.json:229): \"Insert exactly 1 cycle of pcpi_valid=0 between them, following the CHK-003 handshake.\" Wait deassertion timing is unspecified (rules.json:1079-1089).",
+   "rtl_does": "Same mechanism. After each MULH/MULHSU/MULHU (70 edges including hold), gap(1) is followed by MUL. The MUL's first valid edge sees the leftover wait=1 from the high-part op, and wait drops at the next edge: edge 72, then +109 (70+38+1 extra idle from gap(2)) = 181, then 290. The MUL→next-high boundary uses gap(2) (line 290) and does not fail. All 6 results are correct.",
+   "test_does": "test_c_pcpi_mul_cov1.py:273-292: 3 high/low pairs with gap(1) between high and low (line 285) and gap(2) after low (line 290). EdgeMonitor (71-74) flags the 3 gap(1) boundaries.",
+   "candidates": [
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "pcpi_wait is not cleared on ready (picorv32.v:2236), so it lingers into the next instruction.",
+     "evidence_against": "The spec's per-instruction requirement is met. Upstream design. The high/low results are correct with no stale data."
+    },
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "The property attributes leftover wait to the new MUL (contract.json:140). Only gap(1) boundaries fail; gap(2) boundaries pass.",
+     "evidence_against": "The contract mandates exactly 1 idle cycle here (contract.json:229), so the stimulus is as specified."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "The contract mandates a 1-cycle gap, but the spec never defines whether pcpi_wait may still be high at that point. The questions in rules.json:1079-1089 are unanswered.",
+     "evidence_against": "A strict reading of spec:76-77 could put the obligation on the RTL."
+    }
+   ],
+   "most_likely": "C_spec_unclear",
+   "options": "Same as test_cov_101. Note that the 1-cycle gap here is required by CHK-007 (contract.json:229), so changing the gap needs a contract or spec change. Other options: an RTL change to pcpi_wait (picorv32.v:2236) or an identity-aware CHK-001 in both the monitor and the SVA."
+  },
+  {
+   "failure": "test_cov_106_high_then_mul_new_operands: CHK-001 monitor error at edge 72",
+   "spec_says": "c_pcpi_mul_Design_Specification.md:74-77 (PM-T1.1-09). CHK-007 (contract.json:229) includes interleaved operations on different operands with the CHK-003 handshake. Wait deassertion is unspecified (rules.json:1079-1089).",
+   "rtl_does": "MULH completes (70 edges). After gap(1), the MUL with new operands is valid at an edge where the leftover pcpi_wait=1 (picorv32.v:2236) is still shown. Wait drops at edge 72 and rises again at the following edge. The MUL result is correct and not stale (assert at line 305 passed).",
+   "test_does": "test_c_pcpi_mul_cov1.py:296-309: MULH, gap(1) (line 302), then MUL on new operands. EdgeMonitor (71-74) flags one boundary.",
+   "candidates": [
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "Leftover wait is not cleared on ready (picorv32.v:2236, 2310).",
+     "evidence_against": "The spec requirement is met per instruction. Upstream design. Correct data."
+    },
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "The property links the previous op's wait to the new op (contract.json:140).",
+     "evidence_against": "The stimulus is contract-compliant (contract.json:171, 229)."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "Undefined wait deassertion and valid-gap timing; open questions at rules.json:1079-1089.",
+     "evidence_against": "A strict reading could blame the RTL."
+    }
+   ],
+   "most_likely": "C_spec_unclear",
+   "options": "Same as test_cov_101: clarify the spec; fix the RTL pcpi_wait generation; or make CHK-001 identity-aware (monitor and SVA) or set a minimum gap. No weakening."
+  },
+  {
+   "failure": "test_cov_108_non_mul_after_mul: CHK-001 monitor error at edge 40",
+   "spec_says": "c_pcpi_mul_Design_Specification.md:74-77 (PM-T1.1-09). CHK-009 (contract.json:255-257): for non-multiply instructions the DUT leaves pcpi_wait, pcpi_ready and pcpi_wr low. Valid gap and wait deassertion are unspecified (rules.json:1079-1089).",
+   "rtl_does": "MUL finishes. The hold edge, then gap(1), then DIV is presented with valid=1. On DIV's first valid edge, the leftover pcpi_wait=1 from the MUL (picorv32.v:2236, from instr_mul decoded during the hold edge) is visible with ready=0, so the CHK-001 antecedent holds. At edge 40, wait=0 because the DIV is not decoded (2227-2234), so CHK-001 fires. present_non_mul (test lines 171-176) samples from the first edge after DIV is driven and sees 0/0/0, so CHK-009 itself passed. Here the leftover wait clearly cannot belong to the DIV.",
+   "test_does": "test_c_pcpi_mul_cov1.py:328-354: MUL with the hold-through-ready handshake, then gap(1) (line 335), then DIV for 20 cycles (340), gap(2), ADD, gap(2), MUL. EdgeMonitor (71-74) flags the MUL→DIV boundary.",
+   "candidates": [
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "The DUT shows pcpi_wait=1 while an unsupported DIV is on the bus. A host could read that as acknowledgement for one cycle. It happens because wait is not cleared on ready or gated with valid (picorv32.v:2236).",
+     "evidence_against": "The wait is the previous MUL's, held for only 2 edges after valid drops. CHK-009's own 0/0/0 check over the DIV window passed. The spec has no rule on wait after ready."
+    },
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "CHK-001's antecedent treats pcpi_wait=1 as belonging to the DIV, which the DUT never accepted. This shows that the valid-based property does not match \"the instruction in flight\" (contract.json:140).",
+     "evidence_against": "The stimulus is contract-legal (a 1-cycle gap is allowed by contract.json:171). The checker matches the contract text."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "There is no spec rule for pcpi_wait after pcpi_ready or for the minimum valid-low gap. The questions in rules.json:1079-1089 are unanswered.",
+     "evidence_against": "If the spec intends that wait never appears for an unsupported instruction, this is an RTL defect."
+    }
+   ],
+   "most_likely": "C_spec_unclear",
+   "options": "Same as test_cov_101. In addition, the designer should decide whether a leftover pcpi_wait=1 during an unsupported instruction's first edge is acceptable for PM-T1.1-07/08. If not, fix the RTL so pcpi_wait is gated by current pcpi_valid or cleared on finish (picorv32.v:2236), and consider extending CHK-009 to sample from the first valid edge. If it is acceptable, make CHK-001 identity-aware in both the monitor and the SVA."
+  },
+  {
+   "failure": "Assertion CHK-001 (nnc_chk_pcpi.sv a_CHK_001): 4828 fails / 404548 hits, first fail at 460000 ps",
+   "spec_says": "c_pcpi_mul_Design_Specification.md:74-77: \"should assert pcpi_wait as soon as the instruction has been decoded successfully and keep it asserted until it asserts pcpi_ready\" (PM-T1.1-09, SHOULD). contract.json:140 formalises it as an assertion. The timing of pcpi_wait deassertion after ready and the valid-low gap are not specified (rules.json:1079-1089, unanswered).",
+   "rtl_does": "picorv32.v:2221-2238: pcpi_wait <= instr_any_mul, and instr_* <= decode(pcpi_valid). This is a 2-edge lag, with no clear on mul_finish or ready (2307-2315). In the base tests the driver drops valid as soon as ready is seen (test_c_pcpi_mul.py:163-166) and then gap(1) (line 253, 80% of the time). So valid is low for exactly one edge, and the next instruction's first valid edge sees the leftover wait=1 and ready=0. Wait goes to 0 at the next edge. The SVA fires once per such boundary. The fail spacing of 370000 ps in sim.log:36-37 equals one MUL period (37 edges × 10 ns), and the first fail at 460 ns is the first MUL boundary after reset in test_chk_003. All functional checks in the base tests passed (sim.log:776-4791).",
+   "test_does": "verif/sva/nnc_chk_pcpi.sv:23-25: assert property (@(posedge clk) disable iff (!resetn) (pcpi_valid && pcpi_wait && !pcpi_ready) |=> (pcpi_wait || pcpi_ready)). It is bound for the whole regression, so the base tests (which have no CHK-001 monitor) hit it as well. Stimulus is from test_c_pcpi_mul.py PcpiMaster (147-172) and the cov1 HoldMaster.",
+   "candidates": [
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "pcpi_wait lingers 2 edges after valid drops and is not cleared on ready (picorv32.v:2236). At every back-to-back boundary with a 1-edge gap, a new instruction sees wait 1→0→1.",
+     "evidence_against": "Upstream picorv32_pcpi_mul. Per instruction, wait stays high from its 2nd edge until ready, as the spec requires (CHK-008 tests passed, sim.log:3934). A real PicoRV32 host never re-raises pcpi_valid one edge later, because of fetch/decode. All results are correct."
+    },
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "The property uses pcpi_valid as the instruction identity. At the failing edges, the pcpi_wait=1 in the antecedent belongs to the previous, completed instruction, not \"the instruction in flight\" (contract.json:140). All fails are at 1-edge-gap boundaries: the cov tests with gap 2 or more (cov_107, and the gap(2) boundaries in cov_101/105) do not fail.",
+     "evidence_against": "The 1-cycle gap is contract-legal (contract.json:171) and is mandated by CHK-007 (contract.json:229). The SVA is a literal encoding of the contract."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "The spec does not define when pcpi_wait may or must fall after pcpi_ready, or the minimum valid-low gap. Both were flagged as questions (rules.json:1079-1089) and never answered (rules.json:1128). The assertion's outcome depends only on these timings.",
+     "evidence_against": "A strict reading of \"keep it asserted until it asserts pcpi_ready\" plus \"as soon as decoded\" could be taken to mean wait must reflect only the current instruction, which would make it an RTL issue."
+    }
+   ],
+   "most_likely": "C_spec_unclear",
+   "options": "(1) Clarify the spec and contract: the allowed pcpi_wait deassertion latency after pcpi_ready, and the minimum pcpi_valid-low gap between instructions. (2) If wait must not carry into the next instruction, fix the RTL at picorv32.v:2236 (for example, clear on mul_finish or pcpi_ready, or gate with pcpi_valid), keep mul_start one-shot per instruction, and re-run all tests. (3) If the 2-edge lag is legal, make CHK-001 precise rather than weaker: arm it only for the instruction whose valid has been continuously high since its rise, and drop the arming when valid falls. Apply this identically in nnc_chk_pcpi.sv:23-24 and test_c_pcpi_mul_cov1.py:61-74. Or, if the spec sets a minimum gap of 2 edges, update the stimulus gaps in CHK-003/CHK-007 (contract.json:171, 229) and both drivers."
   }
  ],
- "clusters": 1,
- "analysed": 1,
+ "clusters": 8,
+ "analysed": 8,
  "usage": {
   "calls": 1,
   "cached": 0,
-  "cost_usd": 0.8784,
-  "input_tokens": 16,
-  "output_tokens": 7657,
-  "cache_creation_input_tokens": 81481,
-  "cache_read_input_tokens": 365935
+  "cost_usd": 1.0264,
+  "input_tokens": 18,
+  "output_tokens": 18161,
+  "cache_creation_input_tokens": 73627,
+  "cache_read_input_tokens": 369750
  },
  "prompt_version": "triage-v1",
  "denials": []

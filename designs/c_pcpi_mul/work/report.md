@@ -1,6 +1,6 @@
 # Verification report — c_pcpi_mul
 
-Generated 2026-12-03T13:29:10+00:00 by NNC Pipeline.
+Generated 2026-12-04T16:25:18+00:00 by NNC Pipeline.
 
 > **UNREVIEWED RUN.** Gates not approved by a person when this ran: G1_rules, G2_contract, G3_verif_sources. These results are exploratory and cannot be signed off.
 
@@ -8,20 +8,20 @@ Generated 2026-12-03T13:29:10+00:00 by NNC Pipeline.
 
 | Item | Result |
 |---|---|
-| Rules | 38 — {'FAILED': 1, 'NOT_VERIFIED_BY_SIM': 29, 'VERIFIED': 8} |
-| Checks | 9 — {'FAIL': 1, 'PASS': 8} |
-| Tests | {'pass': 8} |
+| Rules | 38 — {'FAILED': 9, 'NOT_VERIFIED_BY_SIM': 29} |
+| Checks | 9 — {'FAIL': 8, 'PASS': 1} |
+| Tests | {'fail': 7, 'pass': 10} |
 | Integration | OK |
 | Code coverage (RTL), line | 96.5 % (82/85 lines) |
 | Code coverage (RTL), block | 96.0 % (24/25 statement blocks and branch arms) |
 | Code coverage (RTL), expression | 100.0 % (33/33 condition terms) |
 | Code coverage (RTL), toggle | 100.0 % (1290/1290 bit toggles 0->1 and 1->0); 296 points left out (constant bits), all points 81.3 % (1290/1586) |
-| Code coverage (RTL), functional | 16.1 % (5/31 cover points of the specification) |
+| Code coverage (RTL), functional | 100.0 % (31/31 cover points of the specification) |
 | Mutation score | 91.7 % (11 killed / 1 survived / 0 not compiled) |
-| Coverage target | not requested (`nnc cover <design> --target <n> --metric <m>`) |
+| Coverage target | functional 90.0 %: **target_met** (baseline 16.1 % -> 100.0 %, work/coverage.md) |
 | Clock/reset domain crossings (structural, `nnc cdc`) | clean: no crossing over 1 configuration(s), work/cdc.md |
-| Triage | 1 failure(s), 1 analysed: work/triage.md |
-| Agent cost | US$2.2795 in 14 calls (A1 0.1346, A12 0.2013, A2 0.1209, A3 0.0503, A4 0.2596, A5 0.0279, A6 0.2505, A7 0.3561, A9 0.8784) |
+| Triage | 8 failure(s), 8 analysed: work/triage.md |
+| Agent cost | US$4.9813 in 18 calls (A1 0.1346, A10 0.5909, A11 1.0845, A12 0.2013, A2 0.1209, A3 0.0503, A4 0.2596, A5 0.0279, A6 0.2505, A7 0.3561, A9 1.9048) |
 
 ## Not verified: gaps of the specification and of the tests
 
@@ -36,11 +36,12 @@ Found by code, no agent: parts of the RTL the specification never names, inputs 
 |---|---|
 | Gates G1-G3 approved | **not met** |
 | Interface conformance of the DUT | met |
-| Every selected check PASS (no FAIL, NOT_HIT, NOT_RUN) | **not met** — FAIL 1 |
+| Every selected check PASS (no FAIL, NOT_HIT, NOT_RUN) | **not met** — FAIL 8 |
 | Every planned check selected | met |
 | Every rule in a check or declared not verifiable | met |
 | Mutation run | met |
 | Per-requirement mutation score >= 85 % | **not met** — 1 rule(s) below: RVM-T1.1-04 |
+| Coverage target functional 90.0 % | met — target_met |
 | Clock/reset domain crossings: no structural violation (RR-33) | met — clean: no crossing (work/cdc.md) |
 
 ## Gates
@@ -56,15 +57,15 @@ Found by code, no agent: parts of the RTL the specification never names, inputs 
 
 | Check | Kind | Title | Status | Evidence |
 |---|---|---|---|---|
-| CHK-001 | assertion | pcpi_wait held until pcpi_ready | **FAIL** | hits 403232, fails 4816 |
-| CHK-002 | assertion | Multiply completion always writes a result | **PASS** | hits 7112, fails 0 |
-| CHK-003 | test | MUL lower-XLEN product | **PASS** | test_chk_003_mul_low, test_regression_random |
-| CHK-004 | test | MULH signed x signed upper half | **PASS** | test_chk_004_mulh_signed |
-| CHK-005 | test | MULHU unsigned x unsigned upper half | **PASS** | test_chk_005_mulhu_unsigned |
-| CHK-006 | test | MULHSU signed x unsigned upper half | **PASS** | test_chk_006_mulhsu_mixed |
-| CHK-007 | test | Back-to-back MULH[SU|U] then MUL on same operands | **PASS** | test_chk_007_high_low_sequence |
-| CHK-008 | test | pcpi_wait handshake for multi-cycle multiply | **PASS** | test_chk_008_wait_handshake |
-| CHK-009 | test | Non-multiply instructions are not acknowledged | **PASS** | test_chk_009_non_mul_ignored, test_regression_random |
+| CHK-001 | assertion | pcpi_wait held until pcpi_ready | **FAIL** | hits 404548, fails 4828 |
+| CHK-002 | assertion | Multiply completion always writes a result | **PASS** | hits 7137, fails 0 |
+| CHK-003 | test | MUL lower-XLEN product | **FAIL** | test_chk_003_mul_low, test_regression_random, test_cov_101_mul_hold_ready, test_cov_105_high_low_pairs, test_cov_106_high_then_mul_new_operands, test_cov_107_start_after_long_idle, test_cov_108_non_mul_after_mul, test_cov_109_reset_abort_recovery |
+| CHK-004 | test | MULH signed x signed upper half | **FAIL** | test_chk_004_mulh_signed, test_cov_102_mulh_corners, test_cov_105_high_low_pairs |
+| CHK-005 | test | MULHU unsigned x unsigned upper half | **FAIL** | test_chk_005_mulhu_unsigned, test_cov_104_mulhu_corners, test_cov_105_high_low_pairs |
+| CHK-006 | test | MULHSU signed x unsigned upper half | **FAIL** | test_chk_006_mulhsu_mixed, test_cov_103_mulhsu_corners, test_cov_105_high_low_pairs |
+| CHK-007 | test | Back-to-back MULH[SU|U] then MUL on same operands | **FAIL** | test_chk_007_high_low_sequence, test_cov_105_high_low_pairs, test_cov_106_high_then_mul_new_operands |
+| CHK-008 | test | pcpi_wait handshake for multi-cycle multiply | **FAIL** | test_chk_008_wait_handshake, test_cov_101_mul_hold_ready, test_cov_102_mulh_corners, test_cov_103_mulhsu_corners, test_cov_104_mulhu_corners, test_cov_107_start_after_long_idle, test_cov_109_reset_abort_recovery |
+| CHK-009 | test | Non-multiply instructions are not acknowledged | **FAIL** | test_chk_009_non_mul_ignored, test_regression_random, test_cov_108_non_mul_after_mul |
 
 ## Requirement traceability (RTM)
 
@@ -77,22 +78,22 @@ Found by code, no agent: parts of the RTL the specification never names, inputs 
 | PM-T1.1.1.3-03 |  | With ENABLE_MUL, a MUL instruction executes in 40 cycles and a MULH[SU\|U] instruction executes in 72 cycles. | not verified: not_observable_at_interface | — | **NOT_VERIFIED_BY_SIM** |
 | PM-T1.1-01 |  | The PicoRV32 core asserts pcpi_valid and outputs the instruction word on pcpi_insn when an unsupported instruction is encountered with PCPI activated. | not verified: not_applicable_to_dut | — | **NOT_VERIFIED_BY_SIM** |
 | PM-T1.1-02 |  | The PicoRV32 core decodes the rs1 and rs2 fields and outputs the values of those registers on pcpi_rs1 and pcpi_rs2 while pcpi_valid is asserted. | not verified: not_applicable_to_dut | — | **NOT_VERIFIED_BY_SIM** |
-| PM-T1.1-04 |  | An external PCPI core that executes the instruction asserts pcpi_ready when execution of the instruction is finished. | CHK-003:PASS, CHK-004:PASS, CHK-005:PASS, CHK-006:PASS, CHK-008:PASS, CHK-009:PASS | 100.0 % (9/9) | **VERIFIED** |
-| PM-T1.1-05 |  | A PCPI core may optionally write a result value to pcpi_rd and assert pcpi_wr when completing the instruction. | CHK-002:PASS, CHK-003:PASS, CHK-004:PASS, CHK-005:PASS, CHK-006:PASS | 100.0 % (2/2) | **VERIFIED** |
+| PM-T1.1-04 |  | An external PCPI core that executes the instruction asserts pcpi_ready when execution of the instruction is finished. | CHK-003:FAIL, CHK-004:FAIL, CHK-005:FAIL, CHK-006:FAIL, CHK-008:FAIL, CHK-009:FAIL | 100.0 % (9/9) | **FAILED** |
+| PM-T1.1-05 |  | A PCPI core may optionally write a result value to pcpi_rd and assert pcpi_wr when completing the instruction. | CHK-002:PASS, CHK-003:FAIL, CHK-004:FAIL, CHK-005:FAIL, CHK-006:FAIL | 100.0 % (2/2) | **FAILED** |
 | PM-T1.1-06 |  | The PicoRV32 core decodes the rd field of the instruction and writes the value from pcpi_rd to that register. | not verified: not_applicable_to_dut | — | **NOT_VERIFIED_BY_SIM** |
 | PM-T1.1-07 |  | If no PCPI core acknowledges the instruction within 16 clock cycles of pcpi_valid, the core raises an illegal instruction exception and calls the interrupt handler. | not verified: not_applicable_to_dut | — | **NOT_VERIFIED_BY_SIM** |
-| PM-T1.1-08 |  | A PCPI core needing more than a couple of cycles should assert pcpi_wait as soon as the instruction has been decoded successfully. | CHK-008:PASS, CHK-009:PASS | 100.0 % (5/5) | **VERIFIED** |
-| PM-T1.1-09 |  | A PCPI core that asserted pcpi_wait should keep pcpi_wait asserted until it asserts pcpi_ready. | CHK-001:FAIL, CHK-008:PASS | 100.0 % (1/1) | **FAILED** |
+| PM-T1.1-08 |  | A PCPI core needing more than a couple of cycles should assert pcpi_wait as soon as the instruction has been decoded successfully. | CHK-008:FAIL, CHK-009:FAIL | 100.0 % (5/5) | **FAILED** |
+| PM-T1.1-09 |  | A PCPI core that asserted pcpi_wait should keep pcpi_wait asserted until it asserts pcpi_ready. | CHK-001:FAIL, CHK-008:FAIL | 100.0 % (1/1) | **FAILED** |
 | PM-T1.1-10 |  | The PicoRV32 core must not raise an illegal instruction exception for an instruction while pcpi_wait is asserted by a PCPI core. | not verified: covered_by_other_check | — | **NOT_VERIFIED_BY_SIM** |
-| RVM-T1.1-01 |  | mul multiplies XLEN-bit rs1 by XLEN-bit rs2 and writes the lower XLEN bits of the product to the destination register. | CHK-002:PASS, CHK-003:PASS, CHK-007:PASS | 87.5 % (7/8) | **VERIFIED** |
-| RVM-T1.1-02 |  | mulh writes the upper XLEN bits of the full 2×XLEN-bit signed×signed product of rs1 and rs2 to the destination register. | CHK-002:PASS, CHK-004:PASS, CHK-007:PASS | 88.9 % (8/9) | **VERIFIED** |
-| RVM-T1.1-03 |  | mulhu writes the upper XLEN bits of the full 2×XLEN-bit unsigned×unsigned product of rs1 and rs2 to the destination register. | CHK-002:PASS, CHK-005:PASS, CHK-007:PASS | 88.9 % (8/9) | **VERIFIED** |
-| RVM-T1.1-04 |  | mulhsu writes the upper XLEN bits of the full 2×XLEN-bit product of signed rs1 by unsigned rs2 to the destination register. | CHK-002:PASS, CHK-006:PASS, CHK-007:PASS | 80.0 % (4/5) **below** | **VERIFIED** |
+| RVM-T1.1-01 |  | mul multiplies XLEN-bit rs1 by XLEN-bit rs2 and writes the lower XLEN bits of the product to the destination register. | CHK-002:PASS, CHK-003:FAIL, CHK-007:FAIL | 87.5 % (7/8) | **FAILED** |
+| RVM-T1.1-02 |  | mulh writes the upper XLEN bits of the full 2×XLEN-bit signed×signed product of rs1 and rs2 to the destination register. | CHK-002:PASS, CHK-004:FAIL, CHK-007:FAIL | 88.9 % (8/9) | **FAILED** |
+| RVM-T1.1-03 |  | mulhu writes the upper XLEN bits of the full 2×XLEN-bit unsigned×unsigned product of rs1 and rs2 to the destination register. | CHK-002:PASS, CHK-005:FAIL, CHK-007:FAIL | 88.9 % (8/9) | **FAILED** |
+| RVM-T1.1-04 |  | mulhsu writes the upper XLEN bits of the full 2×XLEN-bit product of signed rs1 by unsigned rs2 to the destination register. | CHK-002:PASS, CHK-006:FAIL, CHK-007:FAIL | 80.0 % (4/5) **below** | **FAILED** |
 | RVM-T1.1-05 |  | Software should use the sequence mulh rdh,rs1,rs2 followed by mul rdl,rs1,rs2. | not verified: design_guideline | — | **NOT_VERIFIED_BY_SIM** |
 | RVM-T1.1-06 |  | mulhu or mulhsu may be used instead of mulh in the recommended high/low multiply sequence when appropriate. | not verified: design_guideline | — | **NOT_VERIFIED_BY_SIM** |
 | RVM-T1.1-07 |  | The source register specifiers rs1 and rs2 must appear in the same order in both instructions of the high/low multiply sequence. | not verified: design_guideline | — | **NOT_VERIFIED_BY_SIM** |
 | RVM-T1.1-08 |  | In the high/low multiply sequence, rdh must not be the same register as rs1 or rs2. | not verified: design_guideline | — | **NOT_VERIFIED_BY_SIM** |
-| RVM-T1.1-09 |  | Microarchitectures may fuse the mulh/mul sequence into a single multiply operation instead of performing two separate multiplies. | CHK-007:PASS | — | **VERIFIED** |
+| RVM-T1.1-09 |  | Microarchitectures may fuse the mulh/mul sequence into a single multiply operation instead of performing two separate multiplies. | CHK-007:FAIL | — | **FAILED** |
 | RVM-T1.1-10 |  | mulw multiplies the lower 32 bits of the source registers and writes the sign extension of the lower 32 bits of the result to the destination register. | not verified: not_applicable_to_dut | — | **NOT_VERIFIED_BY_SIM** |
 | RVM-T1.1-11 |  | Signed arguments must be proper 32-bit signed values and unsigned arguments must have their upper 32 bits clear. | not verified: not_applicable_to_dut | — | **NOT_VERIFIED_BY_SIM** |
 | RVM-T1.2-01 |  | div and divu perform XLEN-bit signed and unsigned integer division of rs1 by rs2 respectively, rounding towards zero. | not verified: not_applicable_to_dut | — | **NOT_VERIFIED_BY_SIM** |

@@ -8,6 +8,17 @@ approval is recorded as delegated. See [docs/G4_REVIEW_REQUEST.md](docs/G4_REVIE
 
 ## Unreleased
 
+### Phase 33: functional coverage closure
+- Functional closure (`nnc cover <ip> --metric functional`): agents A10 and A11 get the cover module
+  (`verif/sva/nnc_cov.sv`, verification code, no RTL) and the rule that a point is sampled at the rising edge;
+  each scenario names the cover points it aims at.
+- A failure of the baseline that triage judged not a fault of the verification (A, C, ...) no longer blocks
+  closure; it is listed in `work/coverage.md`. A failure judged B or not triaged still blocks; a new failure still
+  stops the loop.
+- `--max-cost` for `nnc cover` and `nnc flow`.
+- c_pcpi_mul: functional coverage 16.1 % -> 100 % in one round (US$1.68); 7 of the 9 new tests fail on the open
+  question CHK-001 (triage C, US$1.03). See EVALUATION §21.
+
 ### Phase 32: other parameter values
 - `nnc params <ip> --sweep [--write]`: a run set with the smallest and a larger legal value of each parameter (one
   at a time), from the specification's legal values or a check of the RTL itself (`ASSERT_INIT`, `assert`,

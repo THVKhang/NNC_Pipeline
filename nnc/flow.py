@@ -20,7 +20,7 @@ from pathlib import Path
 from nnc import contract as contract_mod
 from nnc import extract as extract_mod
 from nnc import closure, formal, gen_cov, gen_env, gen_rtl, gen_sva, gen_tests, mutate, packet, report, review, runset, sim, triage, unr
-from nnc.agents.runtime import make_backend
+from nnc.agents.runtime import BudgetExceeded, make_backend
 from nnc.ingest import build_index, save_index
 from nnc.project import Design, ProjectError
 from nnc.simhost import default_host
@@ -506,8 +506,16 @@ def stage_cover(d: Design, o: Options) -> None:
     if metric not in closure.METRICS or closure.baseline(results, metric) is None:
         return finish("not_supported", f"metric {metric} is not measured by this simulator run")
     bad = closure.functional_failures(results)
-    if bad:
-        return finish("stopped_failure", f"functional failures {bad[:5]} must be resolved first (triage)")
+    triage_doc = _read(d.work / "triage.json") if (d.work / "triage.json").is_file() else {}
+    known = closure.open_findings(bad, triage_doc)
+    if known:
+        cov["known_failures"] = known
+        o.say(f"[cover] failures already triaged and left open (not blocking): "
+              + ", ".join(f"{k['failure']} ({k['verdict']})" for k in known))
+    blocking = [b for b in bad if b not in {k["failure"] for k in known}]
+    if blocking:
+        return finish("stopped_failure", f"functional failures {blocking[:5]} must be resolved first (triage; a "
+                      "failure triage judged a fault of the verification (B) is fixed first: nnc fix-verif)")
     contract, rules_doc = contract_mod.selected(_read(d.work / "contract.json")), _read(d.work / "rules.json")
     rtl = sim.rtl_files(d.root / "rtl")
     public = "\n".join((d.root / doc["file"]).read_text(encoding="utf-8", errors="replace") for doc in d.documents()
@@ -530,6 +538,9 @@ def stage_cover(d: Design, o: Options) -> None:
                 if u["metric"] == "functional" and u["what"] in titles:
                     t = titles[u["what"]]
                     u["detail"] = [f"{t['title']}: {t['condition']}"]
+            cov_sv = d.root / closure.COVER_FILE
+            if cov_sv.is_file():             # verification code: how each point is counted (ROADMAP 33)
+                files[closure.COVER_FILE] = cov_sv
         else:
             files.update(sim.rtl_headers(rtl))
             for f in rtl:
@@ -537,7 +548,11 @@ def stage_cover(d: Design, o: Options) -> None:
         for f in test_files(d):
             files[f"verif/tests/{f.name}"] = f
         prev_sc = [s for r in cov["rounds"] for s in r.get("scenarios", [])]
-        an = closure.analyse(results, metric, files, backend, _logs(d), rnd, o.triage_model, prev_sc)
+        try:
+            an = closure.analyse(results, metric, files, backend, _logs(d), rnd, o.triage_model, prev_sc)
+        except BudgetExceeded as e:
+            cov["usage"] = usage.as_dict()
+            return finish("stopped_budget", str(e))
         usage.add(an["result"])
         pts = {p["n"]: p for p in an["points"]}
         for u in an["output"]["unreachable"]:
@@ -550,6 +565,8 @@ def stage_cover(d: Design, o: Options) -> None:
             if lk:
                 cov["dropped"].append({"round": rnd, "id": s["id"], "leaks": lk})
             else:
+                if metric == "functional":
+                    s["cover_ids"] = [pts[n]["what"] for n in s["points"] if n in pts]
                 keep.append(s)
         entry = {"round": rnd, "scenarios": keep, "tests": []}
         cov["rounds"].append(entry)
@@ -557,8 +574,15 @@ def stage_cover(d: Design, o: Options) -> None:
             entry["note"] = "no scenario with legal, specification-level stimulus"
             o.say(f"[cover] round {rnd}: no usable scenario ({len(an['output']['unreachable'])} unreachable claims)")
             break
-        code, problems = closure.write_tests(contract, rules_doc, keep, tests_base(d), backend, _logs(d), rnd,
-                                             o.tests_model, usage, run_opts=_gen_opts(d, o))
+        cov_code = (files[closure.COVER_FILE].read_text(encoding="utf-8")
+                    if closure.COVER_FILE in files else None)
+        try:
+            code, problems = closure.write_tests(contract, rules_doc, keep, tests_base(d), backend, _logs(d), rnd,
+                                                 o.tests_model, usage, run_opts=_gen_opts(d, o), cover_code=cov_code)
+        except BudgetExceeded as e:
+            entry["note"] = "cost cap reached before the tests were written"
+            cov["usage"] = usage.as_dict()
+            return finish("stopped_budget", str(e))
         if problems:
             entry["note"] = f"closure module invalid: {problems[:3]}"
             o.say(f"[cover] round {rnd}: {entry['note']}")
@@ -572,10 +596,11 @@ def stage_cover(d: Design, o: Options) -> None:
         entry.update({k: (new or {}).get(k) for k in ("percent", "hit", "total")})
         results = view(res) if res.get("status") == "ran" else results
         _save_sim(d, dict(res))
-        if res.get("status") != "ran" or closure.functional_failures(res):
+        fresh = [f for f in closure.functional_failures(res) if f not in {k["failure"] for k in known}]
+        if res.get("status") != "ran" or fresh:
             entry["note"] = "functional failure: verification finding, see triage"
             cov["usage"] = usage.as_dict()
-            return finish("stopped_failure", f"{closure.functional_failures(res)[:5]}")
+            return finish("stopped_failure", f"{fresh[:5]}")
         gained = (new or {}).get("hit", 0) - (cur or {}).get("hit", 0)
         no_gain = no_gain + 1 if gained <= 0 else 0
         if no_gain >= 2:

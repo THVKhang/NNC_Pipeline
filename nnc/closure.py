@@ -29,8 +29,28 @@ from nnc import gen_tests
 from nnc.agents.backend import AgentTask
 from nnc.agents.runtime import Usage
 
-PROMPT_VERSION = "closure-v1"
+PROMPT_VERSION = "closure-v2"
 METRICS = ("line", "block", "toggle", "expression", "functional")
+COVER_FILE = "verif/sva/nnc_cov.sv"
+# ROADMAP 33: on c_pcpi_mul the test helper dropped pcpi_valid at the falling edge where it saw pcpi_ready, so the
+# cover points (valid && ready at a rising edge) could never count a completed multiply; the agents that write
+# closure tests must know how a point is counted, which the cover module (verification code, not RTL) shows.
+SAMPLING = (
+    "HOW THE FUNCTIONAL COVER POINTS ARE COUNTED: the cover module verif/sva/nnc_cov.sv evaluates each point's "
+    "condition at every rising edge of the clock, on the port values present at that edge, outside reset. A "
+    "condition that holds only between two rising edges (for example an input dropped at the falling edge in the "
+    "same cycle an output rises) is never counted. Read the helpers of the existing tests: if they change an input "
+    "before the rising edge at which a condition would hold, the new tests must drive the ports themselves and keep "
+    "the values there through that edge, while still following the protocol of the contract.")
+
+
+def cover_excerpt(text: str) -> str:
+    """The cover module without its hit counters and the final report: helper logic and one condition per
+    point, what a test writer needs to know how a point is counted."""
+    text = re.sub(r"(?ms)^\s*final\s+begin.*?^\s*end\s*$", "", text)
+    keep = [ln for ln in text.splitlines()
+            if not re.match(r"\s*int\s+unsigned\s+hits_\w+\s*=\s*0\s*;", ln) and "NNC_COVER" not in ln]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(keep)).strip() + "\n"
 
 ANALYST_SYSTEM = (
     "You are a senior verification engineer closing code coverage. You read the RTL only to understand why "
@@ -97,6 +117,21 @@ def functional_failures(results: dict) -> list[str]:
     return bad
 
 
+def open_findings(failures: list[str], triage_doc: dict) -> list[dict]:
+    """The failures of the baseline that triage analysed and judged not a fault of the verification (A: the
+    RTL, C: the specification is unclear, ...): findings left open for a person. They do not block closure
+    (ROADMAP 33: an open question of the specification would block it for ever); a failure judged B (the test
+    or the checker is wrong) does, and so does any failure triage has not analysed."""
+    out = []
+    for f in failures:
+        rx = re.compile(r"^\W*(?:assertion\s+|check\s+)?" + re.escape(f) + r"(?![\w-])", re.I)
+        a = next((a for a in triage_doc.get("analyses", []) if rx.match(a.get("failure") or "")), None)
+        verdict = (a or {}).get("most_likely") or ""
+        if a and verdict and not verdict.startswith("B"):
+            out.append({"failure": f, "verdict": verdict})
+    return out
+
+
 def _points(results: dict, metric: str, limit: int = 120) -> list[dict]:
     pts = [u for u in (results.get("coverage") or {}).get("uncovered", []) if u["metric"] == metric]
     return [{"n": i, **{k: u[k] for k in ("file", "line", "what", "points", "detail")}} for i, u in enumerate(pts[:limit])]
@@ -124,6 +159,9 @@ def analyse(results: dict, metric: str, files: dict[str, Path], backend, log_dir
         "configuration, a branch for inputs the specification forbids), list them in `unreachable` with the "
         "rules that make them so. Number scenarios COV-" + f"{round_no:01d}" + "01, COV-" + f"{round_no:01d}" +
         "02, ... At most 12 scenarios.")
+    if functional and COVER_FILE in files:
+        instructions += ("\n\n" + SAMPLING + " When this matters for a scenario, say in `stimulus` which port "
+                         "values must still be present at which rising edge.")
     task = AgentTask(f"A10_cover_r{round_no}", instructions, ANALYST_SCHEMA, inputs=dict(files),
                      tools=("Read", "Grep", "Glob"), system_prompt=ANALYST_SYSTEM, model=model, max_turns=60)
     res = backend.run(task, log_dir)
@@ -162,7 +200,9 @@ def validate_module(code: str, contract: dict, scenarios: list[dict]) -> list[st
 
 def write_tests(contract: dict, rules_doc: dict, scenarios: list[dict], base_module: Path, backend, log_dir: Path,
                 round_no: int, model: str, usage: Usage, attempts: int = 2,
-                run_opts: dict | None = None) -> tuple[str, list[str]]:
+                run_opts: dict | None = None, cover_code: str | None = None) -> tuple[str, list[str]]:
+    """A11 writes the closure module. `cover_code`: the cover module (functional closure), shown with how its
+    points are counted; each scenario's `cover_ids` names the points it aims at."""
     rules_by_id = {r["id"]: r for r in rules_doc["rules"]}
     checks = {c["id"]: c for c in contract["checks"]}
     blocks = []
@@ -171,15 +211,19 @@ def write_tests(contract: dict, rules_doc: dict, scenarios: list[dict], base_mod
                         + (f"\n      EXPECTED: {checks[c].get('expected')}" if checks[c].get("expected") else "")
                         for c in s["checks"] if c in checks)
         quotes = "\n".join(f"      {r}: {rules_by_id[r]['quote'][:400]}" for r in s["rules"] if r in rules_by_id)
-        blocks.append(f"[{s['id']}] STIMULUS: {s['stimulus']}\n  CHECKS (the oracle):\n{chk}\n  SOURCES:\n{quotes}")
+        aim = f"\n  COVER POINTS TO HIT: {', '.join(s['cover_ids'])}" if s.get("cover_ids") else ""
+        blocks.append(f"[{s['id']}] STIMULUS: {s['stimulus']}{aim}\n  CHECKS (the oracle):\n{chk}\n  SOURCES:\n{quotes}")
     base_code = base_module.read_text(encoding="utf-8")
+    cover = ("" if not cover_code else
+             f"\n\n{SAMPLING}\nCOVER MODULE ({COVER_FILE}, read only; it counts the points, it is not an oracle):\n"
+             f"```systemverilog\n{cover_excerpt(cover_code)}```\n")
     prompt = (gen_tests.build_prompt(contract, rules_doc, run_opts).split("TEST CHECKS TO IMPLEMENT")[0] +
               f"COVERAGE-CLOSURE SCENARIOS ({len(scenarios)}): write one @cocotb.test() per scenario, named "
               "test_cov_<nnn>_<short_name>, docstring starting with the COV ID and the CHK IDs it checks. Drive the "
               "stimulus and assert the expected behaviour of the named checks, computed from the contract and the "
               "quotes only. Every test is self-checking.\n" + "\n".join(blocks) +
               f"\n\nBASE TEST MODULE ({base_module.stem}.py): you may reuse its classes and functions with "
-              f"`import {base_module.stem} as base` (never a star import).\n```python\n{base_code}\n```\n\n" +
+              f"`import {base_module.stem} as base` (never a star import).\n```python\n{base_code}\n```\n{cover}\n" +
               gen_tests.HELPERS_DOC + "\n" + gen_tests.RULES_TEXT.split("- Add one more test named")[0] +
               "\nReturn the complete new Python module in `code`.")
     history, code, problems = "", "", []
@@ -239,6 +283,10 @@ def to_markdown(cov: dict, results: dict | None = None, points: dict | None = No
     if cov.get("preverified"):
         out += [f"Target and points without the modules declared verified elsewhere ({', '.join(cov['preverified'])});"
                 " the coverage of the whole design is in the baseline below and in work/report.md.", ""]
+    if cov.get("known_failures"):
+        out += ["Failures of the baseline that triage judged not a fault of the verification, left open for a "
+                "person; they did not stop the closure (a new failure would have): "
+                + ", ".join(f"{k['failure']} ({k['verdict']})" for k in cov["known_failures"]) + ".", ""]
     if results:
         out += baseline_section(results, points) + ["", "## Closure", ""]
     out += ["| Round | Coverage | Scenarios | Tests added | Note |", "|---|---|---|---|---|"]

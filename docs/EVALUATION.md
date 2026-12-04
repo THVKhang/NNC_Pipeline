@@ -1422,3 +1422,29 @@ c_lzc with `Width` = 1, 2, 5 (no agent):
   needs the contract to carry width expressions (`Width`, `$clog2(Width)`) instead of the numbers `nnc adapt`
   writes from the RTL at its default; the cell library function `cc_pkg::idx_width` that gives `cnt_o` its width
   has no such expression yet.
+
+## 21. Functional coverage closure (phase 33, 2026-12-04)
+
+`nnc cover <ip> --metric functional --target <t>` existed (agents A10 and A11, no RTL for this metric). Run on
+c_pcpi_mul (functional coverage 16.1 %, 5/31) with a cost cap:
+
+| | before | after |
+|---|---|---|
+| Functional coverage | 16.1 % (5/31) | 100 % (31/31) |
+| Tests | 8/8 pass | 10/17 pass (7 new tests fail, triage C) |
+| Line / expression / toggle coverage | 96.5 / 100 / 100 % | same |
+| Mutation (same 12 mutants) | 91.7 % (11/12) | 91.7 % (11/12) |
+| Agent cost | | US$1.68 closure + US$1.03 triage |
+
+- The low figure was not missing stimulus. The cover module counts a completed multiply at a rising edge with
+  `pcpi_valid` and `pcpi_ready` both 1; the generated test helper drops `pcpi_valid` half a cycle earlier. Two
+  agents that never see each other's work read "until `pcpi_ready` is sampled" differently. The closure agents
+  now see the cover module and the sampling rule; with them, one round reached every point.
+- The 7 failing tests all fail on the open question already found in phase 30 (CHK-001: when `pcpi_wait` falls
+  after `pcpi_ready`, and the shortest gap between instructions). The new tests reach that case more often. Not
+  a new fault, and not resolved: it is the designer's decision.
+- A check is FAIL in the report when a test written for it fails. The 7 tests fail in their CHK-001 monitor, not on
+  the result of CHK-003 to CHK-009; the report does not separate the two. A reviewer reads `work/triage.md`.
+- Closure no longer waits until every failure of the baseline is resolved: a failure triage judged not a fault
+  of the verification is listed and does not block. A failure judged B (the test is wrong) still blocks, and a
+  new failure still stops the loop.

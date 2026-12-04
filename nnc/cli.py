@@ -36,6 +36,9 @@ def _options(args) -> flow.Options:
                      single=getattr(args, "single_run", False), unr=getattr(args, "unr", False),
                      jobs=getattr(args, "jobs", None) or sim.default_jobs())
     o.rtl_rounds = getattr(args, "rtl_rounds", 3)
+    if getattr(args, "max_cost", None) is not None:
+        from nnc.agents.runtime import Budget
+        o.budget = Budget(args.max_cost)
     for stage in ("extract", "review", "contract", "sva", "tests", "triage", "rtl"):
         v = getattr(args, f"{stage}_model", None)
         if v:
@@ -636,7 +639,10 @@ def cmd_cover(args) -> int:
                               ("coverage_rounds", args.rounds)) if v is not None}
     if vals:
         d.set_config(**{k: str(v) for k, v in vals.items()})
-    flow.stage_cover(d, _options(args))
+    o = _options(args)
+    flow.stage_cover(d, o)
+    if o.budget is not None:
+        print(f"[cover] spent {o.budget.spent:.2f} USD on agent calls (cap {o.budget.limit:.2f})")
     return 0
 
 
@@ -1133,6 +1139,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--unreviewed", action="store_true", help="run past an unapproved gate (results marked UNREVIEWED)")
     s.add_argument("--seed", type=int, default=1)
     s.add_argument("--single-run", action="store_true", help="ignore run_set.json: one run of the design configuration")
+    s.add_argument("--max-cost", type=float, default=None, metavar="USD",
+                   help="cap on what the closure's agent calls cost; no new call starts above it")
     _agent_args(s)
     s.set_defaults(func=cmd_cover)
 
@@ -1214,6 +1222,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seed", type=int, default=1)
     s.add_argument("--single-run", action="store_true", help="ignore run_set.json: one run of the design configuration")
     s.add_argument("--mutants", type=int, default=12)
+    s.add_argument("--max-cost", type=float, default=None, metavar="USD",
+                   help="cap on what the agent calls of these stages cost; no new call starts above it")
     _agent_args(s)
     s.set_defaults(func=cmd_flow)
     return p
