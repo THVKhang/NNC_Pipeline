@@ -202,6 +202,78 @@ class ReadableTest(unittest.TestCase):
         self.assertIn("i_extra", msgs)
 
 
+class NotVerifiedTest(unittest.TestCase):
+    """ROADMAP 31: what the specification never names, and inputs no test changed."""
+
+    def test_trip_counter_clear_input(self):
+        root = REPO / "designs" / "c_trip_counter"
+        u = readable.untested(root)
+        self.assertEqual([p["name"] for p in u["spec"]["ports"]], ["clr_i"])   # clk_i, rst_ni: clock and reset
+        self.assertEqual([(p["name"], p["why"], p["ran"]) for p in u["spec"]["parameters"]],
+                         [("Width", ["not named", "no legal values"], [4])])
+        self.assertEqual([(i["name"], i["constant"]) for i in u["inputs"]], [("clr_i", True)])
+        text = " ".join(en for en, _vi in readable.untested_lines(u))
+        self.assertIn("clr_i kept one value in every test", text)
+
+    def test_lzc_width_has_no_legal_values(self):
+        u = readable.untested(REPO / "designs" / "c_lzc")
+        self.assertEqual(u["spec"]["ports"], [])
+        self.assertEqual([(p["name"], p["why"]) for p in u["spec"]["parameters"]],
+                         [("Width", ["no legal values"])])                  # Mode: an enum, its values are its type
+
+    def test_a_complete_specification_has_no_gap(self):
+        u = readable.untested(REPO / "designs" / "sync_fifo")
+        self.assertEqual(u["spec"], {"ports": [], "parameters": []})
+        self.assertEqual(readable.untested_lines(u), [])
+
+    def test_bus_ports_are_named_by_their_protocol_signal(self):
+        self.assertTrue(readable._port_named("s_axil_awaddr", "the AWADDR channel"))
+        self.assertTrue(readable._port_named("i_wr_en", "when wr_en is high"))
+        self.assertFalse(readable._port_named("clr_i", "the counter clears itself"))
+
+    def test_held_and_partial_inputs(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "rtl").mkdir()
+            (root / "rtl" / "m.sv").write_text("module m(input a, input [3:0] b, input c);\nendmodule\n",
+                                               encoding="utf-8")
+            intake = {"collect": {"top": "m", "files": ["rtl/m.sv"]},
+                      "ports": [{"name": n, "direction": "input", "width": w} for n, w in (("a", 1), ("b", 4), ("c", 1))],
+                      "structure": {"clocks": {"c": {}}}}
+            unc = [{"metric": "toggle", "file": "m.sv", "line": 1, "what": "a", "points": 2},
+                   {"metric": "toggle", "file": "m.sv", "line": 1, "what": "b", "points": 3},
+                   {"metric": "toggle", "file": "m.sv", "line": 1, "what": "c", "points": 2},
+                   {"metric": "line", "file": "m.sv", "line": 1, "what": "", "points": 1}]
+            res = {"coverage": {"metrics": {"toggle": {}}, "uncovered": unc}}
+            got = readable.constant_inputs(root, res, intake)
+            self.assertEqual([(i["name"], i["missed"], i["of"], i["constant"]) for i in got],
+                             [("a", 2, 2, True), ("b", 3, 8, False)])           # c is a clock
+            unc[0]["points"] = 6                       # counted once per configuration: the count is not known
+            self.assertEqual(readable.constant_inputs(root, res, intake)[0]["missed"], None)
+            self.assertIsNone(readable.constant_inputs(root, {"coverage": {"metrics": {}}}, intake))
+
+    def test_report_summary_and_page(self):
+        from nnc import report
+        lines = report._untested_section(readable.untested(REPO / "designs" / "c_trip_counter"))
+        self.assertEqual(lines[0], "## Not verified: gaps of the specification and of the tests")
+        self.assertIn("clr_i", "\n".join(lines))
+        self.assertIn("Not verified: 3 item(s)", readable.summary(REPO / "designs" / "c_trip_counter")["en"])
+        db = ui.Dashboard(REPO / "designs", REPO / "inbox")
+        page = ui.design_page(db, "c_trip_counter").decode("utf-8")
+        self.assertIn("<h2>Not verified</h2>", page)
+        self.assertIn("chưa được kiểm", page)
+        self.assertNotIn("<h2>Not verified</h2>", ui.design_page(db, "sync_fifo").decode("utf-8"))
+
+    def test_spec_check_names_the_gaps(self):
+        root = REPO / "designs" / "c_trip_counter"
+        intake = json.loads((root / "work" / "intake.json").read_text(encoding="utf-8"))
+        res = readable.spec_check(root / "spec" / "c_trip_counter_Design_Specification.md", "cc_trip_counter",
+                                  [p["name"] for p in intake["ports"]], intake["parameters"],
+                                  readable.clock_reset(intake))
+        self.assertEqual([p["name"] for p in res["gaps"]["ports"]], ["clr_i"])
+        self.assertTrue(any("clr_i" in f["message"] and f["severity"] == "warning" for f in res["findings"]))
+
+
 class ResultPagesTest(unittest.TestCase):
     def test_pages_of_the_committed_designs(self):
         db = ui.Dashboard(REPO / "designs", REPO / "inbox")

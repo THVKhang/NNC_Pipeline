@@ -23,6 +23,15 @@ Generated 2026-11-25T12:45:27+00:00 by NNC Pipeline.
 | Triage | 26 failure(s), 12 analysed: work/triage.md |
 | Agent cost | US$22.2961 in 71 calls (A1 0.871, A13 0.4926, A14 2.8678, A2 0.807, A3 0.3803, A4 1.9029, A5 0.7498, A6 0.3123, A7 8.7386, A9 5.1738); of which US$3.3148 in 5 failed calls (usage limit, timeout, invalid answer) |
 
+## Not verified: gaps of the specification and of the tests
+
+Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+
+- Input i_axi_bid kept one value in every test: its effect was never exercised.
+- Input i_axi_bresp: some bit changes never happened in a test.
+- Input i_axi_rid: some bit changes never happened in a test.
+- Input i_axi_rresp kept one value in every test: its effect was never exercised.
+
 ## Sign-off conditions
 
 | Condition | State |

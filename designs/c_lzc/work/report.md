@@ -23,6 +23,12 @@ Generated 2026-12-03T13:20:37+00:00 by NNC Pipeline.
 | Triage | no failure to analyse |
 | Agent cost | US$1.7866 in 17 calls (A1 0.0329, A12 0.2456, A2 0.0382, A3 0.0233, A4 0.1593, A5 0.0896, A6 0.2386, A7 0.2533, A9 0.7056) |
 
+## Not verified: gaps of the specification and of the tests
+
+Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+
+- Parameter Width: no legal values given; value(s) run: 2.
+
 ## Sign-off conditions
 
 | Condition | State |

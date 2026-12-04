@@ -29,6 +29,12 @@ Generated 2026-11-25T09:42:54+00:00 by NNC Pipeline.
 | Triage | 4 failure(s), 4 analysed: work/triage.md |
 | Agent cost | US$25.5382 in 73 calls (A1 0.7677, A10 2.5976, A11 0.8472, A12 0.9085, A13 1.3201, A14 3.0479, A17 4.2877, A18 1.0327, A2 0.641, A3 0.9391, A4 1.7633, A5 0.3345, A6 0.4296, A7 4.1614, A9 2.46) |
 
+## Not verified: gaps of the specification and of the tests
+
+Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+
+- Input i_a_param kept one value in every test: its effect was never exercised.
+
 ## Sign-off conditions
 
 | Condition | State |

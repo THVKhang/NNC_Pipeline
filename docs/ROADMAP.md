@@ -364,6 +364,14 @@ nên mutant trong nhánh `generate` sống sót; coverage chức năng của c_p
 | 31.2 | Sau mô phỏng: liệt kê input giữ một giá trị suốt mọi test (đọc từ log hoặc coverage toggle), ghi vào `report.json` và tóm tắt ("`clr_i` luôn bằng 0, chưa được kiểm"). | Unit test trên c_trip_counter. |
 | 31.3 | Trang kết quả có mục "Chưa kiểm" gom 31.1 và 31.2, để người dùng không tưởng nhầm là đã kiểm hết. | Unit test của trang. |
 
+**Trạng thái (2026-12-04).** 31.1–31.3 xong, trong `nnc/readable.py`. Một port được coi là spec có nhắc khi tên
+của nó, hoặc phần lõi bỏ tiền tố/hậu tố (`s_axil_awaddr` → `awaddr`), có trong spec; tham số so không phân biệt
+hoa thường. Trên các thiết kế đã commit: c_trip_counter báo `clr_i` (spec không nhắc, mọi test giữ bằng 0) và
+`Width`; c_lzc báo `Width` không có dải giá trị; ahb2axi_bridge báo `bid` và `rresp` giữ nguyên, `bresp` và `rid` chỉ đổi
+một phần (phía AXI chưa bao giờ trả lỗi cho lệnh đọc); sync_fifo không báo gì. Khi một run set chạy nhiều cấu hình, coverage gộp đếm cùng
+một bit nhiều lần, nên khi đó chỉ báo "một số bit", không báo con số. Các báo cáo đã commit được thêm mục này, phần
+còn lại giữ nguyên.
+
 ### Giai đoạn 32: chạy nhiều cấu hình tham số (không agent)
 
 | Bước | Việc | Kiểm |
