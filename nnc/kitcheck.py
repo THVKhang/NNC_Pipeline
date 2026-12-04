@@ -85,6 +85,13 @@ def check(design_root: Path, kit_dir: Path | None = None, run: str | None = None
     rtl = [f.name for f in sim.rtl_files(design_root / "rtl")]
     got = sim.parse_results(kit, rtl)
     want, name = recorded_result(design_root / "work", run)
+    rec = design_root / "work" / "runs" / f"{name}.json"
+    widths = (json.loads(rec.read_text(encoding="utf-8")).get("port_widths") or {}) if rec.is_file() else {}
+    stale = sim.fixed_width_checks(sim.checker_files(design_root / "verif" / "sva"), widths)
+    if stale:       # as recorded (nnc/runset.py): checkers written for the default widths are no evidence here
+        got["assertions"] = {k: v for k, v in got["assertions"].items() if k not in stale}
+        got["not_verifiable"] = {**got["not_verifiable"],
+                                 **{k: f"not checked in this configuration: {v}" for k, v in stale.items()}}
     diffs = compare(want, got)
     head = f"{design_root.name}: kit run vs recorded {name}: {len(got['tests'])} tests, " \
            f"{len(got['assertions'])} assertions"

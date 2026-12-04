@@ -24,7 +24,7 @@ Generated 2026-11-25T09:42:13+00:00 by NNC Pipeline.
 
 ## Not verified: gaps of the specification and of the tests
 
-Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+Found by code, no agent: parts of the RTL the specification never names, inputs no test changed (toggle coverage of the top), and what the other configurations of the run set did not check.
 
 - The specification never names these ports, so their behaviour may be unchecked: rxd, txd, tx_busy, rx_busy, rx_overrun_error, rx_frame_error.
 - Parameter DATA_WIDTH: no legal values given; value(s) run: 8.

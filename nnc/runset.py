@@ -167,12 +167,26 @@ def run(host: SimHost, contract: dict, rtl_dir: Path, sva_dir: Path, test_file: 
     configs: dict[str, dict] = {}
     for r in runs:
         configs.setdefault(r["config"], {"run": r, "seeds": []})["seeds"].append(r["seed"])
+    # ports of literal width (an interface written from the RTL at its default parameters): their width in each
+    # configuration that sets parameters is read from the elaborated DUT (ROADMAP 32)
+    widths: dict[str, dict[str, int]] = {}
+    probe = {n: (sim.param_values(contract, c["run"]["params"]), list(c["run"]["opts"].get("defines") or []))
+             for n, c in configs.items() if c["run"]["params"]}
+    if probe and sim.literal_width_ports(contract):
+        got = sim.probe_widths(host, rtl, contract["top"], probe)
+        widths = {n: ch for n in probe if (ch := sim.changed_widths(contract, got.get(n) or {}))}
+        missing = sorted(set(probe) - set(got))
+        if missing:
+            base["integration"]["width_probe_failed"] = missing
+        if widths:
+            base["integration"]["port_widths"] = widths
     folder = {name: f"C{i:02d}" for i, name in enumerate(configs, 1)}
     files: dict[str, object] = {}
     for name, c in configs.items():
         r = c["run"]
         pv = sim.param_values(contract, r["params"])
-        for rel, src in sim.build_inputs(contract, rtl, sva, test_file, pv, clock_periods=r["clock_periods"],
+        for rel, src in sim.build_inputs(sim.resized(contract, widths.get(name)), rtl, sva, test_file, pv,
+                                         clock_periods=r["clock_periods"],
                                          opts=r["opts"], frontend=frontend).items():
             files[f"{folder[name]}/{rel}"] = src
         files[f"{folder[name]}/seeds.txt"] = " ".join(str(s) for s in c["seeds"]) + "\n"
@@ -198,7 +212,20 @@ def run(host: SimHost, contract: dict, rtl_dir: Path, sva_dir: Path, test_file: 
         parsed = sim.parse_results(out, names, scopes[r["config"]], preverified) if out.is_dir() else {
             "tests": [], "assertions": {}, "not_verifiable": {}, "coverage": {"status": "not_measured"},
             "functional": {}, "make_rc": None, "built": False, "build_errors": ["no output: the run did not start"]}
+        stale = sim.fixed_width_checks(sva, widths[r["config"]]) if r["config"] in widths else {}
+        if stale:      # checkers written for the default widths: no evidence in this configuration (ROADMAP 32)
+            parsed["assertions"] = {k: v for k, v in parsed["assertions"].items() if k not in stale}
+            parsed["not_verifiable"] = {**parsed["not_verifiable"],
+                                        **{k: f"not checked in this configuration: {v}" for k, v in stale.items()}}
+            parsed["fixed_width_checks"] = sorted(stale)
+        cov_fixed = [f for f in sva if f.name.startswith("nnc_cov") and r["config"] in widths
+                     and any(w is not None and p in widths[r["config"]] and w != widths[r["config"]][p]
+                             for p, w in sim.checker_port_widths(f.read_text(encoding="utf-8", errors="replace")).items())]
+        if cov_fixed:  # functional cover points written for the default widths: their hits here are not counted
+            parsed["functional"] = {}
+            parsed["fixed_width_cover"] = True
         detail.append({**r, "params": sim.param_values(contract, r["params"]), "overrides": r["params"],
+                       **({"port_widths": widths[r["config"]]} if r["config"] in widths else {}),
                        "status": "build_failed" if not parsed["built"] else "ran", "log": str(out / "sim.log"),
                        **parsed})
     functional: dict[str, int] = {}
@@ -285,6 +312,9 @@ def summary(d: dict) -> dict:
     a = d.get("assertions", {})
     return {"label": d["label"], "config": d["config"], "seed": d["seed"], "note": d.get("note", ""),
             "overrides": d.get("overrides", {}), "params": d.get("params"), "opts": d["opts"],
+            **({"port_widths": d["port_widths"]} if d.get("port_widths") else {}),
+            **({"fixed_width_checks": d["fixed_width_checks"]} if d.get("fixed_width_checks") else {}),
+            **({"fixed_width_cover": True} if d.get("fixed_width_cover") else {}),
             "clock_periods": d["clock_periods"], "status": d["status"], "tests": dict(sorted(t.items())),
             "assertions_failing": sorted(c for c, v in a.items() if v["fails"] > 0),
             "not_verifiable": sorted(d.get("not_verifiable", {})),

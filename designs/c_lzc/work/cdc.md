@@ -4,7 +4,15 @@ Structural check of RR-33 on the flattened Yosys netlist (nnc/cdc.py). SYNC is a
 
 Verdict: **clean**
 
-## Configuration default
+## Configuration base
+
+Domains: -; 0 flops. Counts: 
+
+## Configuration Width_1
+
+Domains: -; 0 flops. Counts: 
+
+## Configuration Width_5
 
 Domains: -; 0 flops. Counts: 
 

@@ -1,6 +1,6 @@
 {
  "design": "c_lzc",
- "date": "2026-12-03T13:20:37+00:00",
+ "date": "2026-12-04T11:49:57+00:00",
  "gates": [
   {
    "gate": "G1_rules",
@@ -31,41 +31,73 @@
  "rules": {
   "total": 5,
   "by_status": {
-   "NOT_VERIFIED_BY_SIM": 1,
-   "VERIFIED": 4
+   "FAILED": 4,
+   "NOT_VERIFIED_BY_SIM": 1
   }
  },
  "checks": {
   "total": 5,
   "by_status": {
-   "PASS": 5
+   "FAIL": 1,
+   "PASS": 4
   },
   "detail": {
    "CHK-001": {
     "status": "PASS",
     "hits": 1244,
-    "fails": 0
+    "fails": 0,
+    "runs": {
+     "base.s1": {
+      "hits": 1244,
+      "fails": 0
+     }
+    }
    },
    "CHK-002": {
     "status": "PASS",
     "hits": 576,
-    "fails": 0
+    "fails": 0,
+    "runs": {
+     "base.s1": {
+      "hits": 576,
+      "fails": 0
+     }
+    }
    },
    "CHK-003": {
     "status": "PASS",
     "hits": 576,
-    "fails": 0
+    "fails": 0,
+    "runs": {
+     "base.s1": {
+      "hits": 576,
+      "fails": 0
+     }
+    }
    },
    "CHK-004": {
     "status": "PASS",
     "hits": 1244,
-    "fails": 0
+    "fails": 0,
+    "runs": {
+     "base.s1": {
+      "hits": 1244,
+      "fails": 0
+     }
+    }
    },
    "CHK-005": {
-    "status": "PASS",
+    "status": "FAIL",
     "tests": [
      "test_chk_005_exhaustive_sweep",
      "test_regression_random"
+    ],
+    "verified_in": [
+     "base.s1",
+     "Width_5.s1"
+    ],
+    "failed_in": [
+     "Width_1.s1"
     ]
    }
   }
@@ -77,69 +109,78 @@
    "Width": 2
   },
   "tests": {
-   "pass": 2
+   "fail": 2
   },
   "integration": {
    "ok": true,
-   "issues": []
+   "issues": [],
+   "port_widths": {
+    "Width_1": {
+     "in_i": 1
+    },
+    "Width_5": {
+     "in_i": 5,
+     "cnt_o": 3
+    }
+   }
   },
   "coverage": {
    "status": "measured",
    "metric": "line",
-   "hit": 14,
-   "total": 14,
+   "hit": 35,
+   "total": 35,
    "percent": 100.0,
    "files": {
     "cc_lzc.sv": {
-     "hit": 14,
-     "total": 14
+     "hit": 35,
+     "total": 35
     }
    },
    "executed_lines": {
-    "cc_lzc.sv": "28,30,32,48-50,52,56-58,75-76,102-103"
+    "cc_lzc.sv": "28,30,32,41-42,48-50,52,56-58,75-76,94-95,102-103"
    },
    "metrics": {
     "line": {
-     "hit": 14,
-     "total": 14,
+     "hit": 35,
+     "total": 35,
      "percent": 100.0,
      "files": {
       "cc_lzc.sv": {
-       "hit": 14,
-       "total": 14
+       "hit": 35,
+       "total": 35
       }
      }
     },
     "block": {
-     "hit": 2,
-     "total": 2,
+     "hit": 4,
+     "total": 4,
      "percent": 100.0,
      "files": {
       "cc_lzc.sv": {
-       "hit": 2,
-       "total": 2
+       "hit": 4,
+       "total": 4
       }
      }
     },
     "expression": {
-     "hit": 7,
-     "total": 9,
-     "percent": 77.8,
+     "hit": 37,
+     "total": 42,
+     "percent": 88.1,
      "files": {
       "cc_lzc.sv": {
-       "hit": 7,
-       "total": 9
+       "hit": 37,
+       "total": 42
       }
      }
     },
     "toggle": {
-     "hit": 17,
-     "total": 24,
-     "percent": 70.8,
+     "hit": 86,
+     "total": 152,
+     "percent": 56.6,
      "files": {
       "cc_lzc.sv": {
-       "hit": 17,
-       "total": 24
+       "hit": 86,
+       "total": 152
       }
      }
     },
@@ -161,7 +202,7 @@
      "file": "cc_lzc.sv",
      "line": 102,
      "what": "((NumLevels > 32'h0)==0) => 0",
-     "points": 1,
+     "points": 2,
      "detail": [
       "((NumLevels > 32'h0)==0) => 0"
      ]
@@ -171,32 +212,19 @@
      "file": "cc_lzc.sv",
      "line": 103,
      "what": "((NumLevels > 32'h0)==0) => 0",
-     "points": 1,
+     "points": 2,
      "detail": [
       "((NumLevels > 32'h0)==0) => 0"
      ]
     },
     {
-     "metric": "toggle",
+     "metric": "expression",
      "file": "cc_lzc.sv",
-     "line": 48,
-     "what": "gen_lzc.index_lut",
-     "points": 3,
+     "line": 94,
+     "what": "(sel_nodes[$unsigned(3'(((((32'sh2 ** (32'sh1 + 32'sh1)) - 32'sh1) + (32'sh1 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+     "points": 1,
      "detail": [
-      "gen_lzc.index_lut[0][0]:0->1",
-      "gen_lzc.index_lut[0][0]:1->0",
-      "gen_lzc.index_lut[1][0]:1->0"
-     ]
-    },
-    {
-     "metric": "toggle",
-     "file": "cc_lzc.sv",
-     "line": 49,
-     "what": "gen_lzc.sel_nodes",
-     "points": 2,
-     "detail": [
-      "gen_lzc.sel_nodes[1]:0->1",
-      "gen_lzc.sel_nodes[1]:1->0"
+      "(sel_nodes[$unsigned(3'(((((32'sh2 ** (32'sh1 + 32'sh1)) - 32'sh1) + (32'sh1 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
      ]
     },
     {
@@ -204,62 +232,219 @@
      "file": "cc_lzc.sv",
      "line": 50,
      "what": "gen_lzc.index_nodes",
-     "points": 2,
+     "points": 32,
      "detail": [
       "gen_lzc.index_nodes[1][0]:0->1",
-      "gen_lzc.index_nodes[1][0]:1->0"
+      "gen_lzc.index_nodes[1][0]:1->0",
+      "gen_lzc.index_nodes[1][2]:0->1",
+      "gen_lzc.index_nodes[1][2]:1->0",
+      "gen_lzc.index_nodes[2][0]:0->1",
+      "gen_lzc.index_nodes[2][0]:1->0",
+      "gen_lzc.index_nodes[2][1]:0->1",
+      "gen_lzc.index_nodes[2][1]:1->0"
+     ]
+    },
+    {
+     "metric": "toggle",
+     "file": "cc_lzc.sv",
+     "line": 48,
+     "what": "gen_lzc.index_lut",
+     "points": 28,
+     "detail": [
+      "gen_lzc.index_lut[0][0]:0->1",
+      "gen_lzc.index_lut[0][0]:1->0",
+      "gen_lzc.index_lut[0][1]:0->1",
+      "gen_lzc.index_lut[0][1]:1->0",
+      "gen_lzc.index_lut[0][2]:0->1",
+      "gen_lzc.index_lut[0][2]:1->0",
+      "gen_lzc.index_lut[1][0]:1->0",
+      "gen_lzc.index_lut[1][1]:0->1"
+     ]
+    },
+    {
+     "metric": "toggle",
+     "file": "cc_lzc.sv",
+     "line": 49,
+     "what": "gen_lzc.sel_nodes",
+     "points": 6,
+     "detail": [
+      "gen_lzc.sel_nodes[1]:0->1",
+      "gen_lzc.sel_nodes[1]:1->0",
+      "gen_lzc.sel_nodes[6]:0->1",
+      "gen_lzc.sel_nodes[6]:1->0",
+      "gen_lzc.sel_nodes[7]:0->1",
+      "gen_lzc.sel_nodes[7]:1->0"
      ]
     }
    ],
    "design_scope": {
     "rule": "left out: never-executed points of package code that the elaborated design does not contain (Verilator instruments every function of an imported package, called or not), and toggles of signal bits that Yosys constant propagation proves constant with the run's parameters, except on signals where the simulator recorded a toggle of such a bit (then the signal counts whole)",
     "left_out": {
-     "block": 23,
-     "line": 39
+     "block": 69,
+     "line": 117
     },
     "scope_conflicts": 0,
     "signals_kept_whole": [],
     "all_points": {
      "block": {
-      "hit": 2,
-      "total": 25,
-      "percent": 8.0
+      "hit": 4,
+      "total": 73,
+      "percent": 5.5
      },
      "expression": {
-      "hit": 7,
-      "total": 9,
-      "percent": 77.8
+      "hit": 37,
+      "total": 42,
+      "percent": 88.1
      },
      "line": {
-      "hit": 14,
-      "total": 53,
-      "percent": 26.4
+      "hit": 35,
+      "total": 152,
+      "percent": 23.0
      },
      "toggle": {
-      "hit": 17,
-      "total": 24,
-      "percent": 70.8
+      "hit": 86,
+      "total": 152,
+      "percent": 56.6
      }
     }
-   }
+   },
+   "scope": "merged over 3 run(s) of the run set"
   },
-  "run_set": null
+  "run_set": {
+   "primary": "base.s1",
+   "failed_runs": [],
+   "runs": [
+    {
+     "label": "base.s1",
+     "config": "base",
+     "seed": 1,
+     "note": "the default configuration",
+     "overrides": {},
+     "params": {
+      "Width": 2
+     },
+     "opts": {
+      "defines": [],
+      "plusargs": ""
+     },
+     "clock_periods": {},
+     "status": "ran",
+     "tests": {
+      "pass": 2
+     },
+     "assertions_failing": [],
+     "not_verifiable": [],
+     "coverage_percent": {
+      "line": 100.0,
+      "block": 100.0,
+      "expression": 77.8,
+      "toggle": 70.8,
+      "functional": 100.0
+     }
+    },
+    {
+     "label": "Width_1.s1",
+     "config": "Width_1",
+     "seed": 1,
+     "note": "Width=1: smallest legal value, from the RTL's own check (cc_lzc.sv: `ASSERT_INIT(width_0, Width > 0, \"input must be at least one bit wide\"))",
+     "overrides": {
+      "Width": 1
+     },
+     "params": {
+      "Width": 1
+     },
+     "opts": {
+      "defines": [],
+      "plusargs": ""
+     },
+     "port_widths": {
+      "in_i": 1
+     },
+     "fixed_width_checks": [
+      "CHK-001",
+      "CHK-002",
+      "CHK-003",
+      "CHK-004"
+     ],
+     "fixed_width_cover": true,
+     "clock_periods": {},
+     "status": "ran",
+     "tests": {
+      "fail": 2
+     },
+     "assertions_failing": [],
+     "not_verifiable": [
+      "CHK-001",
+      "CHK-002",
+      "CHK-003",
+      "CHK-004"
+     ],
+     "coverage_percent": {
+      "line": 100.0,
+      "expression": 100.0,
+      "toggle": 100.0,
+      "functional": 50.0
+     }
+    },
+    {
+     "label": "Width_5.s1",
+     "config": "Width_5",
+     "seed": 1,
+     "note": "Width=5: larger legal value, from the RTL's own check (cc_lzc.sv: `ASSERT_INIT(width_0, Width > 0, \"input must be at least one bit wide\"))",
+     "overrides": {
+      "Width": 5
+     },
+     "params": {
+      "Width": 5
+     },
+     "opts": {
+      "defines": [],
+      "plusargs": ""
+     },
+     "port_widths": {
+      "in_i": 5,
+      "cnt_o": 3
+     },
+     "fixed_width_checks": [
+      "CHK-001",
+      "CHK-002",
+      "CHK-003",
+      "CHK-004"
+     ],
+     "fixed_width_cover": true,
+     "clock_periods": {},
+     "status": "ran",
+     "tests": {
+      "pass": 2
+     },
+     "assertions_failing": [],
+     "not_verifiable": [
+      "CHK-001",
+      "CHK-002",
+      "CHK-003",
+      "CHK-004"
+     ],
+     "coverage_percent": {
+      "line": 100.0,
+      "block": 100.0,
+      "expression": 89.7,
+      "toggle": 52.5,
+      "functional": 94.4
+     }
+    }
+   ]
+  }
  },
  "mutation": {
   "count": 6,
-  "killed": 2,
-  "survived": 4,
+  "killed": 5,
+  "survived": 1,
   "not_compiled": 0,
-  "score": 33.3,
+  "score": 83.3,
   "threshold": 85.0,
   "equivalence": null,
-  "rules_attributed": 4,
-  "rules_below_threshold": [
-   "LZ-T1.1-01",
-   "LZ-T1.1-02",
-   "LZ-T1.1-03",
-   "LZ-T1.1-04"
-  ]
+  "rules_attributed": 0,
+  "rules_below_threshold": []
  },
  "coverage_closure": {
   "metric": "line",
@@ -277,25 +462,25 @@
    }
   },
   "final": {
-   "hit": 14,
-   "total": 14,
+   "hit": 35,
+   "total": 35,
    "percent": 100.0,
    "files": {
     "cc_lzc.sv": {
-     "hit": 14,
-     "total": 14
+     "hit": 35,
+     "total": 35
     }
    }
   }
  },
  "triage": {
-  "clusters": 0,
-  "analysed": null
+  "clusters": 2,
+  "analysed": 0
  },
  "formal": null,
  "cdc": {
   "verdict": "clean",
-  "configurations": 1,
+  "configurations": 3,
   "counts": {
    "DERIVED_CLOCK": 0,
    "OUTPUT_FROM_OTHER_DOMAIN": 0,
@@ -331,11 +516,57 @@
       "no legal values"
      ],
      "ran": [
-      2
+      1,
+      2,
+      5
      ]
     }
    ]
   },
-  "inputs": []
+  "inputs": [],
+  "config_only": [
+   {
+    "test": "test_chk_005_exhaustive_sweep",
+    "failed_in": [
+     "Width_1.s1"
+    ],
+    "params": {
+     "Width_1.s1": {
+      "Width": 1
+     }
+    },
+    "notes": {
+     "Width_1.s1": "Width=1: smallest legal value, from the RTL's own check (cc_lzc.sv: `ASSERT_INIT(width_0, Width > 0, \"input must be at least one bit wide\"))"
+    }
+   },
+   {
+    "test": "test_regression_random",
+    "failed_in": [
+     "Width_1.s1"
+    ],
+    "params": {
+     "Width_1.s1": {
+      "Width": 1
+     }
+    },
+    "notes": {
+     "Width_1.s1": "Width=1: smallest legal value, from the RTL's own check (cc_lzc.sv: `ASSERT_INIT(width_0, Width > 0, \"input must be at least one bit wide\"))"
+    }
+   }
+  ],
+  "fixed_width_checks": {
+   "Width_1.s1": [
+    "CHK-001",
+    "CHK-002",
+    "CHK-003",
+    "CHK-004"
+   ],
+   "Width_5.s1": [
+    "CHK-001",
+    "CHK-002",
+    "CHK-003",
+    "CHK-004"
+   ]
+  }
  }
 }

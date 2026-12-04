@@ -380,6 +380,16 @@ còn lại giữ nguyên.
 | 32.2 | Chạy test và mutation ở mọi cấu hình (dùng cơ chế kit `min`/`wide` đã có); mutant chỉ bị giết khi ít nhất một cấu hình giết nó. | c_lzc: mutation tăng từ 33,3 %; ghi kết quả thật, không sửa test. |
 | 32.3 | Test nào giả định một độ rộng cố định thì báo, không tự sửa. | Unit test. |
 
+**Trạng thái (2026-12-04).** 32.1–32.3 xong, không gọi agent. `nnc params <ip> --sweep --write` đề xuất run set
+(giá trị nhỏ nhất và một giá trị lớn hơn của từng tham số, lấy từ spec, hoặc từ chính assertion của RTL khi spec
+không có); tham số không có dải giá trị ở đâu cả thì không chạy. c_lzc chạy `Width` = 1, 2, 5: mutation từ 33,3 %
+lên 83,3 % (cùng 6 mutant); ở `Width = 1` cả hai test lỗi: input toàn 0 thì RTL cho `cnt_o` = 1, tài liệu ngụ ý 0.
+Đây đúng là câu hỏi mà bước review đã nêu. Chưa có agent phân tích (triage cần agent), để người duyệt quyết.
+Hai lỗi của flow lộ ra và đã sửa: test bench giữ độ rộng port của tài liệu interface (giờ đọc từ RTL đã elaborate
+ở từng cấu hình); assertion do agent viết cho port 2 bit bị tính ở độ rộng khác (giờ không tính, và có báo).
+Còn thiếu: assertion của c_lzc chỉ kiểm ở `Width = 2`; muốn assertion theo tham số thì contract phải mang biểu
+thức độ rộng thay vì con số.
+
 ### Giai đoạn 33: lấp lỗ coverage chức năng (tốn tiền, hỏi trước)
 
 | Bước | Việc | Kiểm |
