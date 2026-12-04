@@ -25,7 +25,7 @@ Generated 2026-12-03T13:29:10+00:00 by NNC Pipeline.
 
 ## Not verified: gaps of the specification and of the tests
 
-Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+Found by code, no agent: parts of the RTL the specification never names, inputs no test changed (toggle coverage of the top), and what the other configurations of the run set did not check.
 
 - Parameter STEPS_AT_ONCE: not named in the specification and no legal values given; value(s) run: 1.
 - Parameter CARRY_CHAIN: not named in the specification and no legal values given; value(s) run: 4.

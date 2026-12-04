@@ -286,8 +286,9 @@ def _untested_section(u: dict | None) -> list[str]:
     lines = untested_lines(u)
     if not lines:
         return []
-    return ["## Not verified: gaps of the specification and of the tests", "", "Found by code, no agent: parts of the RTL the specification never names, and "
-            "inputs no test changed (toggle coverage of the top).", "", *[f"- {en}" for en, _vi in lines], ""]
+    return ["## Not verified: gaps of the specification and of the tests", "", "Found by code, no agent: parts of the RTL the specification never names, inputs "
+            "no test changed (toggle coverage of the top), and what the other configurations of the run set did "
+            "not check.", "", *[f"- {en}" for en, _vi in lines], ""]
 
 
 def to_markdown(rep: dict, contract: dict, mutation: dict | None) -> str:

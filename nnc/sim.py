@@ -481,12 +481,103 @@ def config_kit_files(contract: dict, rtl: list[Path], sva: list[Path], tests: li
         gen = " ".join(f"-G{k}={v}" for k, v in r["params"].items())
         note = f" ({r['note']})" if r.get("note") else ""
         out[f"sim/{folder}/Makefile"] = CONFIG_MAKEFILE.format(name=r["config"], note=note, tests=mods)
+        c = resized(contract, r.get("port_widths"))
+        tb = "$(CURDIR)/nnc_tb_top.sv" if r.get("port_widths") else "$(KIT_DIR)/nnc_tb_top.sv"
+        if r.get("port_widths"):          # other port widths in this configuration: its own test bench top
+            out[f"sim/{folder}/nnc_tb_top.sv"] = tb_top(c, [f.stem for f in sva])
         out[f"sim/{folder}/Makefile.cocotb"] = CONFIG_COCOTB.format(
-            name=r["config"], sources=f"{rtl_s} {sva_s} $(KIT_DIR)/nnc_tb_top.sv", tests=mods, gen=gen,
+            name=r["config"], sources=f"{rtl_s} {sva_s} {tb}", tests=mods, gen=gen,
             coverage=COVERAGE_ARGS, opts=_opts_lines(r.get("opts")))
         out[f"sim/{folder}/nnc_interface.json"] = json.dumps(
-            interface_config(contract["interface"], r["params"], r.get("clock_periods"), r.get("opts")), indent=1) + "\n"
+            interface_config(c["interface"], r["params"], r.get("clock_periods"), r.get("opts")), indent=1) + "\n"
     out["sim/configs/runs.tsv"] = "\n".join(rows) + "\n"
+    return out
+
+
+def literal_width_ports(contract: dict) -> list[str]:
+    """Ports of the contract whose width is a number, not an expression of the parameters (an interface written
+    from the RTL at its default parameters, nnc adapt): another parameter value can change their real width."""
+    return [p["name"] for p in contract["interface"]["ports"]
+            if not p.get("virtual") and re.fullmatch(r"\s*\d+\s*", str(p.get("width")))]
+
+
+WIDTH_PROBE = ("verilator --json-only --Mdir {d} -Wno-fatal -Wno-lint -Wno-style --top-module {top} {gen} {defs} "
+               "+incdir+rtl {srcs} > {d}.log 2>&1")
+
+
+def probe_widths(host: SimHost, rtl: list[Path], top: str, configs: dict[str, tuple[dict, list[str]]],
+                 timeout_s: int = 1800) -> dict[str, dict[str, int]]:
+    """Port widths of the DUT elaborated with each configuration {name: (parameter values, macros)}, from one
+    Verilator --json-only run each (ROADMAP 32). A configuration whose elaboration fails is left out."""
+    from nnc import intake
+    files: dict[str, object] = dict(rtl_headers(rtl))
+    for f in rtl:
+        files[f"rtl/{f.name}"] = f
+    srcs = " ".join(f"rtl/{f.name}" for f in rtl)
+    names = list(configs)
+    script = "\n".join(WIDTH_PROBE.format(d=f"W{i:02d}", top=top, srcs=srcs,
+                                          gen=" ".join(f"-G{k}={v}" for k, v in configs[n][0].items()),
+                                          defs=" ".join(f"+define+{x}" for x in configs[n][1]))
+                       for i, n in enumerate(names)) + "\n"
+    res = host.run(files, script, ["W*/*.tree.json"], timeout_s=timeout_s, tag="widths")
+    out: dict[str, dict[str, int]] = {}
+    for i, n in enumerate(names):
+        tree = next(iter(sorted((res.out_dir / f"W{i:02d}").glob("*.tree.json"))), None) \
+            if (res.out_dir / f"W{i:02d}").is_dir() else None
+        if tree is None:
+            continue
+        ports, _ = intake.ports_from_tree(json.loads(tree.read_text(encoding="utf-8")), top)
+        out[n] = {p["name"]: p["width"] for p in ports if isinstance(p.get("width"), int)}
+    return out
+
+
+def changed_widths(contract: dict, widths: dict[str, int]) -> dict[str, int]:
+    """The ports of literal width whose elaborated width differs: {port: width}."""
+    by = {p["name"]: p for p in contract["interface"]["ports"]}
+    return {n: widths[n] for n in literal_width_ports(contract) if n in widths and int(by[n]["width"]) != widths[n]}
+
+
+def resized(contract: dict, port_widths: dict[str, int] | None) -> dict:
+    """The contract with the given ports at another width (a configuration of the run set): test bench top and
+    nnc_interface.json then match the DUT of that configuration. Unchanged when `port_widths` is empty."""
+    if not port_widths:
+        return contract
+    iface = dict(contract["interface"])
+    iface["ports"] = [{**p, "width": str(port_widths[p["name"]])} if p["name"] in port_widths else p
+                      for p in iface["ports"]]
+    return {**contract, "interface": iface}
+
+
+def checker_port_widths(text: str) -> dict[str, int | None]:
+    """Widths of the ports of a checker module as declared: a number ([3:0] -> 4, no range -> 1), or None when the
+    range is an expression (of the parameters)."""
+    out: dict[str, int | None] = {}
+    head = text.split(");", 1)[0]
+    for m in re.finditer(r"\b(?:input|output|inout)\s+(?:wire\s+|logic\s+|reg\s+|bit\s+)?(?:signed\s+)?"
+                         r"(\[[^\]]*\])?\s*(\w+)", head):
+        rng, name = m.group(1), m.group(2)
+        if not rng:
+            out[name] = 1
+            continue
+        lit = re.fullmatch(r"\[\s*(\d+)\s*:\s*(\d+)\s*\]", rng)
+        out[name] = abs(int(lit.group(1)) - int(lit.group(2))) + 1 if lit else None
+    return out
+
+
+def fixed_width_checks(sva: list[Path], port_widths: dict[str, int]) -> dict[str, str]:
+    """Checks of the checker modules that declare a port at a fixed width other than its width in this
+    configuration: {check: reason}. Their assertions were written for the default widths; in this configuration
+    they would compare truncated or zero-extended values, so their results there are not evidence (ROADMAP 32)."""
+    out: dict[str, str] = {}
+    for f in sva:
+        text = f.read_text(encoding="utf-8", errors="replace")
+        decl = checker_port_widths(text)
+        bad = [f"{p} declared {decl[p]} bit(s), {w} here" for p, w in port_widths.items()
+               if decl.get(p) is not None and decl[p] != w]
+        if not bad:
+            continue
+        for cid in sorted(set(re.findall(r"(?<![A-Za-z0-9])CHK[-_]\d+(?!\d)", text))):
+            out[cid.replace("_", "-")] = f"{f.name} is written for fixed port widths ({'; '.join(bad)})"
     return out
 
 

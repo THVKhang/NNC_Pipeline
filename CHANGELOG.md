@@ -8,6 +8,25 @@ approval is recorded as delegated. See [docs/G4_REVIEW_REQUEST.md](docs/G4_REVIE
 
 ## Unreleased
 
+### Phase 32: other parameter values
+- `nnc params <ip> --sweep [--write]`: a run set with the smallest and a larger legal value of each parameter (one
+  at a time), from the specification's legal values or a check of the RTL itself (`ASSERT_INIT`, `assert`,
+  `if (..) $error`). Nothing is guessed: a parameter with no legal values anywhere is not swept. Never written over
+  an existing `run_set.json`. The report's Not verified section says when only the default ran and what the
+  sweep would add.
+- A configuration that changes the width of ports the contract gives as numbers (an interface written by
+  `nnc adapt`) gets its port widths from the elaborated DUT; its test bench, interface file, mutants and kit
+  folder use them (`integration.port_widths`).
+- Checkers declared with fixed port widths are not counted in configurations where those widths differ (they
+  would compare truncated values); recorded per run (`fixed_width_checks`), in the kit comparison too, and
+  reported. A test that passes at the default and fails elsewhere is reported (the test may assume the default,
+  or the RTL is wrong there).
+- With `--backend replay`, the two agent steps after simulation (triage, attribution of mutants to rules) are
+  recorded as not run instead of stopping the flow.
+- c_lzc rerun with `Width` = 1, 2, 5 (no agent): mutation 33.3 % -> 83.3 % on the same mutants; at `Width = 1`
+  both tests fail (all-zero input gives `cnt_o` = 1, the documentation implies 0), the case the review had asked
+  about. See EVALUATION §20.
+
 ### Phase 31: what the results do not cover
 - Phase 30 showed that where the documentation says nothing, the flow checks nothing (`clr_i` of c_trip_counter,
   the widths of c_lzc), and the results did not say so. Now, by code and without an agent

@@ -32,7 +32,7 @@ Generated 2026-11-25T09:42:14+00:00 by NNC Pipeline.
 
 ## Not verified: gaps of the specification and of the tests
 
-Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+Found by code, no agent: parts of the RTL the specification never names, inputs no test changed (toggle coverage of the top), and what the other configurations of the run set did not check.
 
 - Input i_a_param: some bit changes never happened in a test.
 - Input i_a_address: some bit changes never happened in a test.

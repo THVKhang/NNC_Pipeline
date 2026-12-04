@@ -486,6 +486,7 @@ python -m nnc flow my_ip                           # ingest .. review (G1), cont
 # D1: the configuration of the RTL
 python -m nnc params my_ip                         # parameters, defaults, legal values (parsed from the contract)
 python -m nnc params my_ip --choose PARA_X_DEPTH=16 --by "Your Name"   # illegal values are refused
+python -m nnc params my_ip --sweep --write          # run_set.json with the smallest and a larger legal value of each
 python -m nnc gate approve my_ip D1_config --by "Your Name"
 
 # D2: the RTL (agent A15: spec, approved rules, interface, configuration, docs/RTL_RULES.md; never the verification)

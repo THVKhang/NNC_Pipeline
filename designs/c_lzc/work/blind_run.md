@@ -30,3 +30,18 @@ table and the documentation comments (`///`) of the file (sources in `NOTICE.md`
   polarity, AND instead of OR in the tree).
 - Open question raised by review (left open): the width of `cnt_o` and its value for `Width = 1`.
 - Agent cost: 1.79 USD in all (4 runs).
+
+## Phase 32: other widths (2026-12-04, no agent)
+
+`nnc params c_lzc --sweep --write` proposed `run_set.json`: `Width` = 1 (the smallest value the RTL's own check
+`` `ASSERT_INIT(width_0, Width > 0, ..) `` allows), 2 (the default) and 5 (2 x 2 + 1: an odd leaf in the tree of
+`generate` levels). The specification gives no legal widths; the values come from the RTL, and the note of each
+configuration says so. Then `nnc flow c_lzc --from sim --unreviewed --backend replay` (no agent; triage and the
+attribution of mutants to rules, which need one, are recorded as not run).
+
+| Step | What happened | By |
+|---|---|---|
+| Flow fault 7 | The test bench top kept the port widths of the interface document (`in_i` 2 bits): at `Width = 5` the tests drove a 2-bit port. The run set now reads the port widths of each configuration from the elaborated DUT (Verilator `--json-only`) and builds that configuration's test bench, interface file and kit folder with them (`integration.port_widths` in `results.json`). | Claude, fix of the flow |
+| Flow fault 8 | The checkers (`nnc_chk_lzc.sv`, `nnc_cov.sv`) were written for the widths of the contract (`in_i != 2'b00`, `[1:0] in_i`): at other widths they compare truncated values and fail. Their results in those configurations are now not counted, and reported (`fixed_width_checks`): the assertions are evidence only at `Width = 2`; the tests, which read the width, run everywhere. The same rule applies to the mutants and to the kit comparison. | Claude, fix of the flow |
+| Result | Tests: pass at 2 and 5, both fail at 1: in_i = 0 gives `cnt_o` = 1, the documentation says "the maximum number of zeros - 1", which is 0 for one bit. The RTL's `gen_degenerate_lzc` branch sets `cnt_o[0] = !in_i[0]`. This is the case the review had raised as an open question ("its value for `Width = 1`"). Not analysed by an agent (triage needs one); left for the reviewer: an RTL fault at `Width = 1`, or a width the documentation does not mean. | the flow |
+| Mutation | Same six mutants as before: 83.3 % (5/6), was 33.3 %. The three survivors on the tree lines are killed at `Width = 5`; the one left changes the value of `cnt_o` for `NumLevels = 0`, which this branch (`Width > 1`) never has: an equivalent mutant. | the flow |

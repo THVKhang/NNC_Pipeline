@@ -271,6 +271,24 @@ def cmd_params(args) -> int:
     if not path.is_file():
         raise ProjectError("no contract yet: the parameter table comes from contract.json (G2)")
     c = json.loads(path.read_text(encoding="utf-8"))
+    if args.sweep:
+        from nnc import sweep
+        from nnc.sim import rtl_files
+        prop = sweep.propose(c, rtl_files(d.root / "rtl"))
+        for x in prop["configs"]:
+            print(f"  {x['name']:<28} {x['note']}")
+        for x in prop["not_swept"]:
+            print(f"  not swept {x['name']}: {x['why']}")
+        if len(prop["configs"]) < 2:
+            print("nothing to sweep")
+            return 1
+        if args.write:
+            print(f"-> {sweep.write(d.root, prop)}; the next simulation (nnc run --from sim) runs every configuration")
+        elif (d.root / "run_set.json").exists():
+            print("run_set.json exists already: compare it with this proposal")
+        else:
+            print("not written: add --write to save it as run_set.json")
+        return 0
     if args.choose is not None:
         doc = params.choose(d.work, c, params.parse_assignments(args.choose), args.by or "", args.note or "",
                             args.accept_unchecked)
@@ -912,6 +930,10 @@ def build_parser() -> argparse.ArgumentParser:
     g = s.add_mutually_exclusive_group()
     g.add_argument("--check", action="store_true", help="check defaults, run_set.json and final_config.json")
     g.add_argument("--choose", nargs="*", metavar="NAME=VALUE", help="record work/final_config.json (others: default)")
+    g.add_argument("--sweep", action="store_true", help="propose other configurations to simulate (smallest and a "
+                   "larger legal value of each parameter, from the specification or a check in the RTL)")
+    s.add_argument("--write", action="store_true", help="with --sweep: write the proposal as run_set.json (never "
+                   "over an existing one)")
     s.add_argument("--by", help="who chooses (required with --choose)")
     s.add_argument("--note", help="why (recorded)")
     s.add_argument("--accept-unchecked", action="store_true",

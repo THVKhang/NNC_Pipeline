@@ -17,7 +17,8 @@ from pathlib import Path
 
 from nnc import coverage as coverage_mod
 from nnc.agents.backend import AgentTask
-from nnc.sim import SIM_SCRIPT, build_inputs, checker_files, default_jobs, param_values, parse_results, rtl_files
+from nnc.sim import (SIM_SCRIPT, build_inputs, checker_files, default_jobs, fixed_width_checks, param_values,
+                     parse_results, resized, rtl_files)
 from nnc.simhost import SimHost
 
 OPERATORS = [
@@ -186,7 +187,8 @@ def run(host: SimHost, contract: dict, rtl_dir: Path, sva_dir: Path, test_file: 
         files: dict[str, object] = {}
         for key, m, r in jobs:
             if r["label"] not in bases:
-                bases[r["label"]] = build_inputs(contract, rtl, sva, test_file, param_values(contract, r.get("params")),
+                bases[r["label"]] = build_inputs(resized(contract, r.get("port_widths")), rtl, sva, test_file,
+                                                 param_values(contract, r.get("params")),
                                                  coverage=False, clock_periods=r.get("clock_periods"), opts=r.get("opts"))
             for rel, src in bases[r["label"]].items():
                 files[f"{key}/{rel}"] = src
@@ -197,8 +199,15 @@ def run(host: SimHost, contract: dict, rtl_dir: Path, sva_dir: Path, test_file: 
         one = SIM_SCRIPT.format(seed="$(cat seed.txt)", jobs=max(1, default_jobs() // max(1, parallel))).replace("\n", "; ")
         script = f"ls -d M* | xargs -P {parallel} -I{{}} bash -c 'cd {{}} && {one}'\n"
         res = host.run(files, script, ["M*/sim.log", "M*/results.xml"], timeout_s=timeout_s, tag=tag)
-        return {key: parse_results(res.out_dir / key, names) if (res.out_dir / key).is_dir()
-                else {"built": False, "tests": [], "assertions": {}} for key, _, _ in jobs}
+        out = {}
+        for key, _m, r in jobs:
+            p = parse_results(res.out_dir / key, names) if (res.out_dir / key).is_dir() else {
+                "built": False, "tests": [], "assertions": {}}
+            stale = fixed_width_checks(sva, r.get("port_widths") or {})
+            if stale:    # checkers written for the default widths are no evidence in this configuration
+                p["assertions"] = {k: v for k, v in (p.get("assertions") or {}).items() if k not in stale}
+            out[key] = p
+        return out
 
     first = simulate([(m.id, m, where[id(m)]) for m in mutants], "mutate")
     results = []

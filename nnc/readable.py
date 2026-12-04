@@ -470,7 +470,20 @@ def untested(root: Path, docs: list[Path] | None = None) -> dict:
             if vals:
                 g["ran"] = vals
     inputs = constant_inputs(root, results, intake)
-    return {"spec": gaps, "inputs": inputs}
+    out = {"spec": gaps, "inputs": inputs}
+    from nnc import sweep
+    out["config_only"] = sweep.config_only_failures(results)
+    out["fixed_width_checks"] = sweep.fixed_width_checks(results)
+    contract = _read(w / "contract.json")
+    if contract and results and not (root / "run_set.json").exists():
+        try:
+            from nnc.sim import rtl_files
+            prop = sweep.propose(contract, rtl_files(root / "rtl"))
+            if prop["swept"]:
+                out["sweep"] = prop["swept"]
+        except Exception:  # noqa: BLE001 - a proposal is a hint; the rest stands
+            pass
+    return out
 
 
 def untested_lines(u: dict | None) -> list[tuple[str, str]]:
@@ -495,6 +508,29 @@ def untested_lines(u: dict | None) -> list[tuple[str, str]]:
         else:
             out.append((f"Parameter {p['name']}: {en}; only the default {p.get('default')} is run.",
                         f"Tham số {p['name']}: {vi}; chỉ chạy giá trị mặc định {p.get('default')}."))
+    if u.get("sweep"):
+        vals = ", ".join(f"{s['name']}={s['value']}" for s in u["sweep"])
+        src = " and ".join(sorted({"the specification" if s["source"] == "specification" else "a check in the RTL"
+                                   for s in u["sweep"]}))
+        out.append((f"Only the default configuration was simulated; other legal values ({src}): {vals}. "
+                    "`nnc params <design> --sweep --write` adds them to a run set (no agent).",
+                    f"Chỉ mô phỏng cấu hình mặc định; còn các giá trị hợp lệ khác ({src}): {vals}. "
+                    "`nnc params <design> --sweep --write` thêm chúng vào run set (không agent)."))
+    fw = u.get("fixed_width_checks") or {}
+    if fw:
+        checks = sorted({c for v in fw.values() for c in v})
+        runs = ", ".join(fw)
+        out.append((f"Checks {', '.join(checks)} are written for the default port widths, so they were not checked "
+                    f"in {runs} (only the tests were).",
+                    f"Các check {', '.join(checks)} được viết cho độ rộng port mặc định, nên không được kiểm ở "
+                    f"{runs} (chỉ có test chạy)."))
+    for f in u.get("config_only") or []:
+        where = "; ".join(f"{lb} ({', '.join(f'{k}={v}' for k, v in p.items()) or (f.get('notes') or {}).get(lb) or 'default parameters'})"
+                          for lb, p in f["params"].items())
+        out.append((f"Test {f['test']} passes in the default configuration and fails in {where}: the test may "
+                    "assume the default configuration, or the RTL is wrong there.",
+                    f"Test {f['test']} qua ở cấu hình mặc định nhưng lỗi ở {where}: có thể test giả định cấu hình "
+                    "mặc định, hoặc RTL sai ở cấu hình đó."))
     for i in u.get("inputs") or []:
         if i["constant"]:
             out.append((f"Input {i['name']} kept one value in every test: its effect was never exercised.",

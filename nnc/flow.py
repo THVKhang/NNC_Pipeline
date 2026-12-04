@@ -839,7 +839,22 @@ def stage_triage(d: Design, o: Options) -> None:
     for f in sorted((d.root / "verif").rglob("*")):
         if f.is_file() and f.suffix in (".sv", ".py"):
             files[f"verif/{f.relative_to(d.root / 'verif').as_posix()}"] = f
-    tri = triage.run(results, contract, files, _backend(d, o), _logs(d), model=o.triage_model)
+    from nnc.agents.runtime import ReplayMiss
+    try:
+        tri = triage.run(results, contract, files, _backend(d, o), _logs(d), model=o.triage_model)
+    except ReplayMiss:
+        # replay never calls an agent: the failures are recorded as not analysed, and the flow goes on (ROADMAP 32)
+        n = len(triage.clusters(results, contract))
+        tri = {"analyses": [], "clusters": n, "analysed": 0,
+               "skipped": "replay: no cached answer for these failures, no agent was called"}
+        _write(d.work / "triage.json", tri)
+        (d.work / "triage.md").write_text(
+            f"# Triage\n\n{n} failure group(s), not analysed: this run used `--backend replay`, which never calls "
+            "an agent, and the cache has no answer for these failures. Run the triage with an agent "
+            f"(`nnc flow {d.name} --from triage --to triage`, agent cost) or read the failures in work/results.json.\n",
+            encoding="utf-8")
+        o.say(f"[triage] {n} failure group(s) not analysed: replay has no cached answer")
+        return
     _write(d.work / "triage.json", tri)
     (d.work / "triage.md").write_text(triage.to_markdown(tri), encoding="utf-8")
     o.say(f"[triage] {tri['clusters']} failure(s), {len(tri['analyses'])} analysed -> work/triage.md")
@@ -856,6 +871,7 @@ def stage_mutate(d: Design, o: Options) -> None:
             f = d.work / "runs" / f"{r['label']}.json"
             if r["status"] == "ran" and f.is_file():
                 runs.append({"label": r["label"], "params": r["overrides"], "opts": r["opts"],
+                             "port_widths": r.get("port_widths"),
                              "clock_periods": r["clock_periods"], "seed": r["seed"], "baseline": _read(f)["result"]})
         kw = {"runs": runs}
         o.say(f"[mutate] run set: {len(runs)} runs; each mutant runs where its line is executed (primary first)")
@@ -880,7 +896,14 @@ def stage_mutate(d: Design, o: Options) -> None:
     if res.get("runs") and run_set_path(d).is_file():
         files["run_set.json"] = run_set_path(d)
     rules = {r["id"] for r in _read(d.work / "rules.json")["rules"]}
-    res["attribution"] = mutate.attribute(res, files, rules, _backend(d, o), _logs(d), model=o.review_model)
+    from nnc.agents.runtime import ReplayMiss
+    try:
+        res["attribution"] = mutate.attribute(res, files, rules, _backend(d, o), _logs(d), model=o.review_model)
+    except ReplayMiss:
+        # the score is the simulations'; the attribution to rules is an agent's reading, and replay never calls
+        # one: the mutants are kept, the per-rule scores are left empty (ROADMAP 32)
+        res["attribution"] = {"mutants": {}, "unknown_ids": [], "skipped": "replay: no cached answer, no agent"}
+        o.say("[mutate] attribution to rules skipped: replay has no cached answer for these mutants")
     res["rule_scores"] = mutate.rule_scores(res, threshold)
     weak = [r for r, s in res["rule_scores"].items() if not s["meets_threshold"]]
     _write(d.work / "mutation.json", res)

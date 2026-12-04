@@ -1,22 +1,21 @@
 rm -f results.xml
 "make" -f Makefile results.xml
-make[1]: Entering directory '/root/nnc_runs/sim_d9fddde4'
-make[1]: warning: -j12 forced in makefile: resetting jobserver mode.
+make[1]: Entering directory '/root/nnc_runs/runset_ef7951e4/C01'
 mkdir -p sim_build
-/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir sim_build --top-module nnc_tb_top --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS "-Wl,-rpath,/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/libs -L/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/libs -lcocotbvpi_verilator" --assert --timing -Wno-fatal -Wno-WIDTH -Wno-UNOPTFLAT +incdir+/root/nnc_runs/sim_d9fddde4/rtl -GWidth=2 --coverage-line --coverage-toggle --coverage-expr /root/nnc_runs/sim_d9fddde4/rtl/cc_pkg.sv /root/nnc_runs/sim_d9fddde4/rtl/cc_lzc.sv /root/nnc_runs/sim_d9fddde4/sva/nnc_chk_lzc.sv /root/nnc_runs/sim_d9fddde4/sva/nnc_cov.sv /root/nnc_runs/sim_d9fddde4/nnc_tb_top.sv /opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/share/lib/verilator/verilator.cpp
-%Warning-SPLITVAR: /root/nnc_runs/sim_d9fddde4/rtl/cc_lzc.sv:49:30: 'nnc_tb_top.u_dut.gen_lzc.sel_nodes' marked split_var but will not be split because it is public
+/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir sim_build --top-module nnc_tb_top --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS "-Wl,-rpath,/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/libs -L/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/libs -lcocotbvpi_verilator" --assert --timing -Wno-fatal -Wno-WIDTH -Wno-UNOPTFLAT +incdir+/root/nnc_runs/runset_ef7951e4/C01/rtl -GWidth=2 --coverage-line --coverage-toggle --coverage-expr /root/nnc_runs/runset_ef7951e4/C01/rtl/cc_pkg.sv /root/nnc_runs/runset_ef7951e4/C01/rtl/cc_lzc.sv /root/nnc_runs/runset_ef7951e4/C01/sva/nnc_chk_lzc.sv /root/nnc_runs/runset_ef7951e4/C01/sva/nnc_cov.sv /root/nnc_runs/runset_ef7951e4/C01/nnc_tb_top.sv /opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/share/lib/verilator/verilator.cpp
+%Warning-SPLITVAR: /root/nnc_runs/runset_ef7951e4/C01/rtl/cc_lzc.sv:49:30: 'nnc_tb_top.u_dut.gen_lzc.sel_nodes' marked split_var but will not be split because it is public
    49 |     logic [2**NumLevels-1:0] sel_nodes                  /*verilator split_var*/;
       |                              ^~~~~~~~~
                    ... For warning description see https://verilator.org/warn/SPLITVAR?v=5.055
                    ... Use "/* verilator lint_off SPLITVAR */" and lint_on around source to disable this message.
-%Warning-SPLITVAR: /root/nnc_runs/sim_d9fddde4/rtl/cc_lzc.sv:50:45: 'nnc_tb_top.u_dut.gen_lzc.index_nodes' marked split_var but will not be split because it is public
+%Warning-SPLITVAR: /root/nnc_runs/runset_ef7951e4/C01/rtl/cc_lzc.sv:50:45: 'nnc_tb_top.u_dut.gen_lzc.index_nodes' marked split_var but will not be split because it is public
    50 |     logic [2**NumLevels-1:0][NumLevels-1:0] index_nodes /*verilator split_var*/;
       |                                             ^~~~~~~~~~~
 - V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-94-g4d23f6ea0 (mod)
-- Verilator: Built from 0.154 MB sources in 7 modules, into 0.215 MB in 8 C++ files needing 0.000 MB
-- Verilator: Walltime 1.134 s (elab=0.236, cvt=0.258, bld=0.000); cpu 0.024 s on 1 threads; allocated 21.750 MB
+- Verilator: Built from 0.157 MB sources in 7 modules, into 0.219 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 0.168 s (elab=0.001, cvt=0.161, bld=0.000); cpu 0.018 s on 1 threads; allocated 21.750 MB
 make -C sim_build  -f Vtop.mk
-make[2]: Entering directory '/root/nnc_runs/sim_d9fddde4/sim_build'
+make[2]: Entering directory '/root/nnc_runs/runset_ef7951e4/C01/sim_build'
 g++  -I.  -MMD -I/opt/oss-cad-suite/share/verilator/include -I/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"     -Os  -c -o verilator.o /opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/share/lib/verilator/verilator.cpp
 g++ -Os  -I.  -MMD -I/opt/oss-cad-suite/share/verilator/include -I/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"      -c -o verilated.o /opt/oss-cad-suite/share/verilator/include/verilated.cpp
 g++ -Os  -I.  -MMD -I/opt/oss-cad-suite/share/verilator/include -I/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"      -c -o verilated_dpi.o /opt/oss-cad-suite/share/verilator/include/verilated_dpi.cpp
@@ -28,10 +27,10 @@ python3 /opt/oss-cad-suite/share/verilator/bin/verilator_includer -DVL_INCLUDE_O
 g++ -Os  -I.  -MMD -I/opt/oss-cad-suite/share/verilator/include -I/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE="<Vtop.h>" -DVM_PREFIX_INCLUDE_DPI="<Vtop__Dpi.h>"      -c -o Vtop__ALL.o Vtop__ALL.cpp
 g++    -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_cov.o verilated_covergroup.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/libs -L/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o Vtop
 rm Vtop__ALL.verilator_deplist.tmp
-make[2]: Leaving directory '/root/nnc_runs/sim_d9fddde4/sim_build'
+make[2]: Leaving directory '/root/nnc_runs/runset_ef7951e4/C01/sim_build'
 rm -f results.xml
 COCOTB_TEST_MODULES=test_c_lzc COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=nnc_tb_top TOPLEVEL_LANG=verilog \
-         sim_build/Vtop  --assert --timing -Wno-fatal -Wno-WIDTH -Wno-UNOPTFLAT +incdir+/root/nnc_runs/sim_d9fddde4/rtl -GWidth=2 --coverage-line --coverage-toggle --coverage-expr   
+         sim_build/Vtop  --assert --timing -Wno-fatal -Wno-WIDTH -Wno-UNOPTFLAT +incdir+/root/nnc_runs/runset_ef7951e4/C01/rtl -GWidth=2 --coverage-line --coverage-toggle --coverage-expr   
      -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:216  in gpi_load_users                  Running entry func 'initialize' from loaded library '/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/libs/libcocotb.so'
      -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:96   in initialize                      Using Python 3.11.6 interpreter at /opt/oss-cad-suite/bin/tabbypy3
      0.00ns INFO     cocotb                             Running on Verilator version 5.055 devel
@@ -49,10 +48,10 @@ COCOTB_TEST_MODULES=test_c_lzc COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLE
  18190.00ns INFO     cocotb.regression                  **************************************************************************************************
                                                         ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
                                                         **************************************************************************************************
-                                                        ** test_c_lzc.test_chk_005_exhaustive_sweep   PASS        2045.00           0.00     627412.16  **
-                                                        ** test_c_lzc.test_regression_random          PASS       16145.00           0.02     847660.30  **
+                                                        ** test_c_lzc.test_chk_005_exhaustive_sweep   PASS        2045.00           0.01     312973.50  **
+                                                        ** test_c_lzc.test_regression_random          PASS       16145.00           0.03     469412.92  **
                                                         **************************************************************************************************
-                                                        ** TESTS=2 PASS=2 FAIL=0 SKIP=0                          18190.00           0.02     737094.05  **
+                                                        ** TESTS=2 PASS=2 FAIL=0 SKIP=0                          18190.00           0.05     390598.30  **
                                                         **************************************************************************************************
 - (null):0: Verilog $finish
 NNC_COVER COVP-001 hits=576
@@ -77,5 +76,5 @@ NNC_CHECK CHK-001 hits=1244 fails=0
 NNC_CHECK CHK-002 hits=576 fails=0
 NNC_CHECK CHK-003 hits=576 fails=0
 NNC_CHECK CHK-004 hits=1244 fails=0
-make[1]: Leaving directory '/root/nnc_runs/sim_d9fddde4'
+make[1]: Leaving directory '/root/nnc_runs/runset_ef7951e4/C01'
 NNC_MAKE_RC=0

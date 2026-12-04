@@ -1393,3 +1393,32 @@ SAME.
 The cost model (§18) refitted with the three designs: cost ≈ 0.0457 · tokens^0.590 USD, and the range of 0.5x-2x
 the middle held for 12 of the 16 designs (leave-one-out). c_pcpi_mul and c_pcpi_div, two small cores with long
 standards, cost less than the low end.
+
+## 20. Other parameter values (phase 32, 2026-12-04)
+
+`nnc params <ip> --sweep` proposes a run set: the smallest and a larger legal value of each parameter, one at a
+time, from the specification's legal values or, when it gives none, from a check of the RTL itself
+(`` `ASSERT_INIT(.., Width > 0, ..) ``, `assert`, `if (..) $error`). A parameter with neither is not swept. On the
+18 committed designs with a contract it proposes values for 13; c_pcpi_div and ot_rv_timer have no parameter, and
+c_trip_counter (`Width`), c_pcpi_mul (`STEPS_AT_ONCE`, `CARRY_CHAIN`) and c_uart (`DATA_WIDTH`) have no legal
+values anywhere, so they get none.
+
+c_lzc with `Width` = 1, 2, 5 (no agent):
+
+| | before (Width = 2) | after (1, 2, 5) |
+|---|---|---|
+| Tests | 2/2 | pass at 2 and 5, fail at 1 |
+| Checks | 5/5 PASS | 4 PASS, CHK-005 FAIL (at Width = 1) |
+| Line / expression / toggle coverage | 100 / 77.8 / 70.8 % | 100 / 88.1 / 56.6 % (more points exist at 5) |
+| Mutation (same 6 mutants) | 33.3 % (2/6) | 83.3 % (5/6) |
+
+- The failure at `Width = 1`: the documentation says an all-zero input gives "the maximum number of zeros - 1"
+  (0 for one bit); the RTL's one-bit branch gives 1. The review had asked about exactly this width. Whether it is
+  an RTL fault or a width the documentation does not cover is for the reviewer.
+- Two faults of the flow showed only with another width, and are fixed with unit tests: the test bench kept the
+  port widths of the interface document (now read from the elaborated DUT per configuration), and the assertions
+  the agent wrote for 2-bit ports were counted at other widths (now not counted there, and reported).
+- What is still missing: the assertions of c_lzc check only `Width = 2`. Making checkers follow the parameters
+  needs the contract to carry width expressions (`Width`, `$clog2(Width)`) instead of the numbers `nnc adapt`
+  writes from the RTL at its default; the cell library function `cc_pkg::idx_width` that gives `cnt_o` its width
+  has no such expression yet.
