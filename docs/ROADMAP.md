@@ -349,6 +349,57 @@ lên GHCR mỗi lần push lên main (làm từ giai đoạn 22), nên image m�
   `gen_env.json` ghi đường dẫn tuyệt đối của máy (11 file `gen_env.json` cũ đã sửa); `nnc demo --replay` phát lại
   contract ở chế độ có gate dù bản ghi làm ở chế độ không duyệt. Replay cả 3 thiết kế: SAME. Chi tiết: EVALUATION §19.
 
+## Kế hoạch tiếp theo (từ 2026-12-04): giai đoạn 31–35
+
+Giai đoạn 30 cho thấy flow chạy được trên thiết kế mới, nhưng có ba chỗ yếu: chỗ spec không nói tới thì flow không
+kiểm (`clr_i` của c_trip_counter, độ rộng của c_lzc) mà người dùng không được báo rõ; chỉ chạy một cấu hình tham số
+nên mutant trong nhánh `generate` sống sót; coverage chức năng của c_pcpi_mul chỉ 16 %. Thứ tự đề xuất:
+31 → 32 → 33 → 34 → 35. 31, 32 và 34 không tốn tiền agent. 33 và 35 tốn tiền, phải hỏi người dùng trước.
+
+### Giai đoạn 31: báo trước chỗ spec không nói tới (không agent)
+
+| Bước | Việc | Kiểm |
+|---|---|---|
+| 31.1 | `spec-check` liệt kê port và tham số của RTL mà spec không nhắc tới; hiện trên trang ngay sau khi tải lên. | Unit test: c_trip_counter báo `clr_i`; c_lzc báo `Width` không có dải giá trị. |
+| 31.2 | Sau mô phỏng: liệt kê input giữ một giá trị suốt mọi test (đọc từ log hoặc coverage toggle), ghi vào `report.json` và tóm tắt ("`clr_i` luôn bằng 0, chưa được kiểm"). | Unit test trên c_trip_counter. |
+| 31.3 | Trang kết quả có mục "Chưa kiểm" gom 31.1 và 31.2, để người dùng không tưởng nhầm là đã kiểm hết. | Unit test của trang. |
+
+### Giai đoạn 32: chạy nhiều cấu hình tham số (không agent)
+
+| Bước | Việc | Kiểm |
+|---|---|---|
+| 32.1 | Tìm các giá trị tham số hợp lệ từ RTL (assertion, `$error`, kiểu) và spec; đề xuất 2–3 cấu hình (nhỏ nhất, mặc định, lớn). | Unit test trên c_lzc. |
+| 32.2 | Chạy test và mutation ở mọi cấu hình (dùng cơ chế kit `min`/`wide` đã có); mutant chỉ bị giết khi ít nhất một cấu hình giết nó. | c_lzc: mutation tăng từ 33,3 %; ghi kết quả thật, không sửa test. |
+| 32.3 | Test nào giả định một độ rộng cố định thì báo, không tự sửa. | Unit test. |
+
+### Giai đoạn 33: lấp lỗ coverage chức năng (tốn tiền, hỏi trước)
+
+| Bước | Việc | Kiểm |
+|---|---|---|
+| 33.1 | Bước mới: đưa agent viết test danh sách bin chức năng chưa trúng (không cho xem RTL, như A17), ghi thành test riêng. | Unit test bằng backend giả. |
+| 33.2 | Chạy trên c_pcpi_mul (16,1 %). Ước tính 1–4 USD; đặt `--max-cost`. | Coverage chức năng trước/sau trong EVALUATION. |
+
+### Giai đoạn 34: dọn việc tồn (không tốn tiền)
+
+| Bước | Việc | Kiểm |
+|---|---|---|
+| 34.1 | Job CI `formal (uart_lite, wide)` hay bị runner tắt giữa chừng: chia nhỏ hoặc giảm thời gian, để CI xanh mà không phải chạy lại tay. | 5 lần CI liên tiếp không phải chạy lại. |
+| 34.2 | Coverage expression còn lại (term gọi hàm, biến vòng lặp, mảng RACL). | Unit test. |
+| 34.3 | rv_timer CHK-011 (formal hết giờ): chia nhỏ tính chất. | Kết quả formal mới. |
+
+### Giai đoạn 35: một thiết kế cỡ vừa, agent thật (tốn tiền, hỏi trước)
+
+| Bước | Việc | Kiểm |
+|---|---|---|
+| 35.1 | Chọn một module cỡ sync_fifo trở lên trong corpus mà flow chưa chạy, chạy như giai đoạn 30. Ước tính 10–30 USD; đặt trần. | `work/blind_run.md`, EVALUATION mục mới. |
+| 35.2 | Cài lỗi, đo tỉ lệ bắt; sửa lỗi flow tìm ra. | Bảng tỉ lệ bắt lỗi, unit test cho mỗi lỗi sửa. |
+
+### Việc cần người dùng quyết định
+
+- CI tự đẩy image lên GHCR (công khai) mỗi lần push lên main: giữ hay tắt.
+- Lịch sử git còn đường dẫn tuyệt đối cũ của máy: để nguyên, hay viết lại lịch sử (phải force-push).
+- G4: tìm người có chuyên môn ký.
+
 ### Việc nhỏ, làm khi rảnh (không tốn tiền)
 
 - Coverage expression còn lại (sau 24.6): term gọi hàm (`mubi4_*`), biến vòng lặp, mảng RACL.
