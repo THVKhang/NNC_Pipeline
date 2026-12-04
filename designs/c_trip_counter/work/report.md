@@ -23,6 +23,14 @@ Generated 2026-12-03T13:21:25+00:00 by NNC Pipeline.
 | Triage | 1 failure(s), 1 analysed: work/triage.md |
 | Agent cost | US$1.2878 in 14 calls (A1 0.0494, A12 0.0886, A2 0.0724, A3 0.0404, A4 0.1213, A5 0.0641, A6 0.1196, A7 0.2261, A9 0.5061) |
 
+## Not verified: gaps of the specification and of the tests
+
+Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+
+- The specification never names these ports, so their behaviour may be unchecked: clr_i.
+- Parameter Width: not named in the specification and no legal values given; value(s) run: 4.
+- Input clr_i kept one value in every test: its effect was never exercised.
+
 ## Sign-off conditions
 
 | Condition | State |

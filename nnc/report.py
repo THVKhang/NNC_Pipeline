@@ -280,6 +280,16 @@ def signoff_conditions(rep: dict) -> list[tuple[str, bool, str]]:
     return conds
 
 
+def _untested_section(u: dict | None) -> list[str]:
+    """31.3: what the results do not cover (nnc/readable.py `untested`)."""
+    from nnc.readable import untested_lines
+    lines = untested_lines(u)
+    if not lines:
+        return []
+    return ["## Not verified: gaps of the specification and of the tests", "", "Found by code, no agent: parts of the RTL the specification never names, and "
+            "inputs no test changed (toggle coverage of the top).", "", *[f"- {en}" for en, _vi in lines], ""]
+
+
 def to_markdown(rep: dict, contract: dict, mutation: dict | None) -> str:
     sim = rep["simulation"] or {}
     cov = (sim.get("coverage") or {})
@@ -310,6 +320,7 @@ def to_markdown(rep: dict, contract: dict, mutation: dict | None) -> str:
             + (f"; of which US${rep['agent_cost_usd']['failed_usd']} in {rep['agent_cost_usd']['failed_calls']} "
                "failed calls (usage limit, timeout, invalid answer)" if rep['agent_cost_usd'].get('failed_usd') else "")
             + " |", "",
+            *_untested_section(rep.get("untested")),
             "## Sign-off conditions", "", "| Condition | State |", "|---|---|"]
     out += [f"| {name} | {'met' if ok else '**not met**'}{' — ' + note if note else ''} |"
             for name, ok, note in signoff_conditions(rep)]

@@ -673,6 +673,10 @@ def design_page(db: Dashboard, name: str, msg: str = "") -> bytes:
             unrev = num.get("unreviewed")
             summ = readable.summary(root)
             nfail = len(readable.failures(root))
+            try:
+                gaps = readable.untested_lines(readable.untested(root))
+            except Exception:  # noqa: BLE001 - the page shows the rest
+                gaps = []
             more = [f'<a href="/d/{name}/failures">Failures ({nfail})</a>' if nfail else "",
                     f'<a href="/d/{name}/coverage">Coverage: what no test reached</a>' if num.get("coverage") else ""]
             parts.append('<section><h2>Results</h2>' + (
@@ -684,6 +688,12 @@ def design_page(db: Dashboard, name: str, msg: str = "") -> bytes:
                 for k, v, cls in cards) + "</div>"
                 + (f'<p class="row" style="margin-top:12px">{" · ".join(x for x in more if x)}</p>'
                    if any(more) else "") + "</section>")
+            if gaps:
+                parts.append('<section><h2>Not verified</h2><p class="mute">What the results above do not cover: '
+                             'parts of the RTL the specification never names, and inputs no test changed. Found '
+                             'by code from the specification, the RTL and the coverage, no agent.</p><ul>' + "".join(
+                                 f'<li class="warn">{_esc(en)}<br><span class="mute" lang="vi">{_esc(vi)}</span></li>'
+                                 for en, vi in gaps) + "</ul></section>")
         if num.get("gates"):
             parts.append('<section><h2>Gates</h2><div class="tw"><table><thead><tr><th>Gate</th><th>State</th>'
                          '<th>Detail</th></tr></thead><tbody>' + "".join(
@@ -1040,14 +1050,16 @@ def spec_check(db: Dashboard, name: str) -> dict | None:
         return None
     intake = _read(db.root / name / "work" / "intake.json") or {}
     ports = [p["name"] for p in intake.get("ports") or []]
+    params = [{k: p.get(k) for k in ("name", "value", "enum")} for p in intake.get("parameters") or []]
+    skip = sorted(readable.clock_reset(intake))
     top = (box["config"] or {}).get("top") or (intake.get("collect") or {}).get("top")
-    key = hashlib.sha256(box["spec"].read_bytes() + json.dumps([ports, top]).encode()).hexdigest()
+    key = hashlib.sha256(box["spec"].read_bytes() + json.dumps([ports, top, params, skip, 31]).encode()).hexdigest()
     cache = db.inbox / name / ".spec_check.json"
     old = _read(cache)
     if old and old.get("key") == key:
         return old["result"]
     try:
-        res = readable.spec_check(box["spec"], top, ports)
+        res = readable.spec_check(box["spec"], top, ports, params, set(skip))
     except Exception as e:  # noqa: BLE001 - the page says why instead of failing
         res = {"findings": [{"severity": "error", "message": f"the check failed: {e}"}]}
     try:

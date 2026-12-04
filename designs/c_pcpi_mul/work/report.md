@@ -23,6 +23,13 @@ Generated 2026-12-03T13:29:10+00:00 by NNC Pipeline.
 | Triage | 1 failure(s), 1 analysed: work/triage.md |
 | Agent cost | US$2.2795 in 14 calls (A1 0.1346, A12 0.2013, A2 0.1209, A3 0.0503, A4 0.2596, A5 0.0279, A6 0.2505, A7 0.3561, A9 0.8784) |
 
+## Not verified: gaps of the specification and of the tests
+
+Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+
+- Parameter STEPS_AT_ONCE: not named in the specification and no legal values given; value(s) run: 1.
+- Parameter CARRY_CHAIN: not named in the specification and no legal values given; value(s) run: 4.
+
 ## Sign-off conditions
 
 | Condition | State |

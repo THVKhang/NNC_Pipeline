@@ -663,6 +663,15 @@ def cmd_spec_check(args) -> int:
           f"{res['requirements']} requirement IDs, {res.get('normative')} normative sentences")
     for f in res["findings"]:
         print(f"  {f['severity']:<7} {f['message']}")
+    intake = d.work / "intake.json"
+    if intake.is_file():          # 31.1: what of the RTL the specification never names
+        from nnc import readable
+        it = json.loads(intake.read_text(encoding="utf-8"))
+        gaps = readable.spec_gaps([path] + [d.root / x["file"] for x in d.documents() if x["role"] == "interface"],
+                                  it.get("ports") or [], it.get("parameters") or [], readable.clock_reset(it),
+                                  d.config().get("top"))
+        for en, _vi in readable.untested_lines({"spec": gaps}):
+            print(f"  warning {en}")
     return 1 if any(f["severity"] == "error" for f in res["findings"]) else 0
 
 

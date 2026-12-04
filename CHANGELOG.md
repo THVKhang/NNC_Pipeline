@@ -8,6 +8,22 @@ approval is recorded as delegated. See [docs/G4_REVIEW_REQUEST.md](docs/G4_REVIE
 
 ## Unreleased
 
+### Phase 31: what the results do not cover
+- Phase 30 showed that where the documentation says nothing, the flow checks nothing (`clr_i` of c_trip_counter,
+  the widths of c_lzc), and the results did not say so. Now, by code and without an agent
+  (`nnc/readable.py`):
+  - ports of the RTL the specification never names (clock and reset inputs aside; a bus port also counts as named
+    by its protocol signal, `s_axil_awaddr` by `AWADDR`), and parameters it never names or gives no legal values
+    for: in the specification check of the inbox page and in `nnc spec-check`;
+  - inputs of the top that no test changed, or changed only in part, from the toggle coverage;
+  - both together in `report.json` (`untested`), a section of `report.md`, the summary and a **Not verified**
+    section of the design page.
+- On the committed designs: c_trip_counter `clr_i` (never named, never driven) and `Width`; c_lzc `Width` (no
+  legal values); c_pcpi_mul `STEPS_AT_ONCE`, `CARRY_CHAIN`; c_uart the serial and status ports and `prescale`
+  (24 of 32 bit changes never happened); ahb2axi_bridge `bid` and `rresp` held constant, `bresp` and `rid` only
+  in part (the AXI side never answered a read with an error); ot_gpio and ot_rv_timer `a_param`. The committed reports got the
+  section added; nothing else in them changed.
+
 ### Phase 30: new designs with real agents
 - Three modules of the input corpus the flow had not run, through `nnc run` (the inbox), unreviewed, with real
   agents and no hand edit: c_lzc (common_cells `cc_lzc`), c_trip_counter (common_cells `cc_trip_counter`),

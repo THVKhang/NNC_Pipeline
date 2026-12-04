@@ -611,7 +611,10 @@ in English and Vietnamese, written by code from `report.json`. **Failures** list
 that failed, the kind of error the triage agent gave (an analysis to check), the rules the check verifies and the
 sentences of the specification behind them, and the waveform of a formal counterexample, drawn on the page.
 **Coverage** lists the places no test reached, each a link to the RTL with the line marked, and the points proven
-unreachable (UNR).
+unreachable (UNR). **Not verified** (no agent) lists what the numbers above do not cover: ports of the RTL the
+specification never names (clock and reset aside), parameters it never names or gives no legal values for (only
+the values run are known to work), and inputs that no test changed, from the toggle coverage of the top. The
+specification check of the inbox gives the first two before any run; `nnc spec-check` prints them too.
 
 **Gate trên trang.** Mỗi gate trong bảng của trang thiết kế mở ra một trang riêng: trạng thái (và cái gì đã đổi khi
 gate STALE), các file cần đọc, và các quyết định. G1 liệt kê câu hỏi mở, mỗi câu một ô trả lời (ghi giống
@@ -626,7 +629,10 @@ có khớp RTL không. Trang thiết kế mở đầu bằng một đoạn tóm 
 `report.json`. **Failures** liệt kê từng check lỗi: test nào lỗi, loại lỗi theo agent triage (là phân tích cần kiểm
 lại), luật mà check kiểm và câu spec gốc, và dạng sóng của phản ví dụ formal vẽ ngay trên trang. **Coverage** liệt kê
 chỗ chưa test nào chạy tới, mỗi chỗ có link tới RTL với dòng được đánh dấu, và các điểm đã chứng minh không tới được
-(UNR).
+(UNR). **Not verified** (không agent) liệt kê những gì các con số trên không bao gồm: port của RTL mà spec không nhắc
+tới (trừ clock và reset), tham số mà spec không nhắc tới hoặc không cho dải giá trị hợp lệ (chỉ biết các giá trị đã
+chạy là đúng), và input không test nào thay đổi, lấy từ toggle coverage của module top. Phần kiểm spec của inbox báo
+hai mục đầu trước khi chạy; `nnc spec-check` cũng in ra.
 
 ## Exploratory run | Chạy thăm dò
 

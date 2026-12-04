@@ -22,6 +22,14 @@ Generated 2026-11-25T09:42:13+00:00 by NNC Pipeline.
 | Triage | 4 failure(s), 4 analysed: work/triage.md |
 | Agent cost | US$2.8069 in 12 calls (A1 0.0284, A12 0.1042, A2 0.0374, A3 0.0191, A4 0.2472, A5 0.0514, A6 0.2332, A7 1.2352, A9 0.8509) |
 
+## Not verified: gaps of the specification and of the tests
+
+Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+
+- The specification never names these ports, so their behaviour may be unchecked: rxd, txd, tx_busy, rx_busy, rx_overrun_error, rx_frame_error.
+- Parameter DATA_WIDTH: no legal values given; value(s) run: 8.
+- Input prescale: 24 of 32 bit changes never happened in a test.
+
 ## Sign-off conditions
 
 | Condition | State |

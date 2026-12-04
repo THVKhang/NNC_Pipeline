@@ -1207,6 +1207,8 @@ def stage_report(d: Design, o: Options) -> None:
     rep["coverage_closure_other"] = [{k: c.get(k) for k in ("metric", "target", "status", "baseline", "final")}
                                      for c in (_read(p) for p in sorted(d.work.glob("coverage_*.json")))
                                      if c.get("metric") and c.get("metric") != (clo or {}).get("metric")]
+    from nnc import readable
+    rep["untested"] = readable.untested(d.root)
     report.write(rep, contract, mutation, d.work)
     packet.write(d)
     o.say(f"[report] rules {rep['rules']['by_status']} | checks {rep['checks']['by_status']} -> work/report.md, "

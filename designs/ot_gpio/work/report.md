@@ -30,6 +30,13 @@ Generated 2026-11-25T09:42:14+00:00 by NNC Pipeline.
 | Triage | no failure to analyse |
 | Agent cost | US$22.1904 in 74 calls (A1 0.9059, A10 3.6383, A11 0.6481, A12 1.5812, A13 0.544, A14 0.9184, A17 2.6852, A18 1.1687, A2 0.7038, A3 0.6687, A4 1.7198, A5 0.4537, A6 0.2562, A7 4.0072, A9 2.291) |
 
+## Not verified: gaps of the specification and of the tests
+
+Found by code, no agent: parts of the RTL the specification never names, and inputs no test changed (toggle coverage of the top).
+
+- Input i_a_param: some bit changes never happened in a test.
+- Input i_a_address: some bit changes never happened in a test.
+
 ## Sign-off conditions
 
 | Condition | State |
