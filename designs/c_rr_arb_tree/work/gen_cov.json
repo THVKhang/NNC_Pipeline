@@ -1,0 +1,386 @@
+{
+ "module": "nnc_cov",
+ "file": "nnc_cov.sv",
+ "points": [
+  {
+   "id": "COVP-001",
+   "title": "Idle: no input requests",
+   "rules": [
+    "RR-T1.2-03"
+   ],
+   "checks": [
+    "CHK-001"
+   ],
+   "condition": "req_i is all zero (no requester), so req_o is expected low."
+  },
+  {
+   "id": "COVP-002",
+   "title": "Single requester handshake",
+   "rules": [
+    "RR-T1.2-01",
+    "RR-T1.2-03"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-003"
+   ],
+   "condition": "Exactly one req_i bit is set and req_o=1 with gnt_i=1 (handshake)."
+  },
+  {
+   "id": "COVP-003",
+   "title": "Partial load handshake",
+   "rules": [
+    "RR-T1.2-03",
+    "RR-T1.3.7-01"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-003",
+    "CHK-007"
+   ],
+   "condition": "Between 2 and 63 req_i bits are set and a handshake (req_o=1, gnt_i=1) occurs."
+  },
+  {
+   "id": "COVP-004",
+   "title": "Full load handshake",
+   "rules": [
+    "RR-T1.1-01",
+    "RR-T1.2-01"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-003",
+    "CHK-005"
+   ],
+   "condition": "All 64 req_i bits are set and a handshake (req_o=1, gnt_i=1) occurs."
+  },
+  {
+   "id": "COVP-005",
+   "title": "Downstream back-pressure",
+   "rules": [
+    "RR-T1.4.7-01"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "req_o=1 while gnt_i=0 (output stalled)."
+  },
+  {
+   "id": "COVP-006",
+   "title": "Back-pressure for 3 or more cycles",
+   "rules": [
+    "RR-T1.4.7-01",
+    "RR-T1.4.1-01"
+   ],
+   "checks": [
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "req_o=1 and gnt_i=0 in at least 3 consecutive cycles (current one included)."
+  },
+  {
+   "id": "COVP-007",
+   "title": "Downstream ready with nothing to send",
+   "rules": [
+    "RR-T1.2-03"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-003"
+   ],
+   "condition": "gnt_i=1 while req_o=0 (gnt_o expected all zero)."
+  },
+  {
+   "id": "COVP-008",
+   "title": "Grant to lowest index 0",
+   "rules": [
+    "RR-T1.2-01",
+    "RR-T1.4.7-01"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "Handshake with idx_o=0."
+  },
+  {
+   "id": "COVP-009",
+   "title": "Grant to highest index 63",
+   "rules": [
+    "RR-T1.2-01",
+    "RR-T1.4.7-01"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-002",
+    "CHK-003"
+   ],
+   "condition": "Handshake with idx_o=63."
+  },
+  {
+   "id": "COVP-010",
+   "title": "Full-load rotation step by one",
+   "rules": [
+    "RR-T1.1-01",
+    "RR-T1.4.1-01"
+   ],
+   "checks": [
+    "CHK-005"
+   ],
+   "condition": "Handshake in two consecutive cycles, all inputs requesting in both, and idx_o equals previous idx_o plus 1 (mod 64)."
+  },
+  {
+   "id": "COVP-011",
+   "title": "Full-load rotation wrap 63 to 0",
+   "rules": [
+    "RR-T1.1-01",
+    "RR-T1.2-06"
+   ],
+   "checks": [
+    "CHK-005",
+    "CHK-006"
+   ],
+   "condition": "Back-to-back handshakes under full load where previous idx_o was 63 and current idx_o is 0."
+  },
+  {
+   "id": "COVP-012",
+   "title": "Forward jump skipping non-requesters",
+   "rules": [
+    "RR-T1.2-05",
+    "RR-T1.2-03"
+   ],
+   "checks": [
+    "CHK-006",
+    "CHK-007"
+   ],
+   "condition": "Back-to-back handshakes, not all inputs requesting, and current idx_o is more than one above previous idx_o."
+  },
+  {
+   "id": "COVP-013",
+   "title": "Wrap to a lower index under partial load",
+   "rules": [
+    "RR-T1.2-06"
+   ],
+   "checks": [
+    "CHK-006"
+   ],
+   "condition": "Back-to-back handshakes, not all inputs requesting, and current idx_o is below previous idx_o."
+  },
+  {
+   "id": "COVP-014",
+   "title": "Same input granted back-to-back",
+   "rules": [
+    "RR-T1.2-06"
+   ],
+   "checks": [
+    "CHK-006",
+    "CHK-004"
+   ],
+   "condition": "Back-to-back handshakes on the same idx_o."
+  },
+  {
+   "id": "COVP-015",
+   "title": "Only extreme inputs 0 and 63 request",
+   "rules": [
+    "RR-T1.2-05",
+    "RR-T1.2-06"
+   ],
+   "checks": [
+    "CHK-006",
+    "CHK-001"
+   ],
+   "condition": "req_i has exactly bits 0 and 63 set and a handshake occurs."
+  },
+  {
+   "id": "COVP-016",
+   "title": "Only input 63 requests",
+   "rules": [
+    "RR-T1.2-03"
+   ],
+   "checks": [
+    "CHK-001",
+    "CHK-003"
+   ],
+   "condition": "req_i has only bit 63 set and a handshake occurs."
+  },
+  {
+   "id": "COVP-017",
+   "title": "Long-waiting request granted (>=32 handshakes)",
+   "rules": [
+    "RR-T1.1-01"
+   ],
+   "checks": [
+    "CHK-004"
+   ],
+   "condition": "Handshake to an input whose request was held through at least 32 earlier handshakes to other inputs (clr_i low)."
+  },
+  {
+   "id": "COVP-018",
+   "title": "Starvation bound reached (63 handshakes waited)",
+   "rules": [
+    "RR-T1.1-01"
+   ],
+   "checks": [
+    "CHK-004"
+   ],
+   "condition": "Handshake to an input whose request was held through exactly 63 earlier handshakes to other inputs."
+  },
+  {
+   "id": "COVP-019",
+   "title": "Clear while requests pending",
+   "rules": [
+    "RR-T1.4.3-01"
+   ],
+   "checks": [
+    "CHK-010"
+   ],
+   "condition": "clr_i=1 while req_i is non-zero."
+  },
+  {
+   "id": "COVP-020",
+   "title": "Clear during a handshake",
+   "rules": [
+    "RR-T1.4.3-01"
+   ],
+   "checks": [
+    "CHK-010"
+   ],
+   "condition": "clr_i=1 in a cycle with req_o=1 and gnt_i=1."
+  },
+  {
+   "id": "COVP-021",
+   "title": "First handshake after clear",
+   "rules": [
+    "RR-T1.4.3-01",
+    "RR-T1.2-01"
+   ],
+   "checks": [
+    "CHK-010",
+    "CHK-001"
+   ],
+   "condition": "clr_i was 1 in the previous cycle, is 0 now, and a handshake occurs."
+  },
+  {
+   "id": "COVP-022",
+   "title": "Reset during activity then recovery",
+   "rules": [
+    "RR-T1.4.2-01"
+   ],
+   "checks": [
+    "CHK-009"
+   ],
+   "condition": "First cycle after reset release where reset was sampled active with req_i non-zero in the previous cycle."
+  },
+  {
+   "id": "COVP-023",
+   "title": "Handshake right after reset release under full load",
+   "rules": [
+    "RR-T1.4.2-01",
+    "RR-T1.2-01"
+   ],
+   "checks": [
+    "CHK-009",
+    "CHK-005"
+   ],
+   "condition": "First cycle after reset release, all inputs requesting, handshake occurs."
+  },
+  {
+   "id": "COVP-024",
+   "title": "rr_i changes while arbitrating",
+   "rules": [
+    "RR-T1.4.4-01"
+   ],
+   "checks": [
+    "CHK-008"
+   ],
+   "condition": "rr_i differs from its previous-cycle value while req_o=1."
+  },
+  {
+   "id": "COVP-025",
+   "title": "rr_i at maximum value during handshake",
+   "rules": [
+    "RR-T1.4.4-01"
+   ],
+   "checks": [
+    "CHK-008"
+   ],
+   "condition": "rr_i=63 while a handshake occurs."
+  },
+  {
+   "id": "COVP-026",
+   "title": "All-ones data forwarded",
+   "rules": [
+    "RR-T1.4.7-01"
+   ],
+   "checks": [
+    "CHK-002"
+   ],
+   "condition": "req_o=1 and data_o is all ones."
+  },
+  {
+   "id": "COVP-027",
+   "title": "Mux selects data different from input 0",
+   "rules": [
+    "RR-T1.4.7-01"
+   ],
+   "checks": [
+    "CHK-002"
+   ],
+   "condition": "req_o=1, idx_o is not 0 and data_o differs from data_i[31:0]."
+  },
+  {
+   "id": "COVP-028",
+   "title": "Small subset alternates fairly",
+   "rules": [
+    "RR-T1.3.7-01",
+    "RR-T1.2-05"
+   ],
+   "checks": [
+    "CHK-007"
+   ],
+   "condition": "2 to 8 inputs requesting, back-to-back handshakes on different idx_o."
+  },
+  {
+   "id": "COVP-029",
+   "title": "Back-pressure under full load",
+   "rules": [
+    "RR-T1.1-01",
+    "RR-T1.4.7-01"
+   ],
+   "checks": [
+    "CHK-005",
+    "CHK-002"
+   ],
+   "condition": "All inputs requesting while gnt_i=0."
+  },
+  {
+   "id": "COVP-030",
+   "title": "Handshake right after back-pressure",
+   "rules": [
+    "RR-T1.4.7-01",
+    "RR-T1.1-01"
+   ],
+   "checks": [
+    "CHK-003",
+    "CHK-004"
+   ],
+   "condition": "Handshake in a cycle directly following at least one back-pressure cycle (req_o=1, gnt_i=0)."
+  }
+ ],
+ "status": "lint_clean",
+ "attempts": 1,
+ "problems": [],
+ "lint_errors": "",
+ "usage": {
+  "calls": 1,
+  "cached": 0,
+  "cost_usd": 0.1416,
+  "input_tokens": 2,
+  "output_tokens": 12225,
+  "cache_creation_input_tokens": 4740,
+  "cache_read_input_tokens": 0
+ },
+ "prompt_version": "cov-v2"
+}

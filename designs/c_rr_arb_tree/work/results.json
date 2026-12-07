@@ -1,0 +1,2878 @@
+{
+ "date": "2026-12-07T13:13:48+00:00",
+ "seed": 1,
+ "rtl_files": [
+  "cc_pkg.sv",
+  "cc_rr_arb_tree.sv",
+  "cc_lzc.sv"
+ ],
+ "integration": {
+  "ok": true,
+  "issues": [],
+  "port_widths": {
+   "NumIn_1": {
+    "rr_i": 1,
+    "req_i": 1,
+    "gnt_o": 1,
+    "data_i": 32,
+    "idx_o": 1
+   },
+   "NumIn_129": {
+    "rr_i": 8,
+    "req_i": 129,
+    "gnt_o": 129,
+    "data_i": 4128,
+    "idx_o": 8
+   }
+  }
+ },
+ "status": "ran",
+ "params": {
+  "NumIn": 64,
+  "DataWidth": 32,
+  "ExtPrio": 0,
+  "AxiVldRdy": 0,
+  "LockIn": 0,
+  "FairArb": 1
+ },
+ "tests": [
+  {
+   "name": "test_chk_005_full_load_rotation",
+   "runs": {
+    "base.s1": "pass",
+    "NumIn_1.s1": "pass",
+    "NumIn_129.s1": "pass",
+    "ExtPrio_1.s1": "pass",
+    "AxiVldRdy_1.s1": "pass",
+    "LockIn_1.s1": "pass",
+    "FairArb_0.s1": "pass"
+   },
+   "status": "pass"
+  },
+  {
+   "name": "test_chk_006_fair_jump_wrap",
+   "runs": {
+    "base.s1": "pass",
+    "NumIn_1.s1": "pass",
+    "NumIn_129.s1": "pass",
+    "ExtPrio_1.s1": "pass",
+    "AxiVldRdy_1.s1": "pass",
+    "LockIn_1.s1": "pass",
+    "FairArb_0.s1": "pass"
+   },
+   "status": "pass"
+  },
+  {
+   "name": "test_chk_007_fair_subset",
+   "runs": {
+    "base.s1": "pass",
+    "NumIn_1.s1": "pass",
+    "NumIn_129.s1": "pass",
+    "ExtPrio_1.s1": "pass",
+    "AxiVldRdy_1.s1": "pass",
+    "LockIn_1.s1": "pass",
+    "FairArb_0.s1": "pass"
+   },
+   "status": "pass"
+  },
+  {
+   "name": "test_chk_008_rr_ignored",
+   "runs": {
+    "base.s1": "pass",
+    "NumIn_1.s1": "pass",
+    "NumIn_129.s1": "pass",
+    "ExtPrio_1.s1": "pass",
+    "AxiVldRdy_1.s1": "pass",
+    "LockIn_1.s1": "fail",
+    "FairArb_0.s1": "pass"
+   },
+   "sim_time_ns": "1367.5",
+   "message": "[failed in LockIn_1.s1] CHK-004: input 4 still not granted after 64 handshakes",
+   "exception": "AssertionError",
+   "traceback": "Traceback (most recent call last):\n                                                          File \"/root/nnc_runs/runset_916b8fd4/C06/test_c_rr_arb_tree.py\", line 530, in test_chk_008_rr_ignored\n                                                            t0 = await run(False)\n                                                                 ^^^^^^^^^^^^^^^^\n                                                          File \"/root/nnc_runs/runset_916b8fd4/C06/test_c_rr_arb_tree.py\", line 521, in run\n                                                            src.after_edge(s)\n                                                          File \"/root/nnc_runs/runset_916b8fd4/C06/test_c_rr_arb_tree.py\", line 198, in after_edge\n                                                            assert self.age[j] < N, \\\n                                                        AssertionError: CHK-004: input 4 still not granted after 64 handshakes\n                                                        assert 64 < 64\n 37262.50ns WARNING  cocotb.regression                  test_c_rr_arb_tree.test_chk_008_rr_ignored failed",
+   "checks": [
+    "CHK-004",
+    "CHK-008"
+   ],
+   "failed_in": [
+    "LockIn_1.s1"
+   ],
+   "status": "fail"
+  },
+  {
+   "name": "test_chk_009_async_reset",
+   "runs": {
+    "base.s1": "pass",
+    "NumIn_1.s1": "pass",
+    "NumIn_129.s1": "pass",
+    "ExtPrio_1.s1": "pass",
+    "AxiVldRdy_1.s1": "pass",
+    "LockIn_1.s1": "pass",
+    "FairArb_0.s1": "pass"
+   },
+   "status": "pass"
+  },
+  {
+   "name": "test_chk_010_sync_clear",
+   "runs": {
+    "base.s1": "pass",
+    "NumIn_1.s1": "pass",
+    "NumIn_129.s1": "pass",
+    "ExtPrio_1.s1": "pass",
+    "AxiVldRdy_1.s1": "pass",
+    "LockIn_1.s1": "pass",
+    "FairArb_0.s1": "pass"
+   },
+   "status": "pass"
+  },
+  {
+   "name": "test_regression_random",
+   "runs": {
+    "base.s1": "pass",
+    "NumIn_1.s1": "fail",
+    "NumIn_129.s1": "fail",
+    "ExtPrio_1.s1": "pass",
+    "AxiVldRdy_1.s1": "pass",
+    "LockIn_1.s1": "pass",
+    "FairArb_0.s1": "pass"
+   },
+   "sim_time_ns": "40095.0",
+   "message": "[failed in NumIn_1.s1, NumIn_129.s1] CHK-004: contention exercised, got 0 multi-request cycles",
+   "exception": "AssertionError",
+   "traceback": "  ** test_c_rr_arb_tree.test_chk_005_full_load_rotation   PASS         185.00           0.00     159594.04  **\n                                                        ** test_c_rr_arb_tree.test_chk_006_fair_jump_wrap       PASS          95.00           0.00     352306.70  **\n                                                        ** test_c_rr_arb_tree.test_chk_007_fair_subset          PASS        2435.00           0.01     200619.36  **\n                                                        ** test_c_rr_arb_tree.test_chk_008_rr_ignored           PASS       10255.00           0.10     104056.50  **\n                                                        ** test_c_rr_arb_tree.test_chk_009_async_reset          PASS         345.00           0.00     251047.00  **\n                                                        ** test_c_rr_arb_tree.test_chk_010_sync_clear           PASS         545.00           0.00     236439.35  **\n                                                        ** test_c_rr_arb_tree.test_regression_random            FAIL       40095.00           0.27     147211.40  **\n                                                        ************************************************************************************************************\n                                                        ** TESTS=7 PASS=6 FAIL=1 SKIP=0                                    53955.01           0.40     134983.79  **\n                                                        ************************************************************************************************************\n- (null):0: Verilog $finish\nNNC_COVER COVP-001 hits=2704\nNNC_COVER COVP-002 hits=1588\nNNC_COVER COVP-003 hits=0\nNNC_COVER COVP-004 hits=0\nNNC_COVER COVP-005 hits=1056\nNNC_COVER COVP-006 hits=382\nNNC_COVER COVP-007 hits=1766\nNNC_COVER COVP-008 hits=1588\nNNC_COVER COVP-009 hits=0\nNNC_COVER COVP-010 hits=0\nNNC_COVER COVP-011 hits=0\nNNC_COVER COVP-012 hits=0\nNNC_COVER COVP-013 hits=0\nNNC_COVER COVP-014 hits=903\nNNC_COVER COVP-015 hits=0\nNNC_COVER COVP-016 hits=0\nNNC_COVER COVP-017 hits=0\nNNC_COVER COVP-018 hits=0\nNNC_COVER COVP-019 hits=17\nNNC_COVER COVP-020 hits=16\nNNC_COVER COVP-021 hits=11\nNNC_COVER COVP-022 hits=1\nNNC_COVER COVP-023 hits=0\nNNC_COVER COVP-024 hits=1084\nNNC_COVER COVP-025 hits=0\nNNC_COVER COVP-026 hits=0\nNNC_COVER COVP-027 hits=0\nNNC_COVER COVP-028 hits=0\nNNC_COVER COVP-029 hits=0\nNNC_COVER COVP-030 hits=447\nNNC_CHECK CHK-001 hits=5348 fails=0\nNNC_CHECK CHK-002 hits=2644 fails=0\nNNC_CHECK CHK-003 hits=5348 fails=0\nNNC_CHECK CHK-004 hits=120 fails=0\nmake[1]: *** [/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] Error 1\nmake[1]: Leaving directory '/root/nnc_runs/runset_916b8fd4/C02'\nmake: *** [/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2\nNNC_MAKE_RC=2\n",
+   "checks": [
+    "CHK-004"
+   ],
+   "failed_in": [
+    "NumIn_1.s1",
+    "NumIn_129.s1"
+   ],
+   "status": "fail"
+  }
+ ],
+ "assertions": {
+  "CHK-001": {
+   "hits": 34385,
+   "fails": 0,
+   "runs": {
+    "base.s1": {
+     "hits": 8666,
+     "fails": 0
+    },
+    "ExtPrio_1.s1": {
+     "hits": 4031,
+     "fails": 0
+    },
+    "AxiVldRdy_1.s1": {
+     "hits": 8666,
+     "fails": 0
+    },
+    "LockIn_1.s1": {
+     "hits": 7782,
+     "fails": 0
+    },
+    "FairArb_0.s1": {
+     "hits": 5240,
+     "fails": 0
+    }
+   }
+  },
+  "CHK-002": {
+   "hits": 33570,
+   "fails": 0,
+   "runs": {
+    "base.s1": {
+     "hits": 8504,
+     "fails": 0
+    },
+    "ExtPrio_1.s1": {
+     "hits": 3867,
+     "fails": 0
+    },
+    "AxiVldRdy_1.s1": {
+     "hits": 8504,
+     "fails": 0
+    },
+    "LockIn_1.s1": {
+     "hits": 7621,
+     "fails": 0
+    },
+    "FairArb_0.s1": {
+     "hits": 5074,
+     "fails": 0
+    }
+   }
+  },
+  "CHK-003": {
+   "hits": 34385,
+   "fails": 151,
+   "runs": {
+    "base.s1": {
+     "hits": 8666,
+     "fails": 0
+    },
+    "ExtPrio_1.s1": {
+     "hits": 4031,
+     "fails": 0
+    },
+    "AxiVldRdy_1.s1": {
+     "hits": 8666,
+     "fails": 151
+    },
+    "LockIn_1.s1": {
+     "hits": 7782,
+     "fails": 0
+    },
+    "FairArb_0.s1": {
+     "hits": 5240,
+     "fails": 0
+    }
+   },
+   "first_fail_time": 35895000,
+   "first_fail_run": "AxiVldRdy_1.s1"
+  },
+  "CHK-004": {
+   "hits": 12617,
+   "fails": 0,
+   "runs": {
+    "base.s1": {
+     "hits": 2889,
+     "fails": 0
+    },
+    "ExtPrio_1.s1": {
+     "hits": 1927,
+     "fails": 0
+    },
+    "AxiVldRdy_1.s1": {
+     "hits": 2889,
+     "fails": 0
+    },
+    "LockIn_1.s1": {
+     "hits": 2362,
+     "fails": 0
+    },
+    "FairArb_0.s1": {
+     "hits": 2550,
+     "fails": 0
+    }
+   }
+  }
+ },
+ "not_verifiable": {},
+ "not_verifiable_by_run": {
+  "base.s1": {},
+  "NumIn_1.s1": {
+   "CHK-006": "NumIn=1 too small for the request pattern",
+   "CHK-001": "not checked in this configuration: nnc_chk_arb.sv is written for fixed port widths (rr_i declared 6 bit(s), 1 here; req_i declared 64 bit(s), 1 here; gnt_o declared 64 bit(s), 1 here; data_i declared 2048 bit(s), 32 here; idx_o declared 6 bit(s), 1 here)",
+   "CHK-002": "not checked in this configuration: nnc_chk_arb.sv is written for fixed port widths (rr_i declared 6 bit(s), 1 here; req_i declared 64 bit(s), 1 here; gnt_o declared 64 bit(s), 1 here; data_i declared 2048 bit(s), 32 here; idx_o declared 6 bit(s), 1 here)",
+   "CHK-003": "not checked in this configuration: nnc_chk_arb.sv is written for fixed port widths (rr_i declared 6 bit(s), 1 here; req_i declared 64 bit(s), 1 here; gnt_o declared 64 bit(s), 1 here; data_i declared 2048 bit(s), 32 here; idx_o declared 6 bit(s), 1 here)",
+   "CHK-004": "not checked in this configuration: nnc_chk_arb.sv is written for fixed port widths (rr_i declared 6 bit(s), 1 here; req_i declared 64 bit(s), 1 here; gnt_o declared 64 bit(s), 1 here; data_i declared 2048 bit(s), 32 here; idx_o declared 6 bit(s), 1 here)"
+  },
+  "NumIn_129.s1": {
+   "CHK-001": "not checked in this configuration: nnc_chk_arb.sv is written for fixed port widths (rr_i declared 6 bit(s), 8 here; req_i declared 64 bit(s), 129 here; gnt_o declared 64 bit(s), 129 here; data_i declared 2048 bit(s), 4128 here; idx_o declared 6 bit(s), 8 here)",
+   "CHK-002": "not checked in this configuration: nnc_chk_arb.sv is written for fixed port widths (rr_i declared 6 bit(s), 8 here; req_i declared 64 bit(s), 129 here; gnt_o declared 64 bit(s), 129 here; data_i declared 2048 bit(s), 4128 here; idx_o declared 6 bit(s), 8 here)",
+   "CHK-003": "not checked in this configuration: nnc_chk_arb.sv is written for fixed port widths (rr_i declared 6 bit(s), 8 here; req_i declared 64 bit(s), 129 here; gnt_o declared 64 bit(s), 129 here; data_i declared 2048 bit(s), 4128 here; idx_o declared 6 bit(s), 8 here)",
+   "CHK-004": "not checked in this configuration: nnc_chk_arb.sv is written for fixed port widths (rr_i declared 6 bit(s), 8 here; req_i declared 64 bit(s), 129 here; gnt_o declared 64 bit(s), 129 here; data_i declared 2048 bit(s), 4128 here; idx_o declared 6 bit(s), 8 here)"
+  },
+  "ExtPrio_1.s1": {
+   "CHK-005": "ExtPrio=1: priority comes from rr_i, internal rotation not present",
+   "CHK-006": "needs ExtPrio=0 and FairArb=1, this run has ExtPrio=1 FairArb=1",
+   "CHK-007": "needs ExtPrio=0 and FairArb=1, this run has ExtPrio=1 FairArb=1",
+   "CHK-008": "ExtPrio=1 in this run: rr_i is used by design",
+   "CHK-009": "ExtPrio=1: no internal priority state to reset",
+   "CHK-010": "ExtPrio=1: no internal priority state to clear"
+  },
+  "AxiVldRdy_1.s1": {
+   "CHK-003": "AxiVldRdy=1: gnt_o==0 without req_o is not checked in this run"
+  },
+  "LockIn_1.s1": {},
+  "FairArb_0.s1": {
+   "CHK-006": "needs ExtPrio=0 and FairArb=1, this run has ExtPrio=0 FairArb=0",
+   "CHK-007": "needs ExtPrio=0 and FairArb=1, this run has ExtPrio=0 FairArb=0"
+  }
+ },
+ "coverage": {
+  "status": "measured",
+  "metric": "line",
+  "hit": 264,
+  "total": 265,
+  "percent": 99.6,
+  "files": {
+   "cc_lzc.sv": {
+    "hit": 44,
+    "total": 44
+   },
+   "cc_rr_arb_tree.sv": {
+    "hit": 220,
+    "total": 221
+   }
+  },
+  "executed_lines": {
+   "cc_lzc.sv": "28,30,32,49,52,75-76,94-95,102-103",
+   "cc_rr_arb_tree.sv": "90,92,94,96,98,100,102,104,106,108,110,116,126-127,131-132,143,147-148,150-151,153,160,166,172-174,181-182,204-205,208,212,221,230,233,236-238,245,256,259,261,265-267,276"
+  },
+  "metrics": {
+   "line": {
+    "hit": 264,
+    "total": 265,
+    "percent": 99.6,
+    "files": {
+     "cc_lzc.sv": {
+      "hit": 44,
+      "total": 44
+     },
+     "cc_rr_arb_tree.sv": {
+      "hit": 220,
+      "total": 221
+     }
+    }
+   },
+   "block": {
+    "hit": 35,
+    "total": 35,
+    "percent": 100.0,
+    "files": {
+     "cc_rr_arb_tree.sv": {
+      "hit": 35,
+      "total": 35
+     }
+    }
+   },
+   "expression": {
+    "hit": 5649,
+    "total": 5918,
+    "percent": 95.5,
+    "files": {
+     "cc_lzc.sv": {
+      "hit": 1731,
+      "total": 1916
+     },
+     "cc_rr_arb_tree.sv": {
+      "hit": 3918,
+      "total": 4002
+     }
+    }
+   },
+   "toggle": {
+    "hit": 10643,
+    "total": 10944,
+    "percent": 97.2,
+    "files": {
+     "cc_lzc.sv": {
+      "hit": 2198,
+      "total": 2240
+     },
+     "cc_rr_arb_tree.sv": {
+      "hit": 8445,
+      "total": 8704
+     }
+    }
+   },
+   "functional": {
+    "hit": 28,
+    "total": 30,
+    "percent": 93.3,
+    "files": {
+     "nnc_cov.sv": {
+      "hit": 28,
+      "total": 30
+     }
+    }
+   }
+  },
+  "uncovered": [
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 276,
+    "what": "(LockIn==1 && ExtPrio==1) => 0",
+    "points": 6,
+    "detail": [
+     "(LockIn==1 && ExtPrio==1) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 102,
+    "what": "((NumLevels > 32'h0)==0) => 0",
+    "points": 4,
+    "detail": [
+     "((NumLevels > 32'h0)==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 103,
+    "what": "((NumLevels > 32'h0)==0) => 0",
+    "points": 4,
+    "detail": [
+     "((NumLevels > 32'h0)==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(gnt_nodes[Idx0[5:0]+:1]==1 && AxiVldRdy==1 && sel==0) => 1",
+    "points": 4,
+    "detail": [
+     "(gnt_nodes[Idx0[5:0]+:1]==1 && AxiVldRdy==1 && sel==0) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 238,
+    "what": "(gnt_nodes[Idx0[5:0]+:1]==1 && AxiVldRdy==1 && sel==1) => 1",
+    "points": 4,
+    "detail": [
+     "(gnt_nodes[Idx0[5:0]+:1]==1 && AxiVldRdy==1 && sel==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh1 + 32'sh1)) - 32'sh1) + (32'sh1 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh1 + 32'sh1)) - 32'sh1) + (32'sh1 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh2 + 32'sh1)) - 32'sh1) + (32'sh2 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh2 + 32'sh1)) - 32'sh1) + (32'sh2 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh2 + 32'sh1)) - 32'sh1) + (32'sh3 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh2 + 32'sh1)) - 32'sh1) + (32'sh3 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh4 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh4 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh5 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh5 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh6 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh6 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh7 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh7 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sh8 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sh8 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sh9 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sh9 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sha * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sha * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shb * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shb * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shc * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shc * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shd * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shd * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'she * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'she * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shf * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shf * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh10 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh10 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh11 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh11 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh12 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh12 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh13 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh13 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh14 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh14 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh15 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh15 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh16 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh16 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh17 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh17 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh18 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh18 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh19 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh19 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1a * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1a * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1b * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1b * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1c * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1c * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1d * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1d * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1e * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1e * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1f * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1f * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh20 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh20 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh21 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh21 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh22 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh22 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh23 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh23 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh24 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh24 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh25 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh25 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh26 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh26 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh27 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh27 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh28 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh28 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh29 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh29 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2a * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2a * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2b * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2b * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2c * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2c * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2d * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2d * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2e * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2e * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2f * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2f * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh30 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh30 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh31 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh31 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh32 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh32 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh33 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh33 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh34 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh34 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh35 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh35 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh36 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh36 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh37 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh37 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh38 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh38 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh39 * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh39 * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3a * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3a * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3b * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3b * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3c * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3c * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3d * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3d * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3e * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3e * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3f * 32'sh2)) + 32'sh1)))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'(((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3f * 32'sh2)) + 32'sh1)))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh2 + 32'sh1)) - 32'sh1) + (32'sh3 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh2 + 32'sh1)) - 32'sh1) + (32'sh3 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh5 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh5 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh6 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh6 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh7 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh7 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sh9 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sh9 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sha * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sha * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shb * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shb * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shc * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shc * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shd * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shd * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'she * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'she * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shf * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shf * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh11 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh11 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh12 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh12 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh13 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh13 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh14 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh14 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh15 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh15 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh16 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh16 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh17 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh17 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh18 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh18 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh19 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh19 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1a * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1a * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1b * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1b * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1c * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1c * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1d * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1d * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1e * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1e * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1f * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1f * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh21 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh21 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh22 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh22 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh23 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh23 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh24 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh24 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh25 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh25 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh26 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh26 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh27 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh27 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh28 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh28 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh29 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh29 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2a * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2a * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2b * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2b * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2c * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2c * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2d * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2d * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2e * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2e * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2f * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2f * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh30 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh30 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh31 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh31 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh32 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh32 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh33 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh33 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh34 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh34 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh35 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh35 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh36 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh36 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh37 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh37 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh38 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh38 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh39 * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh39 * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3a * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3a * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3b * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3b * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3c * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3c * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3d * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3d * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3e * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3e * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 94,
+    "what": "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3f * 32'sh2))))+:1]==1) => 1",
+    "points": 1,
+    "detail": [
+     "(sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3f * 32'sh2))))+:1]==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh2 + 32'sh1)) - 32'sh1) + (32'sh3 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh2 + 32'sh1)) - 32'sh1) + (32'sh3 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh5 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh5 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh6 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh6 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh7 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh3 + 32'sh1)) - 32'sh1) + (32'sh7 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sh9 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sh9 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sha * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'sha * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shb * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shb * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shc * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shc * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shd * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shd * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'she * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'she * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shf * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh4 + 32'sh1)) - 32'sh1) + (32'shf * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh11 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh11 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh12 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh12 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh13 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh13 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh14 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh14 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh15 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh15 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh16 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh16 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh17 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh17 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh18 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh18 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh19 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh19 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1a * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1a * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1b * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1b * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1c * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1c * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1d * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1d * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1e * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1e * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1f * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh5 + 32'sh1)) - 32'sh1) + (32'sh1f * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh21 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh21 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh22 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh22 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh23 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh23 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh24 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh24 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh25 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh25 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh26 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh26 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh27 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh27 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh28 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh28 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh29 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh29 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2a * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2a * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2b * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2b * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2c * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2c * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2d * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2d * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2e * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2e * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2f * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh2f * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh30 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh30 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh31 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh31 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh32 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh32 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh33 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh33 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh34 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh34 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh35 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh35 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh36 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh36 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh37 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh37 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh38 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh38 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh39 * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh39 * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3a * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3a * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3b * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3b * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3c * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3c * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3d * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3d * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3e * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3e * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 95,
+    "what": "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3f * 32'sh2))))+:1] == 1'h1)==1) => 1",
+    "points": 1,
+    "detail": [
+     "((sel_nodes[$unsigned(8'((((32'sh2 ** (32'sh6 + 32'sh1)) - 32'sh1) + (32'sh3f * 32'sh2))))+:1] == 1'h1)==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 116,
+    "what": "(gnt_i==1 && AxiVldRdy==1) => 1",
+    "points": 1,
+    "detail": [
+     "(gnt_i==1 && AxiVldRdy==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh0 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh0 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh10 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh10 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh11 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh11 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh12 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh12 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh13 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh13 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh14 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh14 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh15 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh15 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh16 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh16 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh17 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh17 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh18 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh18 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh19 * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh19 * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1a * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1a * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1b * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1b * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1c * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1c * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1d * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1d * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1e * 32'sh2)))+:1]==0) => 0",
+    "points": 1,
+    "detail": [
+     "(AxiVldRdy==0 && req_d[$unsigned(6'((32'sh1e * 32'sh2)))+:1]==0) => 0"
+    ]
+   },
+   {
+    "metric": "line",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 110,
+    "what": "",
+    "points": 1,
+    "detail": [
+     ""
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 221,
+    "what": "gen_arbiter.gen_levels",
+    "points": 185,
+    "detail": [
+     "gen_arbiter.gen_levels[2].gen_level[3].sel:1->0",
+     "gen_arbiter.gen_levels[3].gen_level[5].sel:1->0",
+     "gen_arbiter.gen_levels[3].gen_level[6].sel:1->0",
+     "gen_arbiter.gen_levels[3].gen_level[7].sel:1->0",
+     "gen_arbiter.gen_levels[4].gen_level[10].sel:1->0",
+     "gen_arbiter.gen_levels[4].gen_level[11].sel:1->0",
+     "gen_arbiter.gen_levels[4].gen_level[12].sel:1->0",
+     "gen_arbiter.gen_levels[4].gen_level[13].sel:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_lzc.sv",
+    "line": 49,
+    "what": "gen_lzc.sel_nodes",
+    "points": 42,
+    "detail": [
+     "gen_lzc.sel_nodes[12]:0->1",
+     "gen_lzc.sel_nodes[12]:1->0",
+     "gen_lzc.sel_nodes[13]:0->1",
+     "gen_lzc.sel_nodes[13]:1->0",
+     "gen_lzc.sel_nodes[14]:0->1",
+     "gen_lzc.sel_nodes[14]:1->0",
+     "gen_lzc.sel_nodes[24]:0->1",
+     "gen_lzc.sel_nodes[24]:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 127,
+    "what": "gen_arbiter.req_nodes",
+    "points": 36,
+    "detail": [
+     "gen_arbiter.req_nodes[12]:0->1",
+     "gen_arbiter.req_nodes[12]:1->0",
+     "gen_arbiter.req_nodes[13]:0->1",
+     "gen_arbiter.req_nodes[13]:1->0",
+     "gen_arbiter.req_nodes[14]:0->1",
+     "gen_arbiter.req_nodes[14]:1->0",
+     "gen_arbiter.req_nodes[24]:0->1",
+     "gen_arbiter.req_nodes[24]:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 126,
+    "what": "gen_arbiter.gnt_nodes",
+    "points": 28,
+    "detail": [
+     "gen_arbiter.gnt_nodes[12]:0->1",
+     "gen_arbiter.gnt_nodes[12]:1->0",
+     "gen_arbiter.gnt_nodes[13]:0->1",
+     "gen_arbiter.gnt_nodes[13]:1->0",
+     "gen_arbiter.gnt_nodes[24]:0->1",
+     "gen_arbiter.gnt_nodes[24]:1->0",
+     "gen_arbiter.gnt_nodes[25]:0->1",
+     "gen_arbiter.gnt_nodes[25]:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 174,
+    "what": "gen_arbiter.gen_int_rr.gen_fair_arb.lower_empty",
+    "points": 8,
+    "detail": [
+     "gen_arbiter.gen_int_rr.gen_fair_arb.lower_empty:0->1",
+     "gen_arbiter.gen_int_rr.gen_fair_arb.lower_empty:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 110,
+    "what": "idx_o",
+    "points": 2,
+    "detail": [
+     "idx_o[0]:0->1",
+     "idx_o[0]:1->0"
+    ]
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-015",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-026",
+    "points": 1,
+    "detail": []
+   }
+  ],
+  "design_scope": {
+   "rule": "left out: never-executed points of package code that the elaborated design does not contain (Verilator instruments every function of an imported package, called or not), and toggles of signal bits that Yosys constant propagation proves constant with the run's parameters, except on signals where the simulator recorded a toggle of such a bit (then the signal counts whole)",
+   "left_out": {
+    "block": 161,
+    "line": 273,
+    "toggle": 8
+   },
+   "scope_conflicts": 0,
+   "signals_kept_whole": [],
+   "all_points": {
+    "block": {
+     "hit": 35,
+     "total": 196,
+     "percent": 17.9
+    },
+    "expression": {
+     "hit": 5649,
+     "total": 5918,
+     "percent": 95.5
+    },
+    "line": {
+     "hit": 264,
+     "total": 538,
+     "percent": 49.1
+    },
+    "toggle": {
+     "hit": 10643,
+     "total": 10952,
+     "percent": 97.2
+    }
+   }
+  },
+  "scope": "merged over 7 run(s) of the run set"
+ },
+ "functional": {
+  "COVP-001": 815,
+  "COVP-002": 773,
+  "COVP-003": 12871,
+  "COVP-004": 6353,
+  "COVP-005": 13573,
+  "COVP-006": 4207,
+  "COVP-007": 732,
+  "COVP-008": 413,
+  "COVP-009": 300,
+  "COVP-010": 4389,
+  "COVP-011": 50,
+  "COVP-012": 1592,
+  "COVP-013": 679,
+  "COVP-014": 87,
+  "COVP-015": 0,
+  "COVP-016": 19,
+  "COVP-017": 12845,
+  "COVP-018": 4063,
+  "COVP-019": 150,
+  "COVP-020": 146,
+  "COVP-021": 125,
+  "COVP-022": 4,
+  "COVP-023": 4,
+  "COVP-024": 19053,
+  "COVP-025": 211,
+  "COVP-026": 0,
+  "COVP-027": 32906,
+  "COVP-028": 802,
+  "COVP-029": 3522,
+  "COVP-030": 6294
+ },
+ "built": true,
+ "build_errors": [],
+ "run_set": {
+  "primary": "base.s1",
+  "failed_runs": [],
+  "runs": [
+   {
+    "label": "base.s1",
+    "config": "base",
+    "seed": 1,
+    "note": "the default configuration",
+    "overrides": {},
+    "params": {
+     "NumIn": 64,
+     "DataWidth": 32,
+     "ExtPrio": 0,
+     "AxiVldRdy": 0,
+     "LockIn": 0,
+     "FairArb": 1
+    },
+    "opts": {
+     "defines": [],
+     "plusargs": ""
+    },
+    "clock_periods": {},
+    "status": "ran",
+    "tests": {
+     "pass": 7
+    },
+    "assertions_failing": [],
+    "not_verifiable": [],
+    "coverage_percent": {
+     "line": 100.0,
+     "block": 100.0,
+     "expression": 99.5,
+     "toggle": 99.7,
+     "functional": 93.3
+    }
+   },
+   {
+    "label": "NumIn_1.s1",
+    "config": "NumIn_1",
+    "seed": 1,
+    "note": "NumIn=1: smallest legal value, from the RTL's own check (cc_rr_arb_tree.sv: `ASSERT_INIT(numin_0, NumIn, \"Input must be at least one element wide.\"))",
+    "overrides": {
+     "NumIn": 1
+    },
+    "params": {
+     "NumIn": 1,
+     "DataWidth": 32,
+     "ExtPrio": 0,
+     "AxiVldRdy": 0,
+     "LockIn": 0,
+     "FairArb": 1
+    },
+    "opts": {
+     "defines": [],
+     "plusargs": ""
+    },
+    "port_widths": {
+     "rr_i": 1,
+     "req_i": 1,
+     "gnt_o": 1,
+     "data_i": 32,
+     "idx_o": 1
+    },
+    "fixed_width_checks": [
+     "CHK-001",
+     "CHK-002",
+     "CHK-003",
+     "CHK-004"
+    ],
+    "fixed_width_cover": true,
+    "clock_periods": {},
+    "status": "ran",
+    "tests": {
+     "fail": 1,
+     "pass": 6
+    },
+    "assertions_failing": [],
+    "not_verifiable": [
+     "CHK-001",
+     "CHK-002",
+     "CHK-003",
+     "CHK-004",
+     "CHK-006"
+    ],
+    "coverage_percent": {
+     "line": 91.7,
+     "expression": 75.0,
+     "toggle": 100.0,
+     "functional": 43.3
+    }
+   },
+   {
+    "label": "NumIn_129.s1",
+    "config": "NumIn_129",
+    "seed": 1,
+    "note": "NumIn=129: larger legal value, from the RTL's own check (cc_rr_arb_tree.sv: `ASSERT_INIT(numin_0, NumIn, \"Input must be at least one element wide.\"))",
+    "overrides": {
+     "NumIn": 129
+    },
+    "params": {
+     "NumIn": 129,
+     "DataWidth": 32,
+     "ExtPrio": 0,
+     "AxiVldRdy": 0,
+     "LockIn": 0,
+     "FairArb": 1
+    },
+    "opts": {
+     "defines": [],
+     "plusargs": ""
+    },
+    "port_widths": {
+     "rr_i": 8,
+     "req_i": 129,
+     "gnt_o": 129,
+     "data_i": 4128,
+     "idx_o": 8
+    },
+    "fixed_width_checks": [
+     "CHK-001",
+     "CHK-002",
+     "CHK-003",
+     "CHK-004"
+    ],
+    "fixed_width_cover": true,
+    "clock_periods": {},
+    "status": "ran",
+    "tests": {
+     "fail": 1,
+     "pass": 6
+    },
+    "assertions_failing": [],
+    "not_verifiable": [
+     "CHK-001",
+     "CHK-002",
+     "CHK-003",
+     "CHK-004"
+    ],
+    "coverage_percent": {
+     "line": 100.0,
+     "block": 100.0,
+     "expression": 91.8,
+     "toggle": 92.9,
+     "functional": 93.3
+    }
+   },
+   {
+    "label": "ExtPrio_1.s1",
+    "config": "ExtPrio_1",
+    "seed": 1,
+    "note": "ExtPrio=1: larger legal value, from the RTL's one-bit type (cc_rr_arb_tree.sv: parameter bit          ExtPrio    = 1'b0)",
+    "overrides": {
+     "ExtPrio": 1
+    },
+    "params": {
+     "NumIn": 64,
+     "DataWidth": 32,
+     "ExtPrio": 1,
+     "AxiVldRdy": 0,
+     "LockIn": 0,
+     "FairArb": 1
+    },
+    "opts": {
+     "defines": [],
+     "plusargs": ""
+    },
+    "clock_periods": {},
+    "status": "ran",
+    "tests": {
+     "pass": 7
+    },
+    "assertions_failing": [],
+    "not_verifiable": [
+     "CHK-005",
+     "CHK-006",
+     "CHK-007",
+     "CHK-008",
+     "CHK-009",
+     "CHK-010"
+    ],
+    "coverage_percent": {
+     "line": 100.0,
+     "expression": 99.0,
+     "toggle": 100.0,
+     "functional": 86.7
+    }
+   },
+   {
+    "label": "AxiVldRdy_1.s1",
+    "config": "AxiVldRdy_1",
+    "seed": 1,
+    "note": "AxiVldRdy=1: larger legal value, from the RTL's one-bit type (cc_rr_arb_tree.sv: parameter bit          AxiVldRdy  = 1'b0)",
+    "overrides": {
+     "AxiVldRdy": 1
+    },
+    "params": {
+     "NumIn": 64,
+     "DataWidth": 32,
+     "ExtPrio": 0,
+     "AxiVldRdy": 1,
+     "LockIn": 0,
+     "FairArb": 1
+    },
+    "opts": {
+     "defines": [],
+     "plusargs": ""
+    },
+    "clock_periods": {},
+    "status": "ran",
+    "tests": {
+     "pass": 7
+    },
+    "assertions_failing": [
+     "CHK-003"
+    ],
+    "not_verifiable": [
+     "CHK-003"
+    ],
+    "coverage_percent": {
+     "line": 100.0,
+     "block": 100.0,
+     "expression": 93.1,
+     "toggle": 99.7,
+     "functional": 93.3
+    }
+   },
+   {
+    "label": "LockIn_1.s1",
+    "config": "LockIn_1",
+    "seed": 1,
+    "note": "LockIn=1: larger legal value, from the RTL's one-bit type (cc_rr_arb_tree.sv: parameter bit          LockIn     = 1'b0)",
+    "overrides": {
+     "LockIn": 1
+    },
+    "params": {
+     "NumIn": 64,
+     "DataWidth": 32,
+     "ExtPrio": 0,
+     "AxiVldRdy": 0,
+     "LockIn": 1,
+     "FairArb": 1
+    },
+    "opts": {
+     "defines": [],
+     "plusargs": ""
+    },
+    "clock_periods": {},
+    "status": "ran",
+    "tests": {
+     "fail": 1,
+     "pass": 6
+    },
+    "assertions_failing": [],
+    "not_verifiable": [],
+    "coverage_percent": {
+     "line": 100.0,
+     "block": 100.0,
+     "expression": 99.4,
+     "toggle": 99.8,
+     "functional": 93.3
+    }
+   },
+   {
+    "label": "FairArb_0.s1",
+    "config": "FairArb_0",
+    "seed": 1,
+    "note": "FairArb=0: smallest legal value, from the RTL's one-bit type (cc_rr_arb_tree.sv: parameter bit          FairArb    = 1'b1)",
+    "overrides": {
+     "FairArb": 0
+    },
+    "params": {
+     "NumIn": 64,
+     "DataWidth": 32,
+     "ExtPrio": 0,
+     "AxiVldRdy": 0,
+     "LockIn": 0,
+     "FairArb": 0
+    },
+    "opts": {
+     "defines": [],
+     "plusargs": ""
+    },
+    "clock_periods": {},
+    "status": "ran",
+    "tests": {
+     "pass": 7
+    },
+    "assertions_failing": [],
+    "not_verifiable": [
+     "CHK-006",
+     "CHK-007"
+    ],
+    "coverage_percent": {
+     "line": 100.0,
+     "block": 100.0,
+     "expression": 99.2,
+     "toggle": 100.0,
+     "functional": 93.3
+    }
+   }
+  ]
+ },
+ "host": "wsl",
+ "unreviewed_gates": [
+  "G1_rules",
+  "G2_contract",
+  "G3_verif_sources"
+ ]
+}

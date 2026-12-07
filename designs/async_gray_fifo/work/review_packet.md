@@ -4,8 +4,8 @@ This packet is for the person who decides gate **G4 (sign-off)**: *is this desig
 
 ## 1. Summary
 
-- **Requirements (rules):** 416 — FAILED 88, NOT_VERIFIED_BY_SIM 142, VERIFIED 186
-- **Checks:** 32 — FAIL 9, PASS 23
+- **Requirements (rules):** 416 — FAILED 16, NOT_VERIFIED_BY_SIM 142, VERIFIED 258
+- **Checks:** 32 — FAIL 3, PASS 29
 - **Tests:** {'fail': 8, 'pass': 12}
 - **Simulated configurations:** 15 runs in 11 configurations (base, model_off, syn, cell1, cell3, cell4, macro, small, wr_slow, rd_slow, xrand); see `run_set.json` and the *Run set* table of the report
 - **Code coverage:** line 99.8 %, block 97.9 %, expression 98.1 %, toggle 99.9 %, functional 100.0 %
@@ -21,7 +21,7 @@ These gates were approved by an AI agent on delegation, not by a qualified perso
 
 ## 3. Failures and what they mean
 
-Checks not passing: CHK-003, CHK-013, CHK-014, CHK-016, CHK-017, CHK-018, CHK-020, CHK-024, CHK-029. The triage agent read the specification, the RTL, the tests and the logs, and gives the most likely cause. It changes nothing; you decide.
+Checks not passing: CHK-003, CHK-013, CHK-032. The triage agent read the specification, the RTL, the tests and the logs, and gives the most likely cause. It changes nothing; you decide.
 
 ### test_chk_014_nominal_latency — CHK-013: i_full_thr=depth expected o_full_thr=0 got 1 at 1680691 ps (11 runs)
 

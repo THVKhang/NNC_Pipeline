@@ -136,6 +136,61 @@ def names(term: str) -> tuple[set[str], bool]:
     return found, call
 
 
+def called(term: str) -> set[str]:
+    """The functions a term calls by plain name (a package-qualified call is not a module name anyway)."""
+    t = _LITERAL.sub(" ", _PKG.sub(" ", _SYSTEM.sub(" ", term)))
+    return {m.group() for m in _IDENT.finditer(t) if t[m.end():].lstrip().startswith("(")
+            and not t[:m.start()].rstrip().endswith(".") and m.group() not in _KEYWORDS}
+
+
+def pure_functions(tree: dict) -> dict[str, str]:
+    """Functions a marker may call at module level with the same meaning (ROADMAP 34.2, OpenTitan's
+    `mubi4_test_*`): every function of that name is declared in a package, takes exactly one input (Verilator
+    prints the arguments of a call without commas, so only one is read back for sure) and reads nothing but its
+    input, its own variables and parameters: no module signal, no other call. {name: its package}: the marker
+    calls it qualified (`prim_mubi_pkg::mubi4_test_false_loose`), as a module may import only a type of it."""
+    types = types_of(tree)
+    found: dict[str, bool] = {}
+    where: dict[str, set] = defaultdict(set)
+
+    def pure(fn: dict) -> bool:
+        local = {v["addr"] for v in (fn.get("fvarp") or []) + (fn.get("stmtsp") or [])
+                 if isinstance(v, dict) and v.get("type") == "VAR"}
+        inputs = [v for v in fn.get("stmtsp") or [] if isinstance(v, dict) and v.get("type") == "VAR"
+                  and v.get("direction") in ("INPUT", "INOUT", "REF", "CONSTREF")]
+        if len(inputs) != 1 or inputs[0].get("direction") != "INPUT":
+            return False
+        stack: list = [fn.get("stmtsp") or []]
+        while stack:
+            n = stack.pop()
+            if isinstance(n, list):
+                stack.extend(n)
+            elif isinstance(n, dict):
+                if n.get("type") in ("FUNCREF", "TASKREF", "METHODCALL", "CMETHODHARD"):
+                    return False
+                if n.get("type") == "VARREF" and n.get("varp") not in local:
+                    v = types.get(n.get("varp")) or {}
+                    if not (v.get("isParam") or v.get("varType") in ("LPARAM", "GPARAM")):
+                        return False
+                stack.extend(x for k, x in n.items() if isinstance(x, (list, dict)) and k != "dtypep")
+        return True
+
+    for pkg in tree.get("modulesp") or []:
+        stack: list = [pkg]
+        while stack:
+            n = stack.pop()
+            if isinstance(n, list):
+                stack.extend(n)
+            elif isinstance(n, dict):
+                if n.get("type") in ("FUNC", "TASK"):
+                    ok = n.get("type") == "FUNC" and pkg.get("type") == "PACKAGE" and pure(n)
+                    found[n.get("name")] = found.get(n.get("name"), True) and ok
+                    where[n.get("name")].add(pkg.get("name"))
+                    continue
+                stack.extend(x for k, x in n.items() if isinstance(x, (list, dict)) and k != "dtypep")
+    return {k: next(iter(where[k])) for k, v in found.items() if v and len(where[k]) == 1}
+
+
 # a name that a select follows: not a member (after "."), not a package item, not inside a literal
 _SELECTED = re.compile(r"(?<![A-Za-z0-9_$'.:])([A-Za-z_][A-Za-z0-9_$]*)(?=\s*\[)")
 _MEMBER = re.compile(r"\.\s*[A-Za-z_]")
@@ -166,12 +221,26 @@ def flat_selects(text: str) -> str:
     return _CHAIN.sub(one, text)
 
 
-def condition(combo: str) -> str | None:
-    """The marker's expression: true exactly when the combination holds."""
+def flat_name(name: str) -> str:
+    """The module-level wire that holds the flattened value of a packed array (ROADMAP 34.2)."""
+    return f"{PREFIX}f_{name}"
+
+
+def condition(combo: str, flat: set[str] | frozenset = frozenset(), calls: dict | None = None) -> str | None:
+    """The marker's expression: true exactly when the combination holds. A select on a name in `flat` (a packed
+    array, which Verilator prints selected on its flattened value) reads that name's flat wire instead."""
     ts = terms(combo)
     if ts is None:
         return None
-    return " && ".join(f"((|({flat_selects(t)})) == 1'b{v})" for t, v in ts)
+
+    def one(t: str) -> str:
+        t = flat_selects(t)
+        if flat:
+            t = _SELECTED.sub(lambda m: flat_name(m[1]) if m[1] in flat else m[1], t)
+        for fn, pkg in sorted((calls or {}).items()):
+            t = re.sub(r"(?<![A-Za-z0-9_$.:])" + re.escape(fn) + r"(?=\s*\()", f"{pkg}::{fn}", t)
+        return t
+    return " && ".join(f"((|({one(t)})) == 1'b{v})" for t, v in ts)
 
 
 def types_of(tree: dict) -> dict[str, dict]:
@@ -212,6 +281,48 @@ def plain_vector(types: dict[str, dict], addr: str | None) -> bool:
     return False
 
 
+def _all_packed(types: dict[str, dict], addr: str | None, seen: int = 0) -> bool:
+    n = types.get(addr) if addr else None
+    if n is None or seen > 20:
+        return False
+    kind = n.get("type")
+    if kind == "BASICDTYPE":
+        return True
+    if kind in ("STRUCTDTYPE", "UNIONDTYPE"):
+        return bool(n.get("packed"))
+    if kind in ("REFDTYPE", "ENUMDTYPE", "CONSTDTYPE", "PACKARRAYDTYPE"):
+        return _all_packed(types, n.get("refDTypep") or (n.get("dtypep") if kind == "REFDTYPE" else None), seen + 1)
+    return False
+
+
+def packed_array(types: dict[str, dict], addr: str | None) -> bool:
+    """Whether the data type is a packed array of packed elements (`racl_policy_t [N-1:0]`). Verilator prints a
+    select on it on the flattened value, so the marker reads a flat copy (`wire [$bits(x)-1:0] f = x;`), where the
+    same index means the same bit (ROADMAP 34.2)."""
+    seen = 0
+    while addr and seen < 20:
+        seen += 1
+        n = types.get(addr)
+        if n is None:
+            return False
+        kind = n.get("type")
+        if kind in ("REFDTYPE", "CONSTDTYPE"):
+            addr = n.get("refDTypep") or n.get("dtypep")
+            continue
+        return kind == "PACKARRAYDTYPE" and _all_packed(types, n.get("refDTypep"))
+    return False
+
+
+def const_selects(term: str, name: str) -> bool:
+    """Whether every select of `name` in the term is one constant bit or range (`x[5]`, `x[7:4]`, chains merged):
+    the only selects read on a flat copy with the same meaning."""
+    t = flat_selects(term)
+    for m in re.finditer(r"(?<![A-Za-z0-9_$'.:])" + re.escape(name) + r"\s*\[", t):
+        if not re.match(r"\d+(?::\d+)?\](?!\s*\[)", t[m.end():]):
+            return False
+    return True
+
+
 # -------------------------------------------------------------------------------- the context
 @dataclass
 class Site:
@@ -222,6 +333,8 @@ class Site:
     mod_line: int               # line of the module name: the clones of one module text share it
     combos: list[str] = field(default_factory=list)
     tag: int = 0
+    flat: frozenset = frozenset()   # names read through their flat wire (packed arrays)
+    calls: tuple = ()               # (function, package) of the pure functions its terms call
 
     def marker(self, i: int) -> str:
         return f"{PREFIX}{self.tag}_{self.line}_{self.col}_{i}"
@@ -435,6 +548,7 @@ def locate(tree: dict, meta: dict, wanted: dict[tuple[str, int, int], list[str]]
         ids[name].append(fid)
     mods = modules_of(tree, meta)
     types = types_of(tree)
+    pure = pure_functions(tree)
     sites: dict[tuple, Site] = {}
     why: dict[tuple, str] = {}
     for (f, line, col), combos in sorted(wanted.items()):
@@ -491,7 +605,7 @@ def locate(tree: dict, meta: dict, wanted: dict[tuple[str, int, int], list[str]]
         if bad_ctx:
             no(bad_ctx)
             continue
-        ok = []
+        ok, flat, fcalls = [], set(), {}
         for c in combos:
             ts = terms(c)
             if ts is None:
@@ -500,8 +614,10 @@ def locate(tree: dict, meta: dict, wanted: dict[tuple[str, int, int], list[str]]
             used, call, member, sel = set(), False, False, set()
             for t, _v in ts:
                 n, k = names(t)
-                used |= n
-                call = call or k
+                fns = called(t) if k else set()
+                used |= n - (fns & set(pure))
+                call = call or bool(fns - set(pure))
+                fcalls.update({x: pure[x] for x in fns & set(pure)})
                 member = member or bool(_MEMBER.search(_LITERAL.sub(" ", t)))
                 sel |= selected(t)
             if call:
@@ -516,12 +632,15 @@ def locate(tree: dict, meta: dict, wanted: dict[tuple[str, int, int], list[str]]
                 why[(f, line, col, c)] = "a term reads a name of a local block"
             elif any(_overlap(written[n], [t for t, _v in ts], n, types, dtypes) for n in used & set(written)):
                 why[(f, line, col, c)] = "a term reads a signal that its block writes with a blocking assignment"
-            elif any(not plain_vector(types, d.get(n)) for n in sel for d in dtypes):
+            elif any(not plain_vector(types, d.get(n)) and not (packed_array(types, d.get(n)) and all(
+                         const_selects(t, n) for t, _v in ts)) for n in sel for d in dtypes):
                 why[(f, line, col, c)] = "a term selects bits of a signal that is not a packed vector [H:0]"
             else:
                 ok.append(c)
+                flat |= {n for n in sel if all(packed_array(types, d.get(n)) for d in dtypes)}
         if ok:
-            sites[(f, line, col)] = Site(f, line, col, mkey[1], sorted(ok), (file_tags or {}).get(f, 0))
+            sites[(f, line, col)] = Site(f, line, col, mkey[1], sorted(ok), (file_tags or {}).get(f, 0),
+                                         frozenset(flat), tuple(sorted(fcalls.items())))
     return sites, why
 
 
@@ -568,8 +687,16 @@ def instrument(texts: dict[str, bytes], sites: dict[tuple, Site]
             for c in s.combos:
                 why[(s.file, s.line, s.col, c)] = "endmodule not found"
             continue
+        mine = {s.marker(i) for i in range(len(s.combos))}
+        for n in sorted(s.flat):
+            decl = f"(* keep *) wire [$bits({n})-1:0] {flat_name(n)} = {n}; "
+            have = next((m for d, m in edits[s.file][at] if d == decl), None)
+            if have is None:
+                edits[s.file][at].append((decl, set(mine)))     # an error there drops the markers that read it
+            else:
+                have |= mine
         for i, c in enumerate(s.combos):
-            edits[s.file][at].append((f"(* keep *) wire {s.marker(i)} = {condition(c)}; ", {s.marker(i)}))
+            edits[s.file][at].append((f"(* keep *) wire {s.marker(i)} = {condition(c, s.flat, dict(s.calls))}; ", {s.marker(i)}))
     out: dict[str, bytes] = {}
     spans: dict[str, list] = defaultdict(list)
     for f, at_map in edits.items():

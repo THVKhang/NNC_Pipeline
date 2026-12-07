@@ -1,0 +1,11 @@
+--- rtl/cc_rr_arb_tree.sv
++++ rtl/cc_rr_arb_tree.sv
+@@ -233,7 +233,7 @@
+             assign sel =  ~req_d[l*2] | req_d[l*2+1] & rr_q[NumLevels-1-level];
+ 
+             assign index_nodes[Idx0] = idx_t'(sel);
+-            assign data_nodes[Idx0]  = (sel) ? data_i[l*2+1] : data_i[l*2];
++            assign data_nodes[Idx0]  = (sel) ? data_i[l*2] : data_i[l*2+1];
+             assign gnt_o[l*2]        = gnt_nodes[Idx0] & (AxiVldRdy | req_d[l*2])   & ~sel;
+             assign gnt_o[l*2+1]      = gnt_nodes[Idx0] & (AxiVldRdy | req_d[l*2+1]) & sel;
+           end

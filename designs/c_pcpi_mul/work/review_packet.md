@@ -6,8 +6,8 @@ This packet is for the person who decides gate **G4 (sign-off)**: *is this desig
 
 ## 1. Summary
 
-- **Requirements (rules):** 38 — FAILED 9, NOT_VERIFIED_BY_SIM 29
-- **Checks:** 9 — FAIL 8, PASS 1
+- **Requirements (rules):** 38 — FAILED 1, NOT_VERIFIED_BY_SIM 29, VERIFIED 8
+- **Checks:** 9 — FAIL 1, PASS 8
 - **Tests:** {'fail': 7, 'pass': 10}
 - **Simulated configuration:** one (parameters {'STEPS_AT_ONCE': 1, 'CARRY_CHAIN': 4}, seed 1)
 - **Code coverage:** line 96.5 %, block 96.0 %, expression 100.0 %, toggle 100.0 %, functional 100.0 %
@@ -19,7 +19,7 @@ Every earlier gate was approved by a named person.
 
 ## 3. Failures and what they mean
 
-Checks not passing: CHK-001, CHK-003, CHK-004, CHK-005, CHK-006, CHK-007, CHK-008, CHK-009. The triage agent read the specification, the RTL, the tests and the logs, and gives the most likely cause. It changes nothing; you decide.
+Checks not passing: CHK-001. The triage agent read the specification, the RTL, the tests and the logs, and gives the most likely cause. It changes nothing; you decide.
 
 ### test_cov_101_mul_hold_ready: CHK-001 monitor error at edge 79 (pcpi_wait=1,pcpi_ready=0 with pcpi_valid=1 at edge 78, then pcpi_wait=0,pcpi_ready=0 at edge 79)
 

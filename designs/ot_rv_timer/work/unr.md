@@ -6,7 +6,7 @@ RTL SHA-256 `4704629a580137f8...`
 
 ## Configuration base (`6226750a4c487076`)
 
-Parameters {}; macros none; clocks free (multiclock on); 11 SymbiYosys task(s); control `u_rv_timer.gen_harts[0].u_core.tick_count[0]`, `u_rv_timer.u_reg.u_reg_if.outstanding_q[0]`, `u_rv_timer.u_reg.u_reg_if.reqid_q[0]`, `u_alert_receiver.state_q[0]` (one must change).
+Parameters {}; macros none; clocks free (multiclock on); 13 SymbiYosys task(s); control `u_rv_timer.gen_harts[0].u_core.tick_count[0]`, `u_rv_timer.u_reg.u_reg_if.outstanding_q[0]`, `u_rv_timer.u_reg.u_reg_if.reqid_q[0]`, `u_alert_receiver.state_q[0]` (one must change).
 
 | Result | Bits | Signals |
 |---|---|---|
@@ -113,16 +113,15 @@ Each term combination below had no hit. A marker declared at module level in an 
 
 ## Configuration base (`6226750a4c487076`)
 
-3 SymbiYosys task(s); control `u_rv_timer.gen_harts[0].u_core.tick_count[0]`, `u_rv_timer.u_reg.u_reg_if.outstanding_q[0]`, `u_rv_timer.u_reg.u_reg_if.reqid_q[0]`, `u_alert_receiver.state_q[0]` (one must change).
+5 SymbiYosys task(s); control `u_rv_timer.gen_harts[0].u_core.tick_count[0]`, `u_rv_timer.u_reg.u_reg_if.outstanding_q[0]`, `u_rv_timer.u_reg.u_reg_if.reqid_q[0]`, `u_alert_receiver.state_q[0]` (one must change).
 
 | Result | Points |
 |---|---|
-| PROVEN never hit | 234 |
+| PROVEN never hit | 250 |
 | counterexample | 3 |
 | no result (time limit) | 0 |
-| not tried: a term calls a function | 1 |
 | not tried: a term reads a name that is not declared at module level | 19 |
-| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 16 |
+| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 1 |
 | not tried: expression not found in the tree | 1 |
 
 PROVEN never hit after the first reset:
@@ -278,6 +277,21 @@ PROVEN never hit after the first reset:
 - `prim_alert_sender.sv:181` `(ping_set_q==1) => 1` (column 36) in `u_rv_timer.gen_alert_tx[0].u_prim_alert_sender`
 - `prim_alert_sender.sv:206` `(ping_trigger==1) => 1` (column 27) in `u_rv_timer.gen_alert_tx[0].u_prim_alert_sender`
 - `rv_timer_reg_top.sv:80` `(reg_we_err==1) => 1` (column 27) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 0` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_rv_timer.u_reg`
+- `rv_timer_reg_top.sv:732` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_rv_timer.u_reg`
 - `prim_subreg_arb.sv:113` `(de==1) => 1` (column 25) in `u_rv_timer.u_reg.u_alert_test_regwen.wr_en_data_arb`
 - `prim_subreg_arb.sv:33` `(de==1) => 1` (column 25) in `u_rv_timer.u_reg.u_cfg0_prescale.wr_en_data_arb`
 - `prim_subreg_arb.sv:33` `(de==1) => 1` (column 25) in `u_rv_timer.u_reg.u_cfg0_step.wr_en_data_arb`
@@ -359,6 +373,7 @@ PROVEN never hit after the first reset:
 - `prim_onehot_check.sv:108` `(addr_err==1) => 1` (column 40) in `u_rv_timer.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `prim_onehot_check.sv:108` `(oh0_err==1) => 1` (column 40) in `u_rv_timer.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `tlul_adapter_reg.sv:231` `(busy_i==1) => 0` (column 15) in `u_rv_timer.u_reg.u_reg_if`
+- `tlul_adapter_reg.sv:278` `(mubi4_test_false_loose(en_ifetch_i)==0) => 0` (column 86) in `u_rv_timer.u_reg.u_reg_if`
 - `tlul_adapter_reg.sv:281` `(intg_error==1) => 1` (column 63) in `u_rv_timer.u_reg.u_reg_if`
 - `tlul_err.sv:39` `(instr_type_err==1) => 1` (column 70) in `u_rv_timer.u_reg.u_reg_if.u_err`
 

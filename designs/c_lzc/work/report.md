@@ -1,6 +1,6 @@
 # Verification report — c_lzc
 
-Generated 2026-12-04T11:49:57+00:00 by NNC Pipeline.
+Generated 2026-12-07T13:20:53+00:00 by NNC Pipeline.
 
 > **UNREVIEWED RUN.** Gates not approved by a person when this ran: G1_rules, G2_contract, G3_verif_sources. These results are exploratory and cannot be signed off.
 
@@ -103,4 +103,4 @@ Every check is merged over these runs: PASS when one run verified it and no run 
 - Domain crossings were checked structurally (synchronizer structure, `nnc cdc`); gray coding and handshake protocols are not proven by that check.
 - Sign-off STA, place and route and DFT are outside this flow (docs/SIGNOFF_SCOPE.md); `nnc rtl-check` gives a synthesis estimate of area and the longest combinational path.
 - Rules marked NOT_VERIFIED_BY_SIM carry the contract's reason (static, structural, not observable...).
-- Only the configurations of the run set above were simulated; code coverage is merged over its runs, mutation testing used the primary run base.s1.
+- Only the configurations of the run set above were simulated; code coverage is merged over its runs, each mutant ran in a run that executes its line (Width_5.s1, base.s1).

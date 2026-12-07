@@ -660,7 +660,7 @@ def _formal_frontend(cfg: dict) -> str:
 
 
 def _formal_runs(d: Design, o: Options, contract: dict, tdir: Path | None,
-                 only_config: str | None = None) -> tuple[dict, int]:
+                 only_config: str | None = None, only: set[str] | None = None) -> tuple[dict, int]:
     """SymbiYosys on every formal configuration of the design configuration; the merged result and the
     depth. Counterexample traces are copied to `tdir` (None: not kept). `only_config`: run that formal
     configuration alone (formal-check --config, to split a long rerun over several CI jobs)."""
@@ -681,7 +681,7 @@ def _formal_runs(d: Design, o: Options, contract: dict, tdir: Path | None,
                        depth=depth, defines=defines, parallel=o.jobs, params=conf["params"],
                        max_depth=int(cfg.get("formal_max_depth", 0) or 0),
                        task_timeout_s=int(cfg.get("formal_timeout", formal.DEFAULT_TIMEOUT_S)),
-                       frontend=_formal_frontend(cfg))
+                       frontend=_formal_frontend(cfg), only=only)
         out = Path(r.pop("out_dir"))
         for cid, v in r["checks"].items():
             for t in v.get("traces", [])[:1]:
@@ -726,7 +726,8 @@ def cdc(d: Design, o: Options, write: bool = True) -> dict:
     return rep
 
 
-def formal_check(d: Design, o: Options, only_config: str | None = None) -> tuple[bool, list[str]]:
+def formal_check(d: Design, o: Options, only_config: str | None = None,
+                 shard: tuple[int, int] | None = None) -> tuple[bool, list[str]]:
     """`nnc formal-check` (CI): run formal again with the recorded configuration, write nothing, and
     compare every check with work/formal.json (formal.compare_recorded). `only_config`: one formal
     configuration, compared with the recorded result of that configuration only."""
@@ -736,12 +737,16 @@ def formal_check(d: Design, o: Options, only_config: str | None = None) -> tuple
     if not rec_path.is_file():
         raise ProjectError(f"{d.name}: work/formal.json is missing: run 'nnc formal {d.name}' first")
     contract = _read(d.work / "contract.json")
-    got, depth = _formal_runs(d, o, contract, None, only_config)
     recorded = _read(rec_path)
+    only = formal.shard(recorded["checks"], *shard) if shard else None
+    got, depth = _formal_runs(d, o, contract, None, only_config, only)
     if only_config is not None:
         recorded, got = formal.one_config(recorded, only_config), formal.one_config(got, only_config)
+    if only is not None:
+        recorded, got = formal.only_checks(recorded, only), formal.only_checks(got, only)
     fails, notes = formal.compare_recorded(recorded, got)
-    head = (f"{d.name}{' [' + only_config + ']' if only_config else ''}: formal run (depth {depth}) vs recorded: "
+    part = f" shard {shard[0] + 1}/{shard[1]}: {', '.join(sorted(only))}" if only is not None else ""
+    head = (f"{d.name}{' [' + only_config + ']' if only_config else ''}{part}: formal run (depth {depth}) vs recorded: "
             f"{got['by_status']} — "
             + ("SAME OUTCOME" if not fails else "DIFFERENT"))
     return not fails, [head] + [f"  DIFFERENT {x}" for x in fails] + [f"  note {x}" for x in notes]

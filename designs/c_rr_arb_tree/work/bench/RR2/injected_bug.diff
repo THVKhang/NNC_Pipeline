@@ -1,0 +1,11 @@
+--- rtl/cc_rr_arb_tree.sv
++++ rtl/cc_rr_arb_tree.sv
+@@ -202,7 +202,7 @@
+         );
+ 
+         assign next_idx = upper_empty      ? lower_idx : upper_idx;
+-        assign rr_d     = (gnt_i && req_o) ? next_idx  : rr_q;
++        assign rr_d     = rr_q;
+ 
+       end else begin : gen_unfair_arb
+         assign rr_d = (gnt_i && req_o) ? ((rr_q == idx_t'(NumIn-1)) ? '0 : rr_q + 1'b1) : rr_q;

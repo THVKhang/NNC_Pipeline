@@ -63,7 +63,8 @@ jobs:
       matrix:
         design: [sync_fifo, apb_tlul_bridge, axi2apb_bridge, async_gray_fifo, async_apb_bridge,
                  ahb2axi_bridge, gen_apb_tlul_bridge, gen_sync_fifo, uart_lite, spi_master, axil_regfile,
-                 ot_rv_timer, ot_gpio, c_uart, c_pcpi_div, c_lzc, c_trip_counter, c_pcpi_mul]
+                 ot_rv_timer, ot_gpio, c_uart, c_pcpi_div, c_lzc, c_trip_counter, c_pcpi_mul,
+                 c_rr_arb_tree]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -179,7 +180,9 @@ jobs:
           - {design: uart_lite, config: base}
           - {design: uart_lite, config: min}
           - {design: uart_lite, config: odd}
-          - {design: uart_lite, config: wide}
+          # wide alone took ~33 min and its runner was often shut down mid-run: its checks in two jobs (34.1)
+          - {design: uart_lite, config: wide, shard: 1/2}
+          - {design: uart_lite, config: wide, shard: 2/2}
           - {design: spi_master, config: base}
           - {design: spi_master, config: min}
           - {design: spi_master, config: max}
@@ -204,7 +207,7 @@ jobs:
           yosys -V
           yices-smt2 --version | head -1
       - name: Formal again, compared with the committed results (no agent, writes nothing)
-        run: python -m nnc formal-check ${{ matrix.design }} --workers 4 ${{ matrix.config && format('--config {0}', matrix.config) || '' }}
+        run: python -m nnc formal-check ${{ matrix.design }} --workers 4 ${{ matrix.config && format('--config {0}', matrix.config) || '' }} ${{ matrix.shard && format('--shard {0}', matrix.shard) || '' }}
 
   cdc:
     runs-on: ubuntu-24.04

@@ -1,0 +1,92 @@
+{
+ "analyses": [
+  {
+   "failure": "test_chk_008_rr_ignored [LockIn_1.s1]: CHK-004: input 4 still not granted after 64 handshakes (assert 64 < 64), raised from Sources.after_edge (test_c_rr_arb_tree.py:198) during the first replay run(False), i.e. rr_i was held at 0. This is not a CHK-008 (rr_i independence) mismatch.",
+   "spec_says": "Spec, c_rr_arb_tree_Design_Specification.md:9: \"The cc_rr_arb_tree employs non-starving round robin-arbitration\". Spec lines 75-78 (LockIn): \"the index of the first request that wins the arbitration will be locked in case the destination is not able to grant the request in the same cycle.\" The spec gives no number for the starvation bound and does not say whether requests that arrive during a lock count in the next-state calculation. The 64-handshake bound comes from contract.json:208 (CHK-004): \"if req_i[k] rises to 1 at a rising edge ... then gnt_o[k]=1 at a rising edge at or before the 64th rising edge (counted from that point) where req_o=1 and gnt_i=1.\" It does not say whether the edge where the request rises counts as handshake #1. The check comes from RR-T1.1-01 and RR-T1.3.7-01 (rules.json:35-57, 350-373). LockIn is in contract not_verified (contract.json:321-325, 'LockIn=0 in this configuration'), but the run set still runs LockIn_1.",
+   "rtl_does": "cc_rr_arb_tree.sv:150-151: lock_d = req_o & ~gnt_i; req_d = lock_q ? req_q : req_i. While a decision is locked, the arbiter and the FairArb next-state logic see the frozen req_q (line 166), not live req_i. Lines 176-205: upper_mask/lower_mask are built from req_d, and rr_d = next_idx only on gnt_i && req_o. So when the stalled decision finally completes (lock_q=1, gnt_i=1), next_idx comes from the old mask. A request that rose during the stall (here, input 4) is not seen. Example: locked index 3, input 4 rises during the stall. When 3 completes, the pointer jumps past 4 to the next index in the old mask, and 4 waits one full rotation of up to 63 other grants. The RTL matches upstream common_cells. In the same run the SVA CHK-004 recorded hits=2362 and fails=0 for LockIn_1.s1 (results.json:250-253).",
+   "test_does": "test_c_rr_arb_tree.py:503-528 replays 500 cycles with Sources(p_new=0.2, p_again=0.3) and 60% gnt_i. Sources.gen() (lines 164-174) sets age[k]=0 when a request is created, before the edge where it is driven. In after_edge (lines 176-201), every handshake, including the one at the request's own first edge, increments age for all pending inputs (lines 186-188). Line 198 then requires age[j] < N (64) for every input that is still pending. So the Python counter starts one handshake earlier than the SVA. The SVA nnc_chk_arb.sv:59-63 starts tracking at the rise edge without counting it, counts later handshakes (lines 68-69), and fails only if the grant is missing at the 64th later handshake (due_w at cnt==63, lines 44 and 96). The Python model also does not account for LockIn hiding newly risen requests from next_idx. The failure therefore sits exactly on the boundary: 64 < 64.",
+   "candidates": [
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "The SVA for the same contract item (nnc_chk_arb.sv:44,59-69,95-96) did not fail in this LockIn_1 run (results.json:250-253, fails=0). The two counters differ by one edge. Python counts the handshake at the request's own first edge (gen() at :164 sets age=0, then after_edge at :186-188 increments it in that same cycle), but the SVA does not count the rise edge. The worst case under LockIn is that the request rises during a stall, is hidden by req_d=req_q (RTL:151), and the pointer skips it. That gives 1 (arrival edge) + 63 other inputs = 64 Python-counted handshakes, which is exactly the reported 'assert 64 < 64'. The same test passes in base, NumIn_129, AxiVldRdy_1 and FairArb_0 (results.json:79-88), where no lock-masking happens.",
+     "evidence_against": "The contract wording 'at or before the 64th rising edge (counted from that point)' could be read to include the rise edge itself, which would make Python's count the correct one. I have not seen a waveform confirming that input 4 rose during a lock; this is inferred from the RTL structure and the exact boundary value."
+    },
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "Under LockIn, cc_rr_arb_tree.sv:151 feeds the frozen req_q into the FairArb mask (lines 179-182), so a request that arrived during a stall can be skipped by the pointer jump. That makes its worst-case wait one handshake longer than without LockIn. A designer could consider this a fairness defect: the spec says 'non-starving' (spec:9) and FairArb 'ensures that throughput gets distributed evenly' (spec:84).",
+     "evidence_against": "The input is still granted within one rotation, so there is no starvation in the spec sense. The SVA check of the same 64-handshake contract passes. The structure is the unchanged upstream common_cells code, and the spec text on LockIn (spec:75-78) only requires holding the decision, which the RTL does. The spec gives no bound under which the RTL would be wrong."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "The spec gives no numeric starvation bound. contract.json:208 is ambiguous about whether the rise edge is handshake #1. The spec does not say whether requests raised during a LockIn stall take part in the next-state computation. LockIn is listed as not verified for this configuration (contract.json:321-325), yet a LockIn run is part of the run set.",
+     "evidence_against": "The SVA implementation already fixes one reading (rise edge not counted), and under that reading the RTL passes. The fix is mostly to make the Python counter consistent with the SVA."
+    }
+   ],
+   "most_likely": "B_test_wrong",
+   "options": "Fix the test (preferred if the SVA reading is the intended one): in Sources, start counting handshakes from the edge after the request is first driven. For example, set age to None or -1 in _start() and enable it after the first after_edge, or skip incrementing in the cycle the request was created. That gives the same 'counted from that point' semantics as nnc_chk_arb.sv:59-69 while keeping the 64 bound. Do not loosen the bound. Clarify the spec/contract: state whether the rise edge counts as handshake #1, state the starvation bound when LockIn=1 (whether requests raised during a lock may be skipped once), and either add LockIn to the verified configurations or remove LockIn_1 from the run set for CHK-004. Fix the RTL only if the designer decides that requests arriving during a lock must be seen by the next-state logic: compute upper_mask/lower_mask from req_i, or from req_q|req_i, instead of req_d (cc_rr_arb_tree.sv:179-182), while keeping the locked selection on req_q."
+  },
+  {
+   "failure": "test_regression_random failed in NumIn_1.s1 and NumIn_129.s1. The reported message 'CHK-004: contention exercised, got 0 multi-request cycles' is the NumIn_1 failure (NumIn_1.s1.log:53-60: handshakes=1172 multi=0 idle=2069). NumIn_129 failed a different stimulus-coverage assert: NumIn_129.s1.log:9783-9789 'regression: handshakes=2578 multi=3999 idle=0 ...' and 'AssertionError: CHK-001: idle (req_i==0) cycles exercised, got 0'.",
+   "spec_says": "Spec, c_rr_arb_tree_Design_Specification.md (module code doc) and RTL cc_rr_arb_tree.sv:113-118 define a pass-through for NumIn==1. The spec and contract define no requirement for 'number of multi-request cycles' or 'number of idle cycles'. These are testbench stimulus-quality goals, not DUT behaviour. contract.json:107-110 lists NumIn legal values as 'Not given'. CHK-004 (contract.json:208) and CHK-001 (contract.json:170) describe DUT properties only.",
+   "rtl_does": "NumIn=1: cc_rr_arb_tree.sv:114-118 gen_pass_through gives req_o=req_i[0], gnt_o[0]=gnt_i&(AxiVldRdy|req_i[0]), idx_o=0. With one input, req_i can never have more than one bit set. NumIn=129: the RTL arbitrates normally. Every functional check in the Python test (CHK-001/002/003 and the reference model) passed; only the end-of-test stimulus counters failed. The SVA NNC_FAIL CHK-002/003 lines in NumIn_129.s1.log come from the checker being written for fixed 64-bit ports and are marked not_verifiable (results.json:271-276).",
+   "test_does": "test_c_rr_arb_tree.py:668-703 runs 8 phases of 500 cycles. It counts n_multi when popcount(req_i)>1 (lines 691-692) and n_idle when req_i==0 (lines 689-690), then asserts n_multi>100 (line 700) and n_idle>0 (line 701) for every configuration. For N=1, popcount>1 is impossible, so n_multi=0 is certain. For N=129 the sources (Sources.gen, lines 164-174) hold requests until granted and only one is granted per handshake. With 129 independent sources, all 129 being idle at once almost never happens, so idle=0. Neither threshold depends on NumIn.",
+   "candidates": [
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "NumIn=1: multi-request cycles cannot happen by construction (one req bit, results.json:13-19), so assert n_multi>100 (test:700) can never pass. NumIn=129: idle=0 comes from the stimulus. Sources with N=129 and one grant per cycle almost never all drain at once, and the test has no forced drain/idle window. The thresholds are hard-coded and do not depend on c.N. All functional checks passed in both runs (only the final stimulus-coverage asserts fired), and the same test passes for N=64 configs (results.json:129-137).",
+     "evidence_against": "None found in RTL behaviour. One could argue that a NumIn=1 config should not be in the run set, but that is still a test/run-set choice."
+    },
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "None. Every functional check in the failing runs passed. The failing asserts measure stimulus, not DUT outputs.",
+     "evidence_against": "For NumIn=1, req_i is 1 bit, so no RTL can produce multi-request cycles. The NumIn_129 run reported handshakes=2578 with no functional mismatch."
+    },
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "contract.json:107-110 gives NumIn legal values as 'Not given', so it is undefined whether NumIn=1 or NumIn>64 are supported configurations and which checks apply there.",
+     "evidence_against": "The RTL explicitly supports NumIn=1 (lines 113-118). The failure comes from testbench goals that the spec does not cover."
+    }
+   ],
+   "most_likely": "B_test_wrong",
+   "options": "Fix the test: make the stimulus-coverage goals depend on the configuration. For N==1, mark the contention goal not_verifiable (as already done for CHK-006 at test:401-403) instead of asserting n_multi>100. For large N, add a deliberate drain phase (p_new=0, p_again=0, gnt_i=1 until all pending requests are granted) so idle cycles are produced, or force an idle window in each phase. Keep the thresholds for configurations where they are achievable. Clarify the spec/contract: state the legal NumIn range and which CHKs apply for NumIn=1 and NumIn>64. Separately, the SVA checker nnc_chk_arb.sv has fixed 64-bit ports (lines 12-19), so CHK-001..004 are not checked in these configurations (results.json:264-276). Parameterising it would restore that coverage. No RTL change is indicated."
+  },
+  {
+   "failure": "CHK-003 (gnt_o is one-hot at idx_o only on downstream grant): 151 fails, all in AxiVldRdy_1.s1 (results.json:206-233). The first fail is at 35895000 ps = 35895 ns, the first cycle of test_chk_008_rr_ignored (AxiVldRdy_1.s1.log:64-65,92). Further fails come at 47150 ns (start of test_regression_random) and 83170+ ns (test_regression_random). Every cocotb test in that run passed (AxiVldRdy_1.s1.log:90).",
+   "spec_says": "Spec, c_rr_arb_tree_Design_Specification.md:66-68: \"If AxiVldRdy is set, the req/gnt signals are compliant with the AXI style vld/rdy handshake. Namely, upstream vld (req) must not depend on rdy (gnt), as it can be deasserted again even though vld is asserted.\" Spec lines 121-123 only say gnt_o means 'Input request is granted.' The contract behaviour 'otherwise gnt_o == 0' (contract.json:195) is not quoted from the spec. contract.json:339 lists it as an assumption: \"gnt_o is gnt_i routed to the selected input idx_o only (one-hot or zero); the rules do not state this outright.\" contract.json:311-320 marks the AxiVldRdy rules RR-T1.3.5-01/02 as not verified ('AxiVldRdy=0 in this configuration').",
+   "rtl_does": "cc_rr_arb_tree.sv:237-238: gnt_o[l*2] = gnt_nodes[Idx0] & (AxiVldRdy | req_d[l*2]) & ~sel, and gnt_o[l*2+1] = gnt_nodes[Idx0] & (AxiVldRdy | req_d[l*2+1]) & sel. Tree routing (lines 259, 266-267) sends gnt_i down to one leaf even when no input requests. With AxiVldRdy=1, the req_d term is forced to 1. So when gnt_i=1 and req_i==0 (req_o=0), exactly one gnt_o bit, the AXI 'ready' of the selected leaf, is driven to 1. This breaks the 'otherwise gnt_o == 0' branch of the SVA. This is the intended upstream AXI ready behaviour (module doc lines 64-70: 'Enabling AxiVldRdy leads to a reduction of arbiter delay and area'). The in-RTL assertions hot_one/gnt0/gnt1/gnt_idx (lines 278-287) do not forbid this.",
+   "test_does": "The Python testbench knows about this and skips the zero check under AXI. test_c_rr_arb_tree.py:306-310 checks 'gnt_o == 0 without handshake' only when not c.AXI, and lines 666-667 report NNC_NOT_VERIFIABLE CHK-003 for AxiVldRdy=1 (AxiVldRdy_1.s1.log:76). The SVA nnc_chk_arb.sv:89-91 has an AxiVldRdy parameter (line 5) but never uses it. It requires gnt_o=='0 whenever !(req_o && gnt_i), so it fires on every cycle with gnt_i=1 and req_i==0. The stimulus at those times does produce gnt_i=1 with req_i==0: after reset in CHK-008 with gnt_i drawn at 60% (test:511), and in the regression idle phases (test:668-680).",
+   "candidates": [
+    {
+     "cause": "C_spec_unclear",
+     "evidence_for": "The spec never says gnt_o must be 0 without a request. contract.json:339 admits this is an assumption ('the rules do not state this outright'). The AXI text (spec:66-68) points the other way: rdy (gnt_o) may be asserted independently of vld (req_i). The contract excluded AxiVldRdy from verification (contract.json:311-320), but the run set still includes an AxiVldRdy_1 run, and the checker was not gated for it.",
+     "evidence_against": "The intended behaviour is fairly clear from the AXI ready/valid convention and from the Python test's own exclusion (test:309, 666-667). The remaining gap is mostly in how the contract and checker were written, not a real ambiguity."
+    },
+    {
+     "cause": "B_test_wrong",
+     "evidence_for": "The SVA nnc_chk_arb.sv:89-90 ignores its own AxiVldRdy parameter (line 5). The Python test for the same check skips the 'gnt_o==0 without handshake' branch when AXI=1 (test:309) and logs NOT_VERIFIABLE (test:666-667). The SVA and the test disagree on the same contract item. All 151 fails are in AxiVldRdy_1 only; base, ExtPrio_1, LockIn_1 and FairArb_0 show 0 fails (results.json:206-233).",
+     "evidence_against": "The checker does exactly what the contract text at contract.json:195 says. Strictly, it is the contract/assumption that is wrong for AXI mode, not just the checker code."
+    },
+    {
+     "cause": "A_rtl_wrong",
+     "evidence_for": "If the designer requires gnt_o==0 whenever there is no handshake even in AXI mode, then lines 237-238 (the 'AxiVldRdy |' term) violate it.",
+     "evidence_against": "The term is deliberate upstream design for AXI vld/rdy mode (module doc lines 64-70; spec:66-69). No fails occur with AxiVldRdy=0. The handshake branch of CHK-003 (one-hot at idx_o) did not fail, and the in-RTL assertions hot_one/gnt0/gnt_idx hold."
+    }
+   ],
+   "most_likely": "C_spec_unclear",
+   "options": "Clarify the spec/contract: state what gnt_o does when AxiVldRdy=1 and req_o=0. The likely intent is that gnt_o behaves as a ready signal and may be one-hot toward the arbitration winner even with no request. Update contract.json CHK-003 (line 195) and the assumption at line 339 to match. Then fix the checker so it implements the clarified rule rather than skipping it. With AxiVldRdy=1, keep the handshake branch (req_o&&gnt_i -> one-hot at idx_o). Replace 'gnt_o==0 otherwise' with the clarified AXI rule, e.g. (!gnt_i -> gnt_o==0) and $onehot0(gnt_o). Make the Python test (test:309) check the same AXI rule instead of skipping it. Fix the RTL only if the designer decides that gnt_o must be 0 without a request in AXI mode: remove the 'AxiVldRdy |' term at cc_rr_arb_tree.sv:237-238 (and 116, 245). That gives up the documented delay/area benefit of AXI mode."
+  }
+ ],
+ "clusters": 3,
+ "analysed": 3,
+ "usage": {
+  "calls": 1,
+  "cached": 0,
+  "cost_usd": 1.4,
+  "input_tokens": 26,
+  "output_tokens": 19406,
+  "cache_creation_input_tokens": 106916,
+  "cache_read_input_tokens": 746147
+ },
+ "prompt_version": "triage-v1",
+ "denials": []
+}

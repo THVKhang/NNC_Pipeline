@@ -1,0 +1,59 @@
+{
+ "note": "Hand-written realistic RTL faults for the bug benchmark (nnc bench, ROADMAP 35.2). Each replaces one line of rtl/; the delivered RTL is never changed. All are in logic the default configuration builds (NumIn = 64, FairArb = 1, LockIn = 0, ExtPrio = 0). 'expect' is the correct triage verdict.",
+ "bugs": [
+  {
+   "id": "RR1",
+   "title": "data of the other input of a leaf pair",
+   "file": "cc_rr_arb_tree.sv",
+   "find": "assign data_nodes[Idx0]  = (sel) ? data_i[l*2+1] : data_i[l*2];",
+   "replace": "assign data_nodes[Idx0]  = (sel) ? data_i[l*2] : data_i[l*2+1];",
+   "spec": "data_o is the data of the granted input",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "RR2",
+   "title": "priority never rotates",
+   "file": "cc_rr_arb_tree.sv",
+   "find": "assign rr_d     = (gnt_i && req_o) ? next_idx  : rr_q;",
+   "replace": "assign rr_d     = rr_q;",
+   "spec": "round robin: the priorities rotate, no input starves",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "RR3",
+   "title": "grant out without grant in",
+   "file": "cc_rr_arb_tree.sv",
+   "find": "assign gnt_nodes[0] = gnt_i;",
+   "replace": "assign gnt_nodes[0] = 1'b1;",
+   "spec": "an input is granted only when the output request is granted",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "RR4",
+   "title": "synchronous clear ignored by the priority state",
+   "file": "cc_rr_arb_tree.sv",
+   "find": "`FFARNC(rr_q, rr_d, clr_i, '0, clk_i, rst_ni)",
+   "replace": "`FFARNC(rr_q, rr_d, 1'b0, '0, clk_i, rst_ni)",
+   "spec": "clr_i: synchronous clear active high",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "RR5",
+   "title": "fair arbitration keeps the served input first",
+   "file": "cc_rr_arb_tree.sv",
+   "find": "assign upper_mask[i] = (idx_t'(i) >  rr_q) ? req_d[i] : 1'b0;",
+   "replace": "assign upper_mask[i] = (idx_t'(i) >= rr_q) ? req_d[i] : 1'b0;",
+   "spec": "FairArb: the next state jumps to the next unserved request with higher index",
+   "expect": "A_rtl_wrong"
+  },
+  {
+   "id": "RR6",
+   "title": "wrong upper index bit",
+   "file": "cc_rr_arb_tree.sv",
+   "find": "idx_t'({1'b1, index_nodes[Idx1+1][NumLevels-unsigned'(level)-2:0]}) :",
+   "replace": "idx_t'({1'b0, index_nodes[Idx1+1][NumLevels-unsigned'(level)-2:0]}) :",
+   "spec": "idx_o is the index of the input the data came from",
+   "expect": "A_rtl_wrong"
+  }
+ ]
+}

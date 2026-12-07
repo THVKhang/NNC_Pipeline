@@ -8,6 +8,30 @@ approval is recorded as delegated. See [docs/G4_REVIEW_REQUEST.md](docs/G4_REVIE
 
 ## Unreleased
 
+### Handover
+- `docs/HANDOVER.md`: what the system is, how to run it, how to read a result, what is open. `docs/ROADMAP.md`:
+  plan for phases 36–40 (person-reviewed results, a report that cannot mislead, larger designs, steady operation,
+  use by others).
+
+### Phase 35: a medium module with real agents
+- New design `c_rr_arb_tree` (common_cells `cc_rr_arb_tree`), through the inbox, unreviewed, US$3.15: 9/10 checks
+  over 7 configurations, mutation 83.3 %, 6/6 benchmark faults caught. See EVALUATION §23.
+- A simulation stopped by an assertion of the RTL (`$stop`) is recorded (`results.json` `stopped`); a checker seen
+  failing keeps a lower bound of its failures instead of reading "never hit"; the remaining tests say they did not
+  run to the end and are not sent to the test-repair loop; the report has a row "Simulation stopped early".
+- `nnc params --sweep`: a `parameter bit` sweeps 0 and 1; `ASSERT_INIT(.., N, ..)` means N is not 0; a condition
+  under a negation gives no bound; `--limit N`.
+- Report: a failed test fails the checks its message names (A7's `"CHK-nnn: .. got .."`, a monitor's IDs after
+  `got`); its other checks list it as stopped early. In a run set, the runs where it passed still count. The
+  mutation note names the runs the mutants used. Reports of c_pcpi_mul, async_gray_fifo, c_uart, gen_sync_fifo,
+  async_apb_bridge and c_lzc regenerated (async_gray_fifo CHK-032 was hidden as PASS; it is FAIL).
+
+### Phase 34: left-over work
+- `nnc formal-check --shard I/N`; CI runs the `wide` configuration of uart_lite in two shards.
+- Unreachable expression points (`nnc sim --unr`): terms that call a pure package function, and constant selects of
+  packed arrays of packed elements, are now tried. ot_rv_timer 92.7 % → 95.4 %, ot_gpio 95.1 % → 96.0 %.
+- ot_rv_timer CHK-011 split in two halves (outside the repository): both still time out; nothing changed.
+
 ### Phase 33: functional coverage closure
 - Functional closure (`nnc cover <ip> --metric functional`): agents A10 and A11 get the cover module
   (`verif/sva/nnc_cov.sv`, verification code, no RTL) and the rule that a point is sampled at the rising edge;

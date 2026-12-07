@@ -1,0 +1,361 @@
+{
+ "date": "2026-12-07T13:11:42+00:00",
+ "seed": 1,
+ "rtl_files": [
+  "cc_pkg.sv",
+  "cc_rr_arb_tree.sv",
+  "cc_lzc.sv"
+ ],
+ "integration": {
+  "ok": true,
+  "issues": []
+ },
+ "status": "ran",
+ "params": {
+  "NumIn": 64,
+  "DataWidth": 32,
+  "ExtPrio": 0,
+  "AxiVldRdy": 0,
+  "LockIn": 0,
+  "FairArb": 1
+ },
+ "host": "wsl",
+ "tests": [
+  {
+   "name": "test_chk_005_full_load_rotation",
+   "status": "pass",
+   "sim_time_ns": "1445.0"
+  },
+  {
+   "name": "test_chk_006_fair_jump_wrap",
+   "status": "pass",
+   "sim_time_ns": "315.0"
+  },
+  {
+   "name": "test_chk_007_fair_subset",
+   "status": "pass",
+   "sim_time_ns": "34135.0"
+  },
+  {
+   "name": "test_chk_008_rr_ignored",
+   "status": "pass",
+   "sim_time_ns": "10255.0"
+  },
+  {
+   "name": "test_chk_009_async_reset",
+   "status": "pass",
+   "sim_time_ns": "345.0"
+  },
+  {
+   "name": "test_chk_010_sync_clear",
+   "status": "fail",
+   "sim_time_ns": "322.5",
+   "message": "CHK-010: idx_o=0 right after the clear edge, got 20",
+   "exception": "AssertionError",
+   "traceback": "Traceback (most recent call last):\n                                                          File \"/root/nnc_runs/sim_a3c07135/test_c_rr_arb_tree.py\", line 633, in test_chk_010_sync_clear\n                                                            await clear_pulse(held)\n                                                          File \"/root/nnc_runs/sim_a3c07135/test_c_rr_arb_tree.py\", line 628, in clear_pulse\n                                                            assert v == 0, f\"CHK-010: idx_o=0 right after the clear edge, got {v}\"\n                                                        AssertionError: CHK-010: idx_o=0 right after the clear edge, got 20\n                                                        assert 20 == 0\n 46817.50ns WARNING  cocotb.regression                  test_c_rr_arb_tree.test_chk_010_sync_clear failed",
+   "checks": [
+    "CHK-010"
+   ]
+  },
+  {
+   "name": "test_regression_random",
+   "status": "fail",
+   "sim_time_ns": "3556.25",
+   "message": "CHK-001: idx_o=0 (highest-priority requester), got 12",
+   "exception": "AssertionError",
+   "traceback": "** test_c_rr_arb_tree.test_chk_005_full_load_rotation   PASS        1445.00           0.01     111964.85  **\n                                                        ** test_c_rr_arb_tree.test_chk_006_fair_jump_wrap       PASS         315.00           0.00     134241.59  **\n                                                        ** test_c_rr_arb_tree.test_chk_007_fair_subset          PASS       34135.00           0.34     100173.35  **\n                                                        ** test_c_rr_arb_tree.test_chk_008_rr_ignored           PASS       10255.00           0.15      66267.00  **\n                                                        ** test_c_rr_arb_tree.test_chk_009_async_reset          PASS         345.00           0.01      62682.91  **\n                                                        ** test_c_rr_arb_tree.test_chk_010_sync_clear           FAIL         322.50           0.01      58870.31  **\n                                                        ** test_c_rr_arb_tree.test_regression_random            FAIL        3556.25           0.05      77969.29  **\n                                                        ************************************************************************************************************\n                                                        ** TESTS=7 PASS=5 FAIL=2 SKIP=0                                    50373.76           0.58      86608.87  **\n                                                        ************************************************************************************************************\n- (null):0: Verilog $finish\nNNC_COVER COVP-001 hits=16\nNNC_COVER COVP-002 hits=45\nNNC_COVER COVP-003 hits=2364\nNNC_COVER COVP-004 hits=245\nNNC_COVER COVP-005 hits=2319\nNNC_COVER COVP-006 hits=533\nNNC_COVER COVP-007 hits=5\nNNC_COVER COVP-008 hits=53\nNNC_COVER COVP-009 hits=50\nNNC_COVER COVP-010 hits=201\nNNC_COVER COVP-011 hits=2\nNNC_COVER COVP-012 hits=302\nNNC_COVER COVP-013 hits=46\nNNC_COVER COVP-014 hits=18\nNNC_COVER COVP-015 hits=0\nNNC_COVER COVP-016 hits=1\nNNC_COVER COVP-017 hits=1955\nNNC_COVER COVP-018 hits=268\nNNC_COVER COVP-019 hits=2\nNNC_COVER COVP-020 hits=1\nNNC_COVER COVP-021 hits=0\nNNC_COVER COVP-022 hits=1\nNNC_COVER COVP-023 hits=1\nNNC_COVER COVP-024 hits=836\nNNC_COVER COVP-025 hits=9\nNNC_COVER COVP-026 hits=0\nNNC_COVER COVP-027 hits=4870\nNNC_COVER COVP-028 hits=80\nNNC_COVER COVP-029 hits=55\nNNC_COVER COVP-030 hits=1206\nNNC_CHECK CHK-001 hits=4989 fails=0\nNNC_CHECK CHK-002 hits=4973 fails=0\nNNC_CHECK CHK-003 hits=4989 fails=0\nNNC_CHECK CHK-004 hits=1214 fails=0\nmake[1]: *** [/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] Error 2\nmake[1]: Leaving directory '/root/nnc_runs/sim_a3c07135'\nmake: *** [/opt/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2\nNNC_MAKE_RC=2\n",
+   "checks": [
+    "CHK-001"
+   ]
+  }
+ ],
+ "assertions": {
+  "CHK-001": {
+   "hits": 4989,
+   "fails": 0
+  },
+  "CHK-002": {
+   "hits": 4973,
+   "fails": 0
+  },
+  "CHK-003": {
+   "hits": 4989,
+   "fails": 0
+  },
+  "CHK-004": {
+   "hits": 1214,
+   "fails": 0
+  }
+ },
+ "not_verifiable": {},
+ "coverage": {
+  "status": "measured",
+  "metric": "line",
+  "hit": 47,
+  "total": 47,
+  "percent": 100.0,
+  "files": {
+   "cc_lzc.sv": {
+    "hit": 11,
+    "total": 11
+   },
+   "cc_rr_arb_tree.sv": {
+    "hit": 36,
+    "total": 36
+   }
+  },
+  "executed_lines": {
+   "cc_lzc.sv": "28,30,32,49,52,75-76,94-95,102-103",
+   "cc_rr_arb_tree.sv": "90,92,94,96,98,100,104,106,108,110,126-127,131-132,143,172-174,181-182,204-205,212,221,230,233,236-238,256,259,261,265-267,276"
+  },
+  "metrics": {
+   "line": {
+    "hit": 47,
+    "total": 47,
+    "percent": 100.0,
+    "files": {
+     "cc_lzc.sv": {
+      "hit": 11,
+      "total": 11
+     },
+     "cc_rr_arb_tree.sv": {
+      "hit": 36,
+      "total": 36
+     }
+    }
+   },
+   "block": {
+    "hit": 4,
+    "total": 5,
+    "percent": 80.0,
+    "files": {
+     "cc_rr_arb_tree.sv": {
+      "hit": 4,
+      "total": 5
+     }
+    }
+   },
+   "expression": {
+    "hit": 961,
+    "total": 966,
+    "percent": 99.5,
+    "files": {
+     "cc_lzc.sv": {
+      "hit": 317,
+      "total": 319
+     },
+     "cc_rr_arb_tree.sv": {
+      "hit": 644,
+      "total": 647
+     }
+    }
+   },
+   "toggle": {
+    "hit": 1572,
+    "total": 1576,
+    "percent": 99.7,
+    "files": {
+     "cc_lzc.sv": {
+      "hit": 396,
+      "total": 398
+     },
+     "cc_rr_arb_tree.sv": {
+      "hit": 1176,
+      "total": 1178
+     }
+    }
+   },
+   "functional": {
+    "hit": 27,
+    "total": 30,
+    "percent": 90.0,
+    "files": {
+     "nnc_cov.sv": {
+      "hit": 27,
+      "total": 30
+     }
+    }
+   }
+  },
+  "uncovered": [
+   {
+    "metric": "block",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 212,
+    "what": "if",
+    "points": 1,
+    "detail": [
+     "if"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 102,
+    "what": "((NumLevels > 32'h0)==0) => 0",
+    "points": 1,
+    "detail": [
+     "((NumLevels > 32'h0)==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_lzc.sv",
+    "line": 103,
+    "what": "((NumLevels > 32'h0)==0) => 0",
+    "points": 1,
+    "detail": [
+     "((NumLevels > 32'h0)==0) => 0"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 237,
+    "what": "(gnt_nodes[Idx0[5:0]+:1]==1 && AxiVldRdy==1 && sel==0) => 1",
+    "points": 1,
+    "detail": [
+     "(gnt_nodes[Idx0[5:0]+:1]==1 && AxiVldRdy==1 && sel==0) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 238,
+    "what": "(gnt_nodes[Idx0[5:0]+:1]==1 && AxiVldRdy==1 && sel==1) => 1",
+    "points": 1,
+    "detail": [
+     "(gnt_nodes[Idx0[5:0]+:1]==1 && AxiVldRdy==1 && sel==1) => 1"
+    ]
+   },
+   {
+    "metric": "expression",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 276,
+    "what": "(LockIn==1 && ExtPrio==1) => 0",
+    "points": 1,
+    "detail": [
+     "(LockIn==1 && ExtPrio==1) => 0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_lzc.sv",
+    "line": 49,
+    "what": "gen_lzc.sel_nodes",
+    "points": 2,
+    "detail": [
+     "gen_lzc.sel_nodes[63]:0->1",
+     "gen_lzc.sel_nodes[63]:1->0"
+    ]
+   },
+   {
+    "metric": "toggle",
+    "file": "cc_rr_arb_tree.sv",
+    "line": 174,
+    "what": "gen_arbiter.gen_int_rr.gen_fair_arb.lower_empty",
+    "points": 2,
+    "detail": [
+     "gen_arbiter.gen_int_rr.gen_fair_arb.lower_empty:0->1",
+     "gen_arbiter.gen_int_rr.gen_fair_arb.lower_empty:1->0"
+    ]
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-015",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-021",
+    "points": 1,
+    "detail": []
+   },
+   {
+    "metric": "functional",
+    "file": "nnc_cov.sv",
+    "line": 0,
+    "what": "COVP-026",
+    "points": 1,
+    "detail": []
+   }
+  ],
+  "design_scope": {
+   "rule": "left out: never-executed points of package code that the elaborated design does not contain (Verilator instruments every function of an imported package, called or not), and toggles of signal bits that Yosys constant propagation proves constant with the run's parameters, except on signals where the simulator recorded a toggle of such a bit (then the signal counts whole)",
+   "left_out": {
+    "block": 23,
+    "line": 39,
+    "toggle": 2
+   },
+   "scope_conflicts": 0,
+   "signals_kept_whole": [],
+   "all_points": {
+    "block": {
+     "hit": 4,
+     "total": 28,
+     "percent": 14.3
+    },
+    "expression": {
+     "hit": 961,
+     "total": 966,
+     "percent": 99.5
+    },
+    "line": {
+     "hit": 47,
+     "total": 86,
+     "percent": 54.7
+    },
+    "toggle": {
+     "hit": 1572,
+     "total": 1578,
+     "percent": 99.6
+    }
+   }
+  }
+ },
+ "functional": {
+  "COVP-001": 16,
+  "COVP-002": 45,
+  "COVP-003": 2364,
+  "COVP-004": 245,
+  "COVP-005": 2319,
+  "COVP-006": 533,
+  "COVP-007": 5,
+  "COVP-008": 53,
+  "COVP-009": 50,
+  "COVP-010": 201,
+  "COVP-011": 2,
+  "COVP-012": 302,
+  "COVP-013": 46,
+  "COVP-014": 18,
+  "COVP-015": 0,
+  "COVP-016": 1,
+  "COVP-017": 1955,
+  "COVP-018": 268,
+  "COVP-019": 2,
+  "COVP-020": 1,
+  "COVP-021": 0,
+  "COVP-022": 1,
+  "COVP-023": 1,
+  "COVP-024": 836,
+  "COVP-025": 9,
+  "COVP-026": 0,
+  "COVP-027": 4870,
+  "COVP-028": 80,
+  "COVP-029": 55,
+  "COVP-030": 1206
+ },
+ "make_rc": 2,
+ "built": true,
+ "build_errors": [],
+ "unreviewed_gates": [
+  "G1_rules",
+  "G2_contract",
+  "G3_verif_sources"
+ ]
+}

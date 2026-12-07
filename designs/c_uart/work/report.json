@@ -1,6 +1,6 @@
 {
  "design": "c_uart",
- "date": "2026-11-25T09:42:13+00:00",
+ "date": "2026-12-07T13:22:26+00:00",
  "gates": [
   {
    "gate": "G1_rules",
@@ -27,14 +27,16 @@
  "rules": {
   "total": 6,
   "by_status": {
-   "FAILED": 6
+   "FAILED": 3,
+   "VERIFIED": 3
   }
  },
  "checks": {
   "total": 11,
   "by_status": {
-   "FAIL": 5,
-   "PASS": 6
+   "FAIL": 2,
+   "NOT_RUN": 1,
+   "PASS": 8
   },
   "detail": {
    "CHK-001": {
@@ -100,16 +102,27 @@
     }
    },
    "CHK-005": {
-    "status": "FAIL",
+    "status": "PASS",
     "tests": [
-     "test_chk_005_rx_backpressure",
-     "test_regression_random"
+     "test_chk_005_rx_backpressure"
     ],
-    "verified_in": [],
-    "failed_in": [
+    "stopped": [
+     {
+      "test": "test_regression_random",
+      "by": [
+       "CHK-001"
+      ],
+      "in": [
+       "base.s1",
+       "xrand.s1"
+      ]
+     }
+    ],
+    "verified_in": [
      "base.s1",
      "xrand.s1"
-    ]
+    ],
+    "failed_in": []
    },
    "CHK-006": {
     "status": "PASS",
@@ -123,14 +136,19 @@
     "failed_in": []
    },
    "CHK-007": {
-    "status": "FAIL",
-    "tests": [
-     "test_chk_007_rx_overrun"
-    ],
-    "verified_in": [],
-    "failed_in": [
-     "base.s1",
-     "xrand.s1"
+    "status": "NOT_RUN",
+    "tests": [],
+    "stopped": [
+     {
+      "test": "test_chk_007_rx_overrun",
+      "by": [
+       "CHK-001"
+      ],
+      "in": [
+       "base.s1",
+       "xrand.s1"
+      ]
+     }
     ]
    },
    "CHK-008": {
@@ -167,16 +185,27 @@
     "failed_in": []
    },
    "CHK-011": {
-    "status": "FAIL",
+    "status": "PASS",
     "tests": [
-     "test_chk_011_tx_busy",
-     "test_regression_random"
+     "test_chk_011_tx_busy"
     ],
-    "verified_in": [],
-    "failed_in": [
+    "stopped": [
+     {
+      "test": "test_regression_random",
+      "by": [
+       "CHK-001"
+      ],
+      "in": [
+       "base.s1",
+       "xrand.s1"
+      ]
+     }
+    ],
+    "verified_in": [
      "base.s1",
      "xrand.s1"
-    ]
+    ],
+    "failed_in": []
    }
   }
  },
@@ -724,6 +753,8 @@
     "of": 32,
     "constant": false
    }
-  ]
+  ],
+  "config_only": [],
+  "fixed_width_checks": {}
  }
 }

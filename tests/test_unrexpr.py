@@ -258,5 +258,91 @@ class UnrExpr(unittest.TestCase):
         self.assertEqual((pu["expressions_left_out"], pu["expressions_executed"]), (1, 1))
 
 
+def _func(name, inputs=1, reads=None, extra=None):
+    """A FUNC node in the layout of `verilator --json-only`."""
+    vs = [{"type": "VAR", "name": f"a{i}", "addr": f"({name}a{i})", "direction": "INPUT"} for i in range(inputs)]
+    body = [{"type": "ASSIGN", "rhsp": [{"type": "VARREF", "name": "x", "varp": reads or f"({name}a0)"}],
+             "lhsp": [{"type": "VARREF", "name": name, "varp": f"({name}r)"}]}] + (extra or [])
+    return {"type": "FUNC", "name": name, "fvarp": [{"type": "VAR", "name": name, "addr": f"({name}r)",
+                                                      "direction": "OUTPUT"}], "stmtsp": vs + body}
+
+
+class FunctionCallTest(unittest.TestCase):
+    """ROADMAP 34.2: a term that calls a pure one-input package function (`mubi4_test_false_loose`)."""
+
+    def tree(self):
+        prm = {"type": "VAR", "name": "MuBi4True", "addr": "(P)", "varType": "LPARAM"}
+        sig = {"type": "VAR", "name": "state", "addr": "(S)", "varType": "VAR"}
+        pkg = {"type": "PACKAGE", "name": "prim_mubi_pkg", "stmtsp": [
+            prm, _func("mubi4_test_false_loose", reads="(P)"), _func("two_args", inputs=2),
+            _func("calls_other", extra=[{"type": "FUNCREF", "name": "x"}])]}
+        mod = {"type": "MODULE", "name": "m", "stmtsp": [sig, _func("f_local"), _func("reads_sig", reads="(S)")]}
+        pkg2 = {"type": "PACKAGE", "name": "p2", "stmtsp": [_func("reads_sig", reads="(S)"), sig]}
+        return {"modulesp": [pkg, mod, pkg2]}
+
+    def test_which_functions(self):
+        self.assertEqual(ue.pure_functions(self.tree()), {"mubi4_test_false_loose": "prim_mubi_pkg"})
+
+    def test_the_marker_calls_it_with_its_package(self):
+        # tlul_adapter_reg imports only the type prim_mubi_pkg::mubi4_t: an unqualified call does not compile
+        self.assertEqual(ue.condition("(mubi4_test_false_loose(en_ifetch_i)==0) => 0", frozenset(),
+                                      {"mubi4_test_false_loose": "prim_mubi_pkg"}),
+                         "((|(prim_mubi_pkg::mubi4_test_false_loose(en_ifetch_i))) == 1'b0)")
+
+    def test_called_names(self):
+        self.assertEqual(ue.called("mubi4_test_false_loose(en_ifetch_i)"), {"mubi4_test_false_loose"})
+        self.assertEqual(ue.called("prim_mubi_pkg::mubi4_test_true_strict(x) && $countones(y)"), set())
+        self.assertEqual(ue.called("a[1] & (b | c)"), set())
+
+
+class PackedArrayTest(unittest.TestCase):
+    """ROADMAP 34.2: a select on a packed array (OpenTitan's RACL policies) is read on a flat copy."""
+    # the node layout of `verilator --json-only` for `input p::pol_t [2:0] pv` with a packed struct pol_t
+    TYPES = {"(J)": {"type": "PACKARRAYDTYPE", "declRange": "[2:0]", "refDTypep": "(AC)"},
+             "(AC)": {"type": "REFDTYPE", "name": "pol_t", "refDTypep": "(V)", "dtypep": "(V)"},
+             "(V)": {"type": "STRUCTDTYPE", "packed": True, "refDTypep": "(XB)"},
+             "(U)": {"type": "STRUCTDTYPE", "packed": False},
+             "(K)": {"type": "PACKARRAYDTYPE", "refDTypep": "(U)"},
+             "(XB)": {"type": "BASICDTYPE", "range": "3:0"},
+             "(W)": {"type": "BASICDTYPE", "range": "8:1"},
+             "(R)": {"type": "REFDTYPE", "refDTypep": "(J)"}}
+
+    def test_which_types(self):
+        self.assertTrue(ue.packed_array(self.TYPES, "(J)"))
+        self.assertTrue(ue.packed_array(self.TYPES, "(R)"))          # through a typedef
+        self.assertFalse(ue.packed_array(self.TYPES, "(K)"))         # elements not packed
+        self.assertFalse(ue.packed_array(self.TYPES, "(W)"))         # a vector [8:1]: Verilator keeps its numbering
+        self.assertFalse(ue.packed_array(self.TYPES, "(XB)"))
+
+    def test_only_constant_selects(self):
+        self.assertTrue(ue.const_selects("racl_policies_i[3]", "racl_policies_i"))
+        self.assertTrue(ue.const_selects("p[7:4] & q", "p"))
+        self.assertTrue(ue.const_selects("p[7:4][1]", "p"))                          # merged to p[5]
+        self.assertFalse(ue.const_selects("pa[$unsigned(3'((32'h2 * 32'sh3)))+:2][0]", "pa"))
+        self.assertFalse(ue.const_selects("p[i]", "p"))
+
+    def test_marker_reads_the_flat_copy(self):
+        c = "(racl_policies_i[0]==0 && racl_policies_i[3]==1 && b==1) => 1"
+        self.assertEqual(ue.condition(c, frozenset({"racl_policies_i"})),
+                         "((|(nnc_exf_racl_policies_i[0])) == 1'b0) && ((|(nnc_exf_racl_policies_i[3])) == 1'b1) && "
+                         "((|(b)) == 1'b1)")
+        self.assertEqual(ue.condition(c), "((|(racl_policies_i[0])) == 1'b0) && ((|(racl_policies_i[3])) == 1'b1) && "
+                                          "((|(b)) == 1'b1)")
+
+    def test_one_flat_wire_per_module_and_its_errors_drop_its_markers(self):
+        src = b"module m(input logic [1:0][3:0] p, input logic b);\nendmodule\n"
+        s1 = ue.Site("m.sv", 5, 3, 1, ["(p[0]==1) => 1"], 0, frozenset({"p"}))
+        s2 = ue.Site("m.sv", 6, 3, 1, ["(p[4]==1 && b==1) => 1"], 0, frozenset({"p"}))
+        new, bad, spans = ue.instrument({"m.sv": src}, {("m.sv", 5, 3): s1, ("m.sv", 6, 3): s2})
+        text = new["m.sv"].decode()
+        self.assertEqual(bad, {})
+        self.assertEqual(text.count("wire [$bits(p)-1:0] nnc_exf_p = p; "), 1)
+        self.assertEqual(len(text.splitlines()), 2)
+        (line, c0, _c1, mk), = [s for s in spans["m.sv"] if "nnc_exf_p" not in s[3] and len(s[3]) == 2]
+        self.assertEqual(mk, {s1.marker(0), s2.marker(0)})
+        log = f"%Error: m.sv:{line}:{c0 + 20}: Unsupported\n"
+        self.assertEqual(ue.error_markers(log, spans), {s1.marker(0), s2.marker(0)})
+
+
 if __name__ == "__main__":
     unittest.main()

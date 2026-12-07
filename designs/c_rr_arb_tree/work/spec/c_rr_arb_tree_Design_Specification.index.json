@@ -1,0 +1,631 @@
+{
+ "version": 1,
+ "doc": {
+  "file": "c_rr_arb_tree_Design_Specification.md",
+  "sha256": "cd293a16a6dd2fbe02365a6cd17f456b083dc10a56582511a95ebaa9a046ee9d",
+  "length": 143,
+  "location": "line"
+ },
+ "sections": [
+  {
+   "id": "front",
+   "title": "Front matter",
+   "level": 0,
+   "parent": null,
+   "page_start": 1,
+   "page_end": 1,
+   "sentences": []
+  },
+  {
+   "id": "T1",
+   "title": "cc_rr_arb_tree",
+   "level": 1,
+   "parent": null,
+   "page_start": 3,
+   "page_end": 5,
+   "sentences": [
+    {
+     "id": "T1:s1",
+     "text": "From the module table of the README: Round-robin arbiter for req/gnt and vld/rdy interfaces with optional priority",
+     "page": 5,
+     "normative": true
+    }
+   ]
+  },
+  {
+   "id": "T1.1",
+   "title": "Description",
+   "level": 2,
+   "parent": "T1",
+   "page_start": 7,
+   "page_end": 9,
+   "sentences": [
+    {
+     "id": "T1.1:s1",
+     "text": "The cc_rr_arb_tree employs non-starving round robin-arbitration - i.e., the priorities rotate each cycle.",
+     "page": 9,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.2",
+   "title": "Fair vs. unfair Arbitration",
+   "level": 2,
+   "parent": "T1",
+   "page_start": 12,
+   "page_end": 32,
+   "sentences": [
+    {
+     "id": "T1.2:s1",
+     "text": "This refers to fair throughput distribution when not all inputs have active requests.",
+     "page": 14,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s2",
+     "text": "This module has an internal state rr_q which defines the highest priority input.",
+     "page": 14,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s3",
+     "text": "(When ExtPrio is 1'b1 this state is provided from the outside.) The arbitration tree will choose the input with the same index as currently defined by the state if it has an active request.",
+     "page": 14,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s4",
+     "text": "Otherwise a *random* other active input is selected.",
+     "page": 14,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s5",
+     "text": "The parameter FairArb is used to distinguish between two methods of calculating the next state.",
+     "page": 14,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s6",
+     "text": "1'b0: The next state is calculated by advancing the current state by one.",
+     "page": 20,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s7",
+     "text": "This leads to the state being calculated without the context of the active request.",
+     "page": 20,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s8",
+     "text": "Leading to an unfair throughput distribution if not all inputs have active requests.",
+     "page": 20,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s9",
+     "text": "1'b1: The next state jumps to the next unserved request with higher index.",
+     "page": 23,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s10",
+     "text": "This is achieved by using two trailing-zero-counters (cc_lzc).",
+     "page": 23,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s11",
+     "text": "The upper has the masked req_i signal with all indices which will have a higher priority in the next state.",
+     "page": 23,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s12",
+     "text": "The trailing zero count defines the input index with the next highest priority after the current one is served.",
+     "page": 23,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s13",
+     "text": "When the upper is empty the lower cc_lzc provides the wrapped index if there are outstanding requests with lower or same priority.",
+     "page": 23,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s14",
+     "text": "The implication of throughput fairness on the module timing are:",
+     "page": 23,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s15",
+     "text": "The trailing zero counter (cc_lzc) has a loglog relation of input to output timing.",
+     "page": 30,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s16",
+     "text": "This means that in this module the input to register path scales with Log(Log(NumIn)).",
+     "page": 30,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s17",
+     "text": "The cc_rr_arb_tree data multiplexing scales with Log(NumIn).",
+     "page": 32,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s18",
+     "text": "This means that the input to output timing path of this module also scales scales with Log(NumIn).",
+     "page": 32,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s19",
+     "text": "This implies that in this module the input to output path is always longer than the input to register path.",
+     "page": 32,
+     "normative": true
+    },
+    {
+     "id": "T1.2:s20",
+     "text": "As the output data usually also terminates in a register the parameter FairArb only has implications on the area.",
+     "page": 32,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s21",
+     "text": "When it is 1'b0 a static plus one adder is instantiated.",
+     "page": 32,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s22",
+     "text": "If it is 1'b1 two cc_lzc, a masking logic stage and a two input multiplexer are instantiated.",
+     "page": 32,
+     "normative": false
+    },
+    {
+     "id": "T1.2:s23",
+     "text": "However these are small in respect of the data multiplexers needed, as the width of the req_i signal is usually less as than DataWidth.",
+     "page": 32,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.3",
+   "title": "Parameters",
+   "level": 2,
+   "parent": "T1",
+   "page_start": 41,
+   "page_end": 41,
+   "sentences": []
+  },
+  {
+   "id": "T1.3.1",
+   "title": "parameter int unsigned NumIn = 64",
+   "level": 3,
+   "parent": "T1.3",
+   "page_start": 43,
+   "page_end": 45,
+   "sentences": [
+    {
+     "id": "T1.3.1:s1",
+     "text": "Number of inputs to be arbitrated.",
+     "page": 45,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.3.2",
+   "title": "parameter int unsigned DataWidth = 32",
+   "level": 3,
+   "parent": "T1.3",
+   "page_start": 47,
+   "page_end": 49,
+   "sentences": [
+    {
+     "id": "T1.3.2:s1",
+     "text": "Data width of the payload in bits.",
+     "page": 49,
+     "normative": false
+    },
+    {
+     "id": "T1.3.2:s2",
+     "text": "Not needed if data_t is overwritten.",
+     "page": 49,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.3.3",
+   "title": "parameter type data_t = logic [DataWidth-1:0]",
+   "level": 3,
+   "parent": "T1.3",
+   "page_start": 51,
+   "page_end": 53,
+   "sentences": [
+    {
+     "id": "T1.3.3:s1",
+     "text": "Data type of the payload, can be overwritten with custom type.",
+     "page": 53,
+     "normative": true
+    },
+    {
+     "id": "T1.3.3:s2",
+     "text": "Only use of DataWidth.",
+     "page": 53,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.3.4",
+   "title": "parameter bit ExtPrio = 1'b0",
+   "level": 3,
+   "parent": "T1.3",
+   "page_start": 55,
+   "page_end": 62,
+   "sentences": [
+    {
+     "id": "T1.3.4:s1",
+     "text": "The ExtPrio option allows to override the internal round robin counter via the rr_i signal.",
+     "page": 57,
+     "normative": false
+    },
+    {
+     "id": "T1.3.4:s2",
+     "text": "This can be useful in case multiple arbiters need to have rotating priorities that are operating in lock-step.",
+     "page": 57,
+     "normative": true
+    },
+    {
+     "id": "T1.3.4:s3",
+     "text": "If static priority arbitration is needed, just connect rr_i to '0.",
+     "page": 57,
+     "normative": false
+    },
+    {
+     "id": "T1.3.4:s4",
+     "text": "Set to 1'b1 to enable.",
+     "page": 62,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.3.5",
+   "title": "parameter bit AxiVldRdy = 1'b0",
+   "level": 3,
+   "parent": "T1.3",
+   "page_start": 64,
+   "page_end": 71,
+   "sentences": [
+    {
+     "id": "T1.3.5:s1",
+     "text": "If AxiVldRdy is set, the req/gnt signals are compliant with the AXI style vld/rdy handshake.",
+     "page": 66,
+     "normative": false
+    },
+    {
+     "id": "T1.3.5:s2",
+     "text": "Namely, upstream vld (req) must not depend on rdy (gnt), as it can be deasserted again even though vld is asserted.",
+     "page": 66,
+     "normative": true
+    },
+    {
+     "id": "T1.3.5:s3",
+     "text": "Enabling AxiVldRdy leads to a reduction of arbiter delay and area.",
+     "page": 66,
+     "normative": false
+    },
+    {
+     "id": "T1.3.5:s4",
+     "text": "Set to 1'b1 to treat req/gnt as vld/rdy.",
+     "page": 71,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.3.6",
+   "title": "parameter bit LockIn = 1'b0",
+   "level": 3,
+   "parent": "T1.3",
+   "page_start": 73,
+   "page_end": 80,
+   "sentences": [
+    {
+     "id": "T1.3.6:s1",
+     "text": "The LockIn option prevents the arbiter from changing the arbitration decision when the arbiter is disabled.",
+     "page": 75,
+     "normative": false
+    },
+    {
+     "id": "T1.3.6:s2",
+     "text": "I.e., the index of the first request that wins the arbitration will be locked in case the destination is not able to grant the request in the same cycle.",
+     "page": 75,
+     "normative": false
+    },
+    {
+     "id": "T1.3.6:s3",
+     "text": "Set to 1'b1 to enable.",
+     "page": 80,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.3.7",
+   "title": "parameter bit FairArb = 1'b1",
+   "level": 3,
+   "parent": "T1.3",
+   "page_start": 82,
+   "page_end": 86,
+   "sentences": [
+    {
+     "id": "T1.3.7:s1",
+     "text": "When set, ensures that throughput gets distributed evenly between all inputs.",
+     "page": 84,
+     "normative": false
+    },
+    {
+     "id": "T1.3.7:s2",
+     "text": "Set to 1'b0 to disable.",
+     "page": 86,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.3.8",
+   "title": "localparam int unsigned IdxWidth = (NumIn > 32'd1) ? unsigned'($clog2(NumIn)) : 32'd1",
+   "level": 3,
+   "parent": "T1.3",
+   "page_start": 88,
+   "page_end": 90,
+   "sentences": [
+    {
+     "id": "T1.3.8:s1",
+     "text": "Dependent parameter, do not overwrite.",
+     "page": 90,
+     "normative": false
+    },
+    {
+     "id": "T1.3.8:s2",
+     "text": "Width of the arbitration priority signal and the arbitrated index.",
+     "page": 90,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.3.9",
+   "title": "localparam type idx_t = logic [IdxWidth-1:0]",
+   "level": 3,
+   "parent": "T1.3",
+   "page_start": 93,
+   "page_end": 95,
+   "sentences": [
+    {
+     "id": "T1.3.9:s1",
+     "text": "Dependent parameter, do not overwrite.",
+     "page": 95,
+     "normative": false
+    },
+    {
+     "id": "T1.3.9:s2",
+     "text": "Type for defining the arbitration priority and arbitrated index signal.",
+     "page": 95,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4",
+   "title": "Ports",
+   "level": 2,
+   "parent": "T1",
+   "page_start": 99,
+   "page_end": 99,
+   "sentences": []
+  },
+  {
+   "id": "T1.4.1",
+   "title": "input logic clk_i",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 101,
+   "page_end": 103,
+   "sentences": [
+    {
+     "id": "T1.4.1:s1",
+     "text": "Clock, positive edge triggered.",
+     "page": 103,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.2",
+   "title": "input logic rst_ni",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 105,
+   "page_end": 107,
+   "sentences": [
+    {
+     "id": "T1.4.2:s1",
+     "text": "Asynchronous reset active low.",
+     "page": 107,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.3",
+   "title": "input logic clr_i",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 109,
+   "page_end": 111,
+   "sentences": [
+    {
+     "id": "T1.4.3:s1",
+     "text": "Synchronous clear active high.",
+     "page": 111,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.4",
+   "title": "input idx_t rr_i",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 113,
+   "page_end": 115,
+   "sentences": [
+    {
+     "id": "T1.4.4:s1",
+     "text": "External round-robin priority.",
+     "page": 115,
+     "normative": false
+    },
+    {
+     "id": "T1.4.4:s2",
+     "text": "Only used if ExtPrio is 1'b1.",
+     "page": 115,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.5",
+   "title": "input logic [NumIn-1:0] req_i",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 117,
+   "page_end": 119,
+   "sentences": [
+    {
+     "id": "T1.4.5:s1",
+     "text": "Input requests arbitration.",
+     "page": 119,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.6",
+   "title": "output logic [NumIn-1:0] gnt_o",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 121,
+   "page_end": 123,
+   "sentences": [
+    {
+     "id": "T1.4.6:s1",
+     "text": "Input request is granted.",
+     "page": 123,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.7",
+   "title": "input data_t [NumIn-1:0] data_i",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 125,
+   "page_end": 127,
+   "sentences": [
+    {
+     "id": "T1.4.7:s1",
+     "text": "Input data for arbitration.",
+     "page": 127,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.8",
+   "title": "output logic req_o",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 129,
+   "page_end": 131,
+   "sentences": [
+    {
+     "id": "T1.4.8:s1",
+     "text": "Output request is valid.",
+     "page": 131,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.9",
+   "title": "input logic gnt_i",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 133,
+   "page_end": 135,
+   "sentences": [
+    {
+     "id": "T1.4.9:s1",
+     "text": "Output request is granted.",
+     "page": 135,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.10",
+   "title": "output data_t data_o",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 137,
+   "page_end": 139,
+   "sentences": [
+    {
+     "id": "T1.4.10:s1",
+     "text": "Output data.",
+     "page": 139,
+     "normative": false
+    }
+   ]
+  },
+  {
+   "id": "T1.4.11",
+   "title": "output idx_t idx_o",
+   "level": 3,
+   "parent": "T1.4",
+   "page_start": 141,
+   "page_end": 143,
+   "sentences": [
+    {
+     "id": "T1.4.11:s1",
+     "text": "Index from which input the data came from.",
+     "page": 143,
+     "normative": false
+    }
+   ]
+  }
+ ],
+ "tables": [],
+ "signals": {},
+ "warnings": [],
+ "stats": {
+  "sections": 25,
+  "sentences": 59,
+  "normative": 5,
+  "chars": 4057
+ }
+}

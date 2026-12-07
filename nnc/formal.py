@@ -459,9 +459,12 @@ def parse_status(out_dir: Path, tag: str) -> dict:
 def run(host: SimHost, contract: dict, rtl_dir: Path, sva_dir: Path, env_file: Path | None = None, *,
         depth: int = DEFAULT_DEPTH, defines: list[str] | None = None, parallel: int = 4,
         task_timeout_s: int = DEFAULT_TIMEOUT_S, params: dict | None = None, max_depth: int = 0,
-        frontend: str = "verilog") -> dict:
+        frontend: str = "verilog", only: set[str] | None = None) -> dict:
+    """`only`: run these checks alone (formal-check --shard); the result holds only them."""
     files, props = build(contract, rtl_dir, sva_dir, env_file, depth=depth, defines=defines,
-                         task_timeout_s=task_timeout_s, params=params, frontend=frontend)
+                         task_timeout_s=task_timeout_s, params=params, frontend=frontend, only=only)
+    if only is not None:
+        props = [p for p in props if p.check in only]
     n = len([k for k in files if k.endswith(".sby")])
     timeout_s = 600 + 3 * task_timeout_s * max(1, -(-n // max(1, parallel)))
     res = host.run(files, RUN.format(parallel=parallel),
@@ -569,6 +572,24 @@ def merge_configs(per: dict[str, dict]) -> dict:
     first = per[names[0]]
     return {**{k: first[k] for k in ("depth", "max_depth", "task_timeout_s", "clocks", "defines", "environment") if k in first},
             "configs": {n: {"by_status": r["by_status"]} for n, r in per.items()},
+            "checks": checks, "by_status": dict(sorted(counts.items()))}
+
+
+def shard(check_ids, index: int, count: int) -> set[str]:
+    """The checks of shard `index` (0-based) of `count`: every count-th check in ID order, so long checks (often
+    neighbours) spread over the shards. A long formal rerun is split over several CI jobs this way (ROADMAP 34.1)."""
+    if count < 1 or not 0 <= index < count:
+        raise ValueError(f"shard {index + 1}/{count}: the index must be 1..{count}")
+    return set(sorted(check_ids)[index::count])
+
+
+def only_checks(res: dict, ids: set[str]) -> dict:
+    """`res` (a recorded or a fresh result) cut down to the checks `ids`, counts recomputed."""
+    checks = {k: v for k, v in res.get("checks", {}).items() if k in ids}
+    counts: dict[str, int] = {}
+    for v in checks.values():
+        counts[v["status"]] = counts.get(v["status"], 0) + 1
+    return {**{k: v for k, v in res.items() if k not in ("checks", "by_status", "configs")},
             "checks": checks, "by_status": dict(sorted(counts.items()))}
 
 

@@ -238,7 +238,7 @@ def infrastructure_errors(results: dict) -> list[str]:
     AssertionError, and failures without any CHK reference."""
     return [f"{t['name']}: {t.get('exception')}: {t.get('message', '')[:300]}\n{t.get('traceback', '')[-1500:]}"
             for t in results.get("tests", [])
-            if t["status"] == "fail" and t.get("exception") and t["exception"] != "AssertionError"
+            if t["status"] == "fail" and t.get("exception") and t["exception"] not in ("AssertionError", "SimulationStopped")
             and not _in_library(t)]
 
 

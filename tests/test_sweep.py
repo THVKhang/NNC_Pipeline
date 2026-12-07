@@ -34,6 +34,23 @@ class RtlBoundsTest(unittest.TestCase):
                      "  if (16 < W) $fatal(1, \"too wide\");\nendmodule\n")
         self.assertEqual({k: v for k, v in sweep.rtl_bounds(f, "W").items() if k != "why"}, {"min": 2, "max": 16})
 
+    def test_bare_name_means_not_zero_and_one_bit_type(self):
+        # cc_rr_arb_tree (phase 35): `ASSERT_INIT(numin_0, NumIn, ..)` and `parameter bit LockIn = 1'b0`
+        f = self.rtl("module m #(parameter int unsigned NumIn = 64, parameter bit LockIn = 1'b0,\n"
+                     "  parameter logic [1:0] Mode = 2'd0, parameter int W = 2) ();\n"
+                     '  `ASSERT_INIT(numin_0, NumIn, "Input must be at least one element wide.")\n'
+                     '  `ASSERT_INIT(lockin_and_w, !(LockIn && W),\n               "not together")\nendmodule\n')
+        self.assertEqual({k: v for k, v in sweep.rtl_bounds(f, "NumIn").items() if k != "why"}, {"min": 1})
+        self.assertEqual(sweep.rtl_bounds(f, "W"), {"why": []})          # inside a negation: no bound
+        self.assertIn("parameter bit LockIn = 1'b0", sweep.bit_declaration(f, "LockIn"))
+        self.assertIsNone(sweep.bit_declaration(f, "Mode"))           # a range: not one bit
+        self.assertIsNone(sweep.bit_declaration(f, "W"))
+        c = contract(("NumIn", "64", ""), ("LockIn", "0", ""), ("Mode", "0", ""), ("W", "2", ""))
+        p = sweep.propose(c, f, limit=10)
+        self.assertEqual([c["params"] for c in p["configs"][1:]], [{"NumIn": 1}, {"NumIn": 129}, {"LockIn": 1}])
+        self.assertIn("one-bit type", p["configs"][3]["note"])
+        self.assertEqual({x["name"] for x in p["not_swept"]}, {"Mode", "W"})
+
     def test_comments_and_other_names_say_nothing(self):
         f = self.rtl("module m #(parameter int W = 4) ();\n  // `ASSERT_INIT(x, W > 3, \"\")\n"
                      "  `ASSERT_INIT(y, WW > 3, \"\")\n  initial assert (W > 1 || W == 0);\nendmodule\n")

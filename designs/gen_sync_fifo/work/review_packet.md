@@ -4,8 +4,8 @@ This packet is for the person who decides gate **G4 (sign-off)**: *is this desig
 
 ## 1. Summary
 
-- **Requirements (rules):** 272 — FAILED 4, NOT_VERIFIED_BY_SIM 98, VERIFIED 170
-- **Checks:** 25 — FAIL 1, PASS 24
+- **Requirements (rules):** 272 — NOT_PROVEN 2, NOT_VERIFIED_BY_SIM 98, PARTIAL 2, VERIFIED 170
+- **Checks:** 25 — NOT_RUN 1, PASS 24
 - **Tests:** {'fail': 1, 'pass': 24}
 - **Simulated configurations:** 2 runs in 2 configurations (base, xrand); see `run_set.json` and the *Run set* table of the report
 - **Code coverage:** line 100.0 %, block 100.0 %, expression 97.4 %, toggle 100.0 %, functional 100.0 %
@@ -58,6 +58,8 @@ Checks not passing: CHK-024. The triage agent read the specification, the RTL, t
 - SF-3-22 (REQ-IF-003): o_rd_data shall be the memory output register (one read-clock latency) with no logic after it and no reset. — *static_or_structural*
 - SF-3-24 (REQ-CLK-002): The IP shall contain no synchronizer and no clock-domain-crossing cell. — *static_or_structural*
 - … 83 more in work/rtm.json
+
+**4 requirement(s) only partly or not proven:** SF-3-47 (NOT_PROVEN), SF-3-48 (PARTIAL), SF-10.7-10 (NOT_PROVEN), SF-15.1-03 (PARTIAL)
 
 Outside this flow in every case: formal proof, CDC/RDC analysis, static timing, synthesis, DFT.
 

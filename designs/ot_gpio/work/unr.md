@@ -6,7 +6,7 @@ RTL SHA-256 `920ff6a96ce25dbf...`
 
 ## Configuration straps_off (`0241edb598abb35f`)
 
-Parameters {"GpioAsyncOn": "1", "GpioAsHwStrapsEn": "0"}; macros none; clocks free (multiclock on); 11 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
+Parameters {"GpioAsyncOn": "1", "GpioAsHwStrapsEn": "0"}; macros none; clocks free (multiclock on); 12 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
 
 | Result | Bits | Signals |
 |---|---|---|
@@ -110,7 +110,7 @@ PROVEN constant after the first reset:
 
 ## Configuration base (`0ad0b589fa1f8e2c`)
 
-Parameters {"GpioAsyncOn": "1", "GpioAsHwStrapsEn": "1"}; macros none; clocks free (multiclock on); 11 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
+Parameters {"GpioAsyncOn": "1", "GpioAsHwStrapsEn": "1"}; macros none; clocks free (multiclock on); 12 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
 
 | Result | Bits | Signals |
 |---|---|---|
@@ -214,7 +214,7 @@ PROVEN constant after the first reset:
 
 ## Configuration sync_off (`8a9923866b8bed40`)
 
-Parameters {"GpioAsyncOn": "0", "GpioAsHwStrapsEn": "1"}; macros none; clocks free (multiclock on); 11 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
+Parameters {"GpioAsyncOn": "0", "GpioAsHwStrapsEn": "1"}; macros none; clocks free (multiclock on); 12 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
 
 | Result | Bits | Signals |
 |---|---|---|
@@ -318,7 +318,7 @@ PROVEN constant after the first reset:
 
 ## Configuration min (`a80ebf80db4f0986`)
 
-Parameters {"GpioAsyncOn": "0", "GpioAsHwStrapsEn": "0"}; macros none; clocks free (multiclock on); 11 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
+Parameters {"GpioAsyncOn": "0", "GpioAsHwStrapsEn": "0"}; macros none; clocks free (multiclock on); 12 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
 
 | Result | Bits | Signals |
 |---|---|---|
@@ -552,16 +552,16 @@ Each term combination below had no hit. A marker declared at module level in an 
 
 ## Configuration straps_off (`0241edb598abb35f`)
 
-9 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
+10 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
 
 | Result | Points |
 |---|---|
-| PROVEN never hit | 809 |
+| PROVEN never hit | 825 |
 | counterexample | 38 |
 | no result (time limit) | 0 |
-| not tried: a term calls a function | 3 |
+| not tried: Verilator reports an error on the marker | 2 |
 | not tried: a term reads a name that is not declared at module level | 25 |
-| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 16 |
+| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 1 |
 | not tried: expression not found in the tree | 2 |
 
 PROVEN never hit after the first reset:
@@ -1290,6 +1290,21 @@ PROVEN never hit after the first reset:
 - `gpio_reg_top.sv:2625` `($unsigned(1'((per_pin_io_31_flds_we & 2'h2)))==1 && $unsigned(1'(((per_pin_io_31_flds_we & 2'h2)) >> (32'h1)))==0) => 1` (column 41) in `u_gpio.u_reg`
 - `gpio_reg_top.sv:2625` `($unsigned(1'((per_pin_io_31_flds_we & 2'h2)))==1 && $unsigned(1'(((per_pin_io_31_flds_we & 2'h2)) >> (32'h1)))==1) => 0` (column 41) in `u_gpio.u_reg`
 - `gpio_reg_top.sv:2626` `($unsigned(1'(((per_pin_io_31_flds_we | 2'h2)) >> (32'h1)))==0) => 0` (column 29) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
 - `prim_subreg_arb.sv:113` `(de==1) => 1` (column 25) in `u_gpio.u_reg.u_alert_test_regwen.wr_en_data_arb`
 - `tlul_cmd_intg_chk.sv:44` `(tl_i[108]==1 && err[1]==1) => 1` (column 31) in `u_gpio.u_reg.u_chk`
 - `tlul_data_integ_dec.sv:25` `(data_err[0]==1) => 1` (column 23) in `u_gpio.u_reg.u_chk.u_tlul_data_integ_dec`
@@ -1370,6 +1385,7 @@ PROVEN never hit after the first reset:
 - `prim_onehot_check.sv:108` `(addr_err==1) => 1` (column 40) in `u_gpio.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `prim_onehot_check.sv:108` `(oh0_err==1) => 1` (column 40) in `u_gpio.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `tlul_adapter_reg.sv:231` `(busy_i==1) => 0` (column 15) in `u_gpio.u_reg.u_reg_if`
+- `tlul_adapter_reg.sv:278` `(mubi4_test_false_loose(en_ifetch_i)==0) => 0` (column 86) in `u_gpio.u_reg.u_reg_if`
 - `tlul_adapter_reg.sv:281` `(intg_error==1) => 1` (column 63) in `u_gpio.u_reg.u_reg_if`
 - `tlul_err.sv:39` `(instr_type_err==1) => 1` (column 70) in `u_gpio.u_reg.u_reg_if.u_err`
 - `tlul_rsp_intg_chk.sv:47` `(tl_i[65]==1 && rsp_data_err==1) => 1` (column 31) in `u_rsp_intg_chk`
@@ -1378,16 +1394,16 @@ PROVEN never hit after the first reset:
 
 ## Configuration base (`0ad0b589fa1f8e2c`)
 
-9 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
+10 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
 
 | Result | Points |
 |---|---|
-| PROVEN never hit | 809 |
+| PROVEN never hit | 825 |
 | counterexample | 38 |
 | no result (time limit) | 0 |
-| not tried: a term calls a function | 3 |
+| not tried: Verilator reports an error on the marker | 2 |
 | not tried: a term reads a name that is not declared at module level | 25 |
-| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 16 |
+| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 1 |
 | not tried: expression not found in the tree | 1 |
 
 PROVEN never hit after the first reset:
@@ -2116,6 +2132,21 @@ PROVEN never hit after the first reset:
 - `gpio_reg_top.sv:2625` `($unsigned(1'((per_pin_io_31_flds_we & 2'h2)))==1 && $unsigned(1'(((per_pin_io_31_flds_we & 2'h2)) >> (32'h1)))==0) => 1` (column 41) in `u_gpio.u_reg`
 - `gpio_reg_top.sv:2625` `($unsigned(1'((per_pin_io_31_flds_we & 2'h2)))==1 && $unsigned(1'(((per_pin_io_31_flds_we & 2'h2)) >> (32'h1)))==1) => 0` (column 41) in `u_gpio.u_reg`
 - `gpio_reg_top.sv:2626` `($unsigned(1'(((per_pin_io_31_flds_we | 2'h2)) >> (32'h1)))==0) => 0` (column 29) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
 - `prim_subreg_arb.sv:113` `(de==1) => 1` (column 25) in `u_gpio.u_reg.u_alert_test_regwen.wr_en_data_arb`
 - `tlul_cmd_intg_chk.sv:44` `(tl_i[108]==1 && err[1]==1) => 1` (column 31) in `u_gpio.u_reg.u_chk`
 - `tlul_data_integ_dec.sv:25` `(data_err[0]==1) => 1` (column 23) in `u_gpio.u_reg.u_chk.u_tlul_data_integ_dec`
@@ -2196,6 +2227,7 @@ PROVEN never hit after the first reset:
 - `prim_onehot_check.sv:108` `(addr_err==1) => 1` (column 40) in `u_gpio.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `prim_onehot_check.sv:108` `(oh0_err==1) => 1` (column 40) in `u_gpio.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `tlul_adapter_reg.sv:231` `(busy_i==1) => 0` (column 15) in `u_gpio.u_reg.u_reg_if`
+- `tlul_adapter_reg.sv:278` `(mubi4_test_false_loose(en_ifetch_i)==0) => 0` (column 86) in `u_gpio.u_reg.u_reg_if`
 - `tlul_adapter_reg.sv:281` `(intg_error==1) => 1` (column 63) in `u_gpio.u_reg.u_reg_if`
 - `tlul_err.sv:39` `(instr_type_err==1) => 1` (column 70) in `u_gpio.u_reg.u_reg_if.u_err`
 - `tlul_rsp_intg_chk.sv:47` `(tl_i[65]==1 && rsp_data_err==1) => 1` (column 31) in `u_rsp_intg_chk`
@@ -2204,16 +2236,16 @@ PROVEN never hit after the first reset:
 
 ## Configuration sync_off (`8a9923866b8bed40`)
 
-9 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
+10 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
 
 | Result | Points |
 |---|---|
-| PROVEN never hit | 809 |
+| PROVEN never hit | 825 |
 | counterexample | 38 |
 | no result (time limit) | 0 |
-| not tried: a term calls a function | 3 |
+| not tried: Verilator reports an error on the marker | 2 |
 | not tried: a term reads a name that is not declared at module level | 25 |
-| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 16 |
+| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 1 |
 | not tried: expression not found in the tree | 1 |
 
 PROVEN never hit after the first reset:
@@ -2942,6 +2974,21 @@ PROVEN never hit after the first reset:
 - `gpio_reg_top.sv:2625` `($unsigned(1'((per_pin_io_31_flds_we & 2'h2)))==1 && $unsigned(1'(((per_pin_io_31_flds_we & 2'h2)) >> (32'h1)))==0) => 1` (column 41) in `u_gpio.u_reg`
 - `gpio_reg_top.sv:2625` `($unsigned(1'((per_pin_io_31_flds_we & 2'h2)))==1 && $unsigned(1'(((per_pin_io_31_flds_we & 2'h2)) >> (32'h1)))==1) => 0` (column 41) in `u_gpio.u_reg`
 - `gpio_reg_top.sv:2626` `($unsigned(1'(((per_pin_io_31_flds_we | 2'h2)) >> (32'h1)))==0) => 0` (column 29) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
 - `prim_subreg_arb.sv:113` `(de==1) => 1` (column 25) in `u_gpio.u_reg.u_alert_test_regwen.wr_en_data_arb`
 - `tlul_cmd_intg_chk.sv:44` `(tl_i[108]==1 && err[1]==1) => 1` (column 31) in `u_gpio.u_reg.u_chk`
 - `tlul_data_integ_dec.sv:25` `(data_err[0]==1) => 1` (column 23) in `u_gpio.u_reg.u_chk.u_tlul_data_integ_dec`
@@ -3022,6 +3069,7 @@ PROVEN never hit after the first reset:
 - `prim_onehot_check.sv:108` `(addr_err==1) => 1` (column 40) in `u_gpio.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `prim_onehot_check.sv:108` `(oh0_err==1) => 1` (column 40) in `u_gpio.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `tlul_adapter_reg.sv:231` `(busy_i==1) => 0` (column 15) in `u_gpio.u_reg.u_reg_if`
+- `tlul_adapter_reg.sv:278` `(mubi4_test_false_loose(en_ifetch_i)==0) => 0` (column 86) in `u_gpio.u_reg.u_reg_if`
 - `tlul_adapter_reg.sv:281` `(intg_error==1) => 1` (column 63) in `u_gpio.u_reg.u_reg_if`
 - `tlul_err.sv:39` `(instr_type_err==1) => 1` (column 70) in `u_gpio.u_reg.u_reg_if.u_err`
 - `tlul_rsp_intg_chk.sv:47` `(tl_i[65]==1 && rsp_data_err==1) => 1` (column 31) in `u_rsp_intg_chk`
@@ -3030,16 +3078,16 @@ PROVEN never hit after the first reset:
 
 ## Configuration min (`a80ebf80db4f0986`)
 
-9 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
+10 SymbiYosys task(s); control `u_gpio.u_reg.u_reg_if.outstanding_q[0]`, `u_gpio.u_reg.u_reg_if.reqid_q[4]` (one must change).
 
 | Result | Points |
 |---|---|
-| PROVEN never hit | 809 |
+| PROVEN never hit | 825 |
 | counterexample | 38 |
 | no result (time limit) | 0 |
-| not tried: a term calls a function | 3 |
+| not tried: Verilator reports an error on the marker | 2 |
 | not tried: a term reads a name that is not declared at module level | 25 |
-| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 16 |
+| not tried: a term selects bits of a signal that is not a packed vector [H:0] | 1 |
 | not tried: expression not found in the tree | 2 |
 
 PROVEN never hit after the first reset:
@@ -3768,6 +3816,21 @@ PROVEN never hit after the first reset:
 - `gpio_reg_top.sv:2625` `($unsigned(1'((per_pin_io_31_flds_we & 2'h2)))==1 && $unsigned(1'(((per_pin_io_31_flds_we & 2'h2)) >> (32'h1)))==0) => 1` (column 41) in `u_gpio.u_reg`
 - `gpio_reg_top.sv:2625` `($unsigned(1'((per_pin_io_31_flds_we & 2'h2)))==1 && $unsigned(1'(((per_pin_io_31_flds_we & 2'h2)) >> (32'h1)))==1) => 0` (column 41) in `u_gpio.u_reg`
 - `gpio_reg_top.sv:2626` `($unsigned(1'(((per_pin_io_31_flds_we | 2'h2)) >> (32'h1)))==0) => 0` (column 29) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==0 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==0 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==0) => 0` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==0 && racl_policies_i[3]==1) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==0) => 1` (column 30) in `u_gpio.u_reg`
+- `gpio_reg_top.sv:7784` `(racl_policies_i[0]==1 && racl_policies_i[1]==1 && racl_policies_i[2]==1 && racl_policies_i[3]==1) => 0` (column 30) in `u_gpio.u_reg`
 - `prim_subreg_arb.sv:113` `(de==1) => 1` (column 25) in `u_gpio.u_reg.u_alert_test_regwen.wr_en_data_arb`
 - `tlul_cmd_intg_chk.sv:44` `(tl_i[108]==1 && err[1]==1) => 1` (column 31) in `u_gpio.u_reg.u_chk`
 - `tlul_data_integ_dec.sv:25` `(data_err[0]==1) => 1` (column 23) in `u_gpio.u_reg.u_chk.u_tlul_data_integ_dec`
@@ -3848,6 +3911,7 @@ PROVEN never hit after the first reset:
 - `prim_onehot_check.sv:108` `(addr_err==1) => 1` (column 40) in `u_gpio.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `prim_onehot_check.sv:108` `(oh0_err==1) => 1` (column 40) in `u_gpio.u_reg.u_prim_reg_we_check.u_prim_onehot_check`
 - `tlul_adapter_reg.sv:231` `(busy_i==1) => 0` (column 15) in `u_gpio.u_reg.u_reg_if`
+- `tlul_adapter_reg.sv:278` `(mubi4_test_false_loose(en_ifetch_i)==0) => 0` (column 86) in `u_gpio.u_reg.u_reg_if`
 - `tlul_adapter_reg.sv:281` `(intg_error==1) => 1` (column 63) in `u_gpio.u_reg.u_reg_if`
 - `tlul_err.sv:39` `(instr_type_err==1) => 1` (column 70) in `u_gpio.u_reg.u_reg_if.u_err`
 - `tlul_rsp_intg_chk.sv:47` `(tl_i[65]==1 && rsp_data_err==1) => 1` (column 31) in `u_rsp_intg_chk`

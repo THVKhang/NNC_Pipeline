@@ -1,0 +1,11 @@
+--- rtl/cc_rr_arb_tree.sv
++++ rtl/cc_rr_arb_tree.sv
+@@ -259,7 +259,7 @@
+           assign sel =  ~req_nodes[Idx1] | req_nodes[Idx1+1] & rr_q[NumLevels-1-level];
+ 
+           assign index_nodes[Idx0] = (sel) ?
+-            idx_t'({1'b1, index_nodes[Idx1+1][NumLevels-unsigned'(level)-2:0]}) :
++            idx_t'({1'b0, index_nodes[Idx1+1][NumLevels-unsigned'(level)-2:0]}) :
+             idx_t'({1'b0, index_nodes[Idx1][NumLevels-unsigned'(level)-2:0]});
+ 
+           assign data_nodes[Idx0]  = (sel) ? data_nodes[Idx1+1] : data_nodes[Idx1];

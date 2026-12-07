@@ -411,6 +411,12 @@ loại C, cùng câu hỏi mở CHK-001 (`pcpi_wait` hạ khi nào sau `pcpi_rea
 | 34.2 | Coverage expression còn lại (term gọi hàm, biến vòng lặp, mảng RACL). | Unit test. |
 | 34.3 | rv_timer CHK-011 (formal hết giờ): chia nhỏ tính chất. | Kết quả formal mới. |
 
+**Trạng thái (2026-12-07).** Xong, không tốn tiền agent. 34.1: `nnc formal-check --shard I/N`; CI chạy `wide` của
+uart_lite thành 2 phần (chạy thử phần 2/2 trên máy: 22,5 phút, SAME); còn phải đếm 5 lần CI liên tiếp. 34.2: term
+gọi hàm thuần của package và chọn bit hằng của mảng packed được chứng minh: ot_rv_timer expression 92,7 % → 95,4 %,
+ot_gpio 95,1 % → 96,0 %. 34.3: chia CHK-011 làm hai nửa, cả hai vẫn hết giờ (bước 19–20/32); cái khó là độ sâu
+của thiết kế, không phải độ lớn của tính chất; không đổi checker đã duyệt. Chi tiết: EVALUATION §22.
+
 ### Giai đoạn 35: một thiết kế cỡ vừa, agent thật (tốn tiền, hỏi trước)
 
 | Bước | Việc | Kiểm |
@@ -418,16 +424,84 @@ loại C, cùng câu hỏi mở CHK-001 (`pcpi_wait` hạ khi nào sau `pcpi_rea
 | 35.1 | Chọn một module cỡ sync_fifo trở lên trong corpus mà flow chưa chạy, chạy như giai đoạn 30. Ước tính 10–30 USD; đặt trần. | `work/blind_run.md`, EVALUATION mục mới. |
 | 35.2 | Cài lỗi, đo tỉ lệ bắt; sửa lỗi flow tìm ra. | Bảng tỉ lệ bắt lỗi, unit test cho mỗi lỗi sửa. |
 
-### Việc cần người dùng quyết định
+**Trạng thái (2026-12-07).** Xong, tốn 3,15 USD (trần 30). Module: `cc_rr_arb_tree` của common_cells (cây phân xử
+round-robin, 64 đầu vào mặc định). Không chọn module AXI vì luật sẽ trích chuẩn AMBA có bản quyền, không commit
+được. Cấu hình mặc định: 10/10 check PASS, mutation 63,6 %; 7 cấu hình (sweep): 9/10 PASS, mutation 83,3 %. Cài 6
+lỗi, bắt 6. Ba lỗi của flow đã sửa, mỗi lỗi có unit test: (1) assertion của chính RTL dừng mô phỏng bằng `$stop`
+thì bộ đếm checker bị mất và checker đã fail bị ghi "chưa hit"; (2) sweep không thấy giá trị hợp lệ của tham số
+`bit` và của `ASSERT_INIT(.., NumIn, ..)`; (3) báo cáo gán lỗi của một test cho mọi check trong tên test, kể cả khi
+test dừng vì monitor của check khác (sửa xong: c_pcpi_mul 1/9 → 8/9 PASS; async_gray_fifo CHK-032 trước bị che,
+nay FAIL đúng). Chi tiết: EVALUATION §23 và `designs/c_rr_arb_tree/work/blind_run.md`.
 
-- CI tự đẩy image lên GHCR (công khai) mỗi lần push lên main: giữ hay tắt.
-- Lịch sử git còn đường dẫn tuyệt đối cũ của máy: để nguyên, hay viết lại lịch sử (phải force-push).
-- G4: tìm người có chuyên môn ký.
+Bàn giao: [HANDOVER.md](HANDOVER.md) (2026-12-07).
 
-### Việc nhỏ, làm khi rảnh (không tốn tiền)
+## Kế hoạch sau bàn giao: giai đoạn 36–40
 
-- Coverage expression còn lại (sau 24.6): term gọi hàm (`mubi4_*`), biến vòng lặp, mảng RACL.
-- rv_timer CHK-011 (formal hết giờ): thử tăng thời gian hoặc chia nhỏ tính chất.
+Mục tiêu: từ "bản thử chạy được" lên "công cụ người khác dùng được và tin được". Mỗi giai đoạn lớn có giai đoạn
+nhỏ, mỗi giai đoạn nhỏ có các bước; cột Kiểm nói khi nào bước được coi là xong. **(tiền)** là bước tốn tiền agent,
+phải hỏi chủ dự án trước và đặt `--max-cost`. Thứ tự đề xuất: 36 → 37 → 38 → 39 → 40; 36 cần người, nên bắt đầu
+tìm người ngay, song song với các giai đoạn khác.
+
+### Giai đoạn 36: kết quả được người có chuyên môn xác nhận (cần người)
+
+Không có giai đoạn này thì không kết quả nào được gọi là "đã kiểm chứng".
+
+| Nhỏ | Bước | Việc | Kiểm |
+|---|---|---|---|
+| 36.1 Tìm người duyệt | 1 | Gửi [G4_REVIEW_REQUEST.md](G4_REVIEW_REQUEST.md) cho giảng viên hoặc kỹ sư verification (chủ dự án gửi, không gửi cho tác giả các thiết kế bên thứ ba). | Có một người nhận lời. |
+| | 2 | `nnc review-kit <ip>` cho 2 thiết kế dễ nhất (apb_tlul_bridge, sync_fifo). | Gói hồ sơ mở được trên máy người duyệt. |
+| | 3 | Buổi hướng dẫn 30 phút: đọc review_packet, chạy `make` trong `sim/`. | Người duyệt tự chạy lại được. |
+| 36.2 Duyệt từng thiết kế | 1 | Người duyệt đọc gói, ghi ý kiến; mỗi ý kiến thành một issue. | Danh sách issue. |
+| | 2 | Câu hỏi mở (c_pcpi_mul CHK-001, c_lzc Width=1, rv_timer CHK-008, async_gray_fifo, các câu hỏi của c_rr_arb_tree) được trả lời bằng `nnc answer`. | Không còn "Decision: none yet" ở thiết kế đã duyệt. |
+| | 3 | Sửa theo quyết định (contract, test, hoặc ghi RTL lỗi), chạy lại bằng replay hoặc agent **(tiền)**. | Báo cáo mới, gate cũ STALE được duyệt lại. |
+| | 4 | Người duyệt ký hoặc từ chối G4 bằng tên của họ. | `nnc gate approve <ip> G4_signoff --by "<tên>"`. |
+| 36.3 Đo độ đúng của luật | 1 | Người duyệt chấm 50 luật ngẫu nhiên của 2 thiết kế: đúng / sai / thiếu trích dẫn. | Tỉ lệ đúng ghi vào EVALUATION. |
+| | 2 | Mỗi lỗi lặp lại của agent (ví dụ hiểu sai "may") thành một luật trong prompt + unit test. | Chấm lại 50 luật khác: tỉ lệ đúng không giảm. |
+
+### Giai đoạn 37: báo cáo không bao giờ nói sai (không agent)
+
+| Nhỏ | Bước | Việc | Kiểm |
+|---|---|---|---|
+| 37.1 Gán lỗi theo lần kiểm | 1 | Test ghi mỗi lần `assert` thành một dòng `NNC_TEST_CHECK CHK-nnn pass/fail` (thư viện `nnc_cocotb`), không suy từ lời báo lỗi. | Unit test. |
+| | 2 | `check_status` dùng các dòng đó trước, lời báo lỗi chỉ là dự phòng (giai đoạn 35). | Báo cáo của mọi thiết kế không đổi hoặc đổi có giải thích. |
+| | 3 | Test viết sai ID trong lời báo lỗi bị phát hiện (ID không có trong docstring và không phải monitor). | Unit test với test giả. |
+| 37.2 Test chỉ hợp với cấu hình mặc định | 1 | Khi agent viết test, đưa thêm danh sách cấu hình của run set (nếu có). | Unit test prompt. |
+| | 2 | Test dùng `not_verifiable` cho phần không áp dụng ở cấu hình đó, không assert sai. | c_rr_arb_tree: `NumIn_1` không còn lỗi kiểu "không có tranh chấp". |
+| 37.3 Checker theo tham số | 1 | Contract mang biểu thức độ rộng (`Width`, `$clog2(Width)`) thay vì con số (đã ghi ở giai đoạn 32). | c_lzc chạy Width = 1, 2, 5 với cùng checker. |
+| | 2 | `nnc adapt` ghi biểu thức từ khai báo cổng của RTL khi đọc được. | Unit test trên 5 module của corpus. |
+
+### Giai đoạn 38: chạy được trên nhiều thiết kế hơn (một phần tốn tiền)
+
+| Nhỏ | Bước | Việc | Kiểm |
+|---|---|---|---|
+| 38.1 Thiết kế lớn hơn | 1 | Chọn một module 1000–3000 dòng có tài liệu mở (ví dụ `cc_id_queue`, `cc_cdc_fifo_gray`, UART đầy đủ của verilog-uart). | Có `--prepare-only` và ước tính chi phí. |
+| | 2 | Chạy cả flow **(tiền, ước tính 10–30 USD)**, ghi mọi can thiệp như giai đoạn 30/35. | `work/blind_run.md`. |
+| | 3 | Cài 6 lỗi, đo tỉ lệ bắt; sửa lỗi flow tìm ra. | Bảng bắt lỗi, unit test cho mỗi lỗi sửa. |
+| 38.2 Chuẩn có bản quyền | 1 | Cách chạy một thiết kế cần chuẩn có bản quyền (AXI) mà không commit phần trích dẫn: kết quả giữ ngoài git như `designs/axi_std/`, chỉ commit số đo. | Hướng dẫn trong GUIDE + unit test cho `.gitignore`. |
+| 38.3 Đầu vào còn thiếu | 1 | Cổng interface ở top (`INPUT_SUPPORT.md`): sinh wrapper phẳng hoá cổng. | 3 module của corpus đang bị từ chối chạy được. |
+| | 2 | Term expression đọc biến vòng lặp (`slice_idx`, 19 điểm của rv_timer): marker trong vòng `for` sinh ra. | Unit test; rv_timer expression tăng. |
+
+### Giai đoạn 39: vận hành ổn định (không agent)
+
+| Nhỏ | Bước | Việc | Kiểm |
+|---|---|---|---|
+| 39.1 CI | 1 | Đếm 5 lần CI liên tiếp không phải chạy lại tay (kiểm của 34.1). | Ghi số lần vào EVALUATION. |
+| | 2 | Job nào quá 45 phút thì chia theo `--shard`, như uart_lite. | Không job nào quá 45 phút. |
+| | 3 | Lỗi mạng (curl reset, blob not found) tự chạy lại một lần. | Không còn chạy lại tay vì mạng. |
+| 39.2 Formal hết giờ | 1 | rv_timer CHK-011: thử bộ giải khác (abc pdr) và độ sâu nhỏ hơn có bằng chứng k-induction. | Kết quả mới, hoặc ghi rõ "không chứng minh được". |
+| | 2 | Báo cáo tách "hết giờ" thành "đã kiểm tới bước N" để người duyệt biết độ sâu thật. | Unit test. |
+| 39.3 Cài đặt | 1 | Thử cài từ đầu trên một máy Windows và một máy Linux khác theo HANDOVER.md, ghi mọi chỗ vướng. | Mỗi chỗ vướng thành một sửa đổi hoặc một dòng trong GUIDE. |
+| | 2 | `nnc doctor` báo PATH có biến chưa bung (`%USERPROFILE%`) làm mất python. | Unit test. |
+
+### Giai đoạn 40: người khác tự dùng được (không agent, trừ bước thử)
+
+| Nhỏ | Bước | Việc | Kiểm |
+|---|---|---|---|
+| 40.1 Người dùng thử | 1 | Một sinh viên chưa biết dự án tự chạy một thiết kế của họ chỉ theo HANDOVER.md và dashboard **(tiền, trần 10 USD)**. | Ghi lại mọi câu hỏi họ phải hỏi. |
+| | 2 | Mỗi câu hỏi thành một dòng tài liệu hoặc một thông báo rõ hơn trong `nnc ui`. | Người thứ hai chạy lại với ít câu hỏi hơn. |
+| 40.2 Quyết định của chủ dự án | 1 | GHCR công khai: giữ hay tắt. | Workflow CI đổi theo quyết định. |
+| | 2 | Lịch sử git có đường dẫn cũ: để nguyên hay viết lại (force-push, phải báo mọi người clone lại). | Quyết định ghi vào ROADMAP. |
+| 40.3 Phát hành | 1 | Đánh số phiên bản 1.0 khi 36.2 có ít nhất một thiết kế được ký G4. | CHANGELOG có mục 1.0. |
 
 ## Việc còn mở, chờ người có chuyên môn (G4)
 

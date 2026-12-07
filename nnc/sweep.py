@@ -53,11 +53,15 @@ def rtl_bounds(files: list[Path], name: str) -> dict:
     for f in files:
         text = _strip_comments(f.read_text(encoding="utf-8", errors="replace"))
         for cond, legal, stmt in _conditions(text):
-            if "||" in cond or (not legal and "&&" in cond):
+            if legal and cond.strip().strip("()").strip() == name:
+                lo = 1 if lo is None else max(lo, 1)   # `ASSERT_INIT(numin_0, NumIn, ..)`: legal when not zero
+                why.append(f"{f.name}: {stmt[:120]}")
+                continue
+            if "||" in cond or "!" in cond.replace("!=", "") or (not legal and "&&" in cond):
                 continue                     # one comparison of the parameter, or a conjunction of legal ones
             for part in cond.split("&&"):
                 part = part.strip().strip("()").strip()
-                m = re.fullmatch(rf"{re.escape(name)}\s*(>=|>|<=|<|==)\s*(\d+)", part)
+                m =re.fullmatch(rf"{re.escape(name)}\s*(>=|>|<=|<|==)\s*(\d+)", part)
                 if m:
                     op, n = m.group(1), int(m.group(2))
                 else:
@@ -104,6 +108,20 @@ def _bounds(row: dict, values: dict[str, int], files: list[Path]) -> dict | None
     rb = rtl_bounds(files, row["name"])
     if "min" in rb or "max" in rb:
         return {**rb, "source": "RTL"}
+    decl = bit_declaration(files, row["name"])
+    if decl:
+        return {"values": [0, 1], "source": "RTL type", "why": [decl]}
+    return None
+
+
+def bit_declaration(files: list[Path], name: str) -> str | None:
+    """The declaration of `name` as a one-bit parameter (`parameter bit LockIn = 1'b0`, also `logic`/`reg`
+    without a range): its type allows 0 and 1 only, so both are legal values."""
+    pat = re.compile(rf"\bparameter\s+(?:bit|logic|reg)\s+{re.escape(name)}\s*=\s*[^,;)\n]+")
+    for f in files:
+        m = pat.search(_strip_comments(f.read_text(encoding="utf-8", errors="replace")))
+        if m:
+            return f"{f.name}: {m.group(0).strip()[:120]}"
     return None
 
 
@@ -159,7 +177,8 @@ def propose(contract: dict, rtl_files: list[Path], limit: int = 4) -> dict:
                 not_swept.append({"name": name, "why": f"{name}={v}: " + "; ".join(res["errors"])})
                 continue
             kind = "smallest" if v < d else "larger"
-            src = "the specification" if b["source"] == "specification" else "the RTL's own check"
+            src = {"specification": "the specification", "RTL type": "the RTL's one-bit type"}.get(
+                b["source"], "the RTL's own check")
             configs.append({"name": re.sub(r"[^A-Za-z0-9_.-]", "_", f"{name}_{v}")[:40],
                             "note": f"{name}={v}: {kind} legal value, from {src} ({'; '.join(b['why'])[:200]})",
                             "params": {name: v}})

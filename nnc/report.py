@@ -21,11 +21,29 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+def failure_checks(message: str | None) -> set[str] | None:
+    """Checks a failed test's message blames. Messages follow "CHK-nnn: <expected> got <what>" (A7 rules);
+    check IDs followed by ':' after the first ' got ' are violations reported inside the test (an embedded
+    monitor of another check), and they are the cause. Otherwise the leading ID is. None: the message names
+    no check (an exception, a timeout): every check of the test counts as failed."""
+    msg = re.sub(r"^\[failed in [^\]]*\]\s*", "", (message or "").strip())   # prefix of a merged run set
+    lead =re.match(r"(CHK-\d{3})\s*:", msg)
+    got = msg.split(" got ", 1)[1] if " got " in msg else ""
+    inner = set(re.findall(r"(CHK-\d{3})\s*:", got))
+    if inner:
+        return inner
+    return {lead.group(1)} if lead else None
+
+
 def check_status(results: dict | None, contract: dict, test_map: dict[str, list[str]] | None = None) -> dict[str, dict]:
-    """test_map: test function name -> check IDs named in its docstring (gen_tests.test_check_map)."""
+    """test_map: test function name -> check IDs named in its docstring (gen_tests.test_check_map).
+    A failed test fails the checks its message blames (failure_checks); its other checks are listed as
+    stopped by those checks, not failed, and count as not run by that test."""
     out = {}
     test_map = test_map or {}
-    tests = [dict(t, doc=" ".join(test_map.get(t["name"], []))) for t in (results or {}).get("tests", [])]
+    tests = [dict(t, doc=" ".join(test_map.get(t["name"], [])),
+                  blame=failure_checks(t.get("message")) if t.get("status") == "fail" else None)
+             for t in (results or {}).get("tests", [])]
     asserts = (results or {}).get("assertions", {})
     ran = bool(results) and results.get("status") == "ran"
     sel = contract.get("selection") or {}
@@ -47,17 +65,28 @@ def check_status(results: dict | None, contract: dict, test_map: dict[str, list[
             out[c["id"]] = {"status": st, **(v or {})}
         else:
             num = c["id"].split("-")[1]
-            mine = [t for t in tests if re.search(rf"chk_{num}(?!\d)", t["name"].lower())
-                    or c["id"] in (t.get("doc") or "")]
+            named = [t for t in tests if re.search(rf"chk_{num}(?!\d)", t["name"].lower())
+                     or c["id"] in (t.get("doc") or "")]
+            # a test that failed on another check stopped before it finished verifying this one
+            stopped = [t for t in named if t["blame"] and c["id"] not in t["blame"]]
+            # in a run set, the runs where a stopped test passed still verified this check
+            passed_runs = [dict(t, status="pass", runs={k: v for k, v in t["runs"].items() if v == "pass"})
+                           for t in stopped if "pass" in (t.get("runs") or {}).values()]
+            mine = [t for t in named if t not in stopped] + passed_runs + [
+                t for t in tests if t["blame"] and c["id"] in t["blame"] and t not in named]
             nv = (results or {}).get("not_verifiable", {}).get(c["id"])
+            names = [t["name"] for t in mine]
             if not ran or not mine:
-                out[c["id"]] = {"status": "NOT_RUN", "tests": [t["name"] for t in mine]}
+                out[c["id"]] = {"status": "NOT_RUN", "tests": names}
             elif any(t["status"] == "fail" for t in mine):
-                out[c["id"]] = {"status": "FAIL", "tests": [t["name"] for t in mine]}
+                out[c["id"]] = {"status": "FAIL", "tests": names}
             elif nv:  # the test declared that this run cannot verify (part of) the check
-                out[c["id"]] = {"status": "NOT_VERIFIABLE", "tests": [t["name"] for t in mine], "reason": nv}
+                out[c["id"]] = {"status": "NOT_VERIFIABLE", "tests": names, "reason": nv}
             else:
-                out[c["id"]] = {"status": "PASS", "tests": [t["name"] for t in mine]}
+                out[c["id"]] = {"status": "PASS", "tests": names}
+            if stopped:
+                out[c["id"]]["stopped"] = [{"test": t["name"], "by": sorted(t["blame"]),
+                                             **({"in": t["failed_in"]} if t.get("failed_in") else {})} for t in stopped]
             if ran and mine and (results or {}).get("run_set"):
                 out[c["id"]].update(_test_runs(c["id"], mine, results))
     return out
@@ -72,6 +101,14 @@ def _test_runs(cid: str, mine: list[dict], results: dict) -> dict:
                 and cid not in nv.get(lb, {})]
     failed = [lb for lb in labels if any((t.get("runs") or {}).get(lb) == "fail" for t in mine)]
     return {"verified_in": verified, "failed_in": failed}
+
+
+def _mutation_runs_text(mutation: dict | None, primary: str | None) -> str:
+    """Where the mutants ran: each in a run that executes its line (nnc/mutate.py), else the primary run."""
+    used = (mutation or {}).get("runs_used")
+    if used and used != [primary]:
+        return f"each mutant ran in a run that executes its line ({', '.join(used)})."
+    return f"mutation testing used the primary run {primary}."
 
 
 def _runs_text(d: dict, kind: str) -> str:
@@ -145,11 +182,13 @@ def build(design_name: str, gates: list, rules_doc: dict, contract: dict, result
         "simulation": None if not results else {
             "status": results.get("status"), "seed": results.get("seed"), "params": results.get("params"),
             "tests": _count(results.get("tests", [])), "integration": results.get("integration"),
-            "coverage": results.get("coverage"), "run_set": results.get("run_set")},
+            "coverage": results.get("coverage"), "run_set": results.get("run_set"),
+            **({"stopped": results["stopped"]} if results.get("stopped") else {})},
         "mutation": None if not mutation else {
             **{k: mutation[k] for k in ("count", "killed", "survived", "not_compiled", "score")},
             "threshold": mutation.get("threshold"),
             "equivalence": mutation.get("equivalence"),
+            **({"runs_used": (mutation.get("runs") or {}).get("used")} if (mutation.get("runs") or {}).get("used") else {}),
             "rules_attributed": len(mutation.get("rule_scores") or {}),
             "rules_below_threshold": sorted(r for r, v in (mutation.get("rule_scores") or {}).items()
                                             if not v["meets_threshold"])},
@@ -304,6 +343,9 @@ def to_markdown(rep: dict, contract: dict, mutation: dict | None) -> str:
             f"| Tests | {sim.get('tests', 'not run')} |",
             *_run_set_summary(sim.get("run_set")),
             f"| Integration | {'OK' if (sim.get('integration') or {}).get('ok') else sim.get('integration')} |",
+            *([f"| Simulation stopped early | $stop at {sim['stopped']['file']}:{sim['stopped']['line']}"
+               + (f" (assertion {sim['stopped']['assertion']} of the design)" if sim['stopped'].get('assertion') else "")
+               + "; later tests did not run, and assertion counts are lower bounds |"] if sim.get("stopped") else []),
             *_coverage_rows(cov),
             f"| Mutation score | {str(rep['mutation']['score']) + ' % (' + str(rep['mutation']['killed']) + ' killed / ' + str(rep['mutation']['survived']) + ' survived / ' + str(rep['mutation']['not_compiled']) + ' not compiled)' if rep['mutation'] else 'not run'} |",
             *([f"| Surviving mutants, formal equivalence (`nnc mutate-equiv`) | {eqv['by_status']}; score without the "
@@ -333,6 +375,10 @@ def to_markdown(rep: dict, contract: dict, mutation: dict | None) -> str:
         d = rep["checks"]["detail"][c["id"]]
         ev = (f"hits {d.get('hits')}, fails {d.get('fails')}" if c["kind"] == "assertion" else ", ".join(d.get("tests", [])))
         ev += _runs_text(d, c["kind"])
+        if d.get("stopped"):
+            ev += "; stopped early by another check (not counted): " + ", ".join(
+                f"{s['test']} ({'/'.join(s['by'])}" + (f" in {', '.join(s['in'])}" if s.get("in") else "") + ")"
+                for s in d["stopped"])
         if d.get("formal"):
             ev += f"; formal {d['formal']}"
         out.append(f"| {c['id']} | {c['kind']} | {c['title']} | **{d['status']}** | {ev} |")
@@ -370,7 +416,7 @@ def to_markdown(rep: dict, contract: dict, mutation: dict | None) -> str:
             "gives a synthesis estimate of area and the longest combinational path.",
             "- Rules marked NOT_VERIFIED_BY_SIM carry the contract's reason (static, structural, not observable...).",
             ("- Only the configurations of the run set above were simulated; code coverage is merged over its runs, "
-             f"mutation testing used the primary run {(sim.get('run_set') or {}).get('primary')}."
+             + _mutation_runs_text(rep.get("mutation"), (sim.get("run_set") or {}).get("primary"))
              if sim.get("run_set") else "- Only the default parameter configuration was simulated (no run_set.json).")]
     return "\n".join(out) + "\n"
 

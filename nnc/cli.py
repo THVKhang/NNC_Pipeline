@@ -277,7 +277,7 @@ def cmd_params(args) -> int:
     if args.sweep:
         from nnc import sweep
         from nnc.sim import rtl_files
-        prop = sweep.propose(c, rtl_files(d.root / "rtl"))
+        prop = sweep.propose(c, rtl_files(d.root / "rtl"), limit=args.limit)
         for x in prop["configs"]:
             print(f"  {x['name']:<28} {x['note']}")
         for x in prop["not_swept"]:
@@ -363,7 +363,13 @@ def cmd_kit_check(args) -> int:
 def cmd_formal_check(args) -> int:
     d = _open(args)
     o = flow.Options(jobs=args.jobs or sim.default_jobs(), single=args.single_run)
-    ok, lines = flow.formal_check(d, o, only_config=args.config)
+    shard = None
+    if args.shard:
+        i, _, n = args.shard.partition("/")
+        if not (i.isdigit() and n.isdigit()):
+            raise ProjectError(f"--shard {args.shard}: write it as i/n, for example 1/2")
+        shard = (int(i) - 1, int(n))
+    ok, lines = flow.formal_check(d, o, only_config=args.config, shard=shard)
     print("\n".join(lines))
     return 0 if ok else 1
 
@@ -940,6 +946,8 @@ def build_parser() -> argparse.ArgumentParser:
                    "larger legal value of each parameter, from the specification or a check in the RTL)")
     s.add_argument("--write", action="store_true", help="with --sweep: write the proposal as run_set.json (never "
                    "over an existing one)")
+    s.add_argument("--limit", type=int, default=4, help="with --sweep: most configurations besides the default "
+                   "(default 4)")
     s.add_argument("--by", help="who chooses (required with --choose)")
     s.add_argument("--note", help="why (recorded)")
     s.add_argument("--accept-unchecked", action="store_true",
@@ -977,6 +985,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--single-run", action="store_true", help="ignore run_set.json (only if the recorded run did)")
     s.add_argument("--config", help="run one formal configuration of the run set and compare it alone (to split "
                                     "a long rerun over several CI jobs)")
+    s.add_argument("--shard", metavar="I/N", help="run and compare only every N-th check (shard I of N, in ID "
+                                                  "order): one long configuration over several CI jobs")
     s.set_defaults(func=cmd_formal_check)
 
     s = sub.add_parser("demo", help="rerun the steps of finished designs that need no agent (intake, reproduction "

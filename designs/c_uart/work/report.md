@@ -1,13 +1,13 @@
 # Verification report — c_uart
 
-Generated 2026-11-25T09:42:13+00:00 by NNC Pipeline.
+Generated 2026-12-07T13:22:26+00:00 by NNC Pipeline.
 
 ## Summary
 
 | Item | Result |
 |---|---|
-| Rules | 6 — {'FAILED': 6} |
-| Checks | 11 — {'FAIL': 5, 'PASS': 6} |
+| Rules | 6 — {'FAILED': 3, 'VERIFIED': 3} |
+| Checks | 11 — {'FAIL': 2, 'NOT_RUN': 1, 'PASS': 8} |
 | Tests | {'fail': 3, 'pass': 5} |
 | Run set | 2 runs in 2 configurations (base, xrand); primary base.s1 |
 | Integration | OK |
@@ -36,7 +36,7 @@ Found by code, no agent: parts of the RTL the specification never names, inputs 
 |---|---|
 | Gates G1-G3 approved | met — approved on delegation by an agent: a person should confirm |
 | Interface conformance of the DUT | met |
-| Every selected check PASS (no FAIL, NOT_HIT, NOT_RUN) | **not met** — FAIL 5 |
+| Every selected check PASS (no FAIL, NOT_HIT, NOT_RUN) | **not met** — FAIL 2, NOT_RUN 1 |
 | Every planned check selected | met |
 | Every rule in a check or declared not verifiable | met |
 | Every run of the run set built and ran | met — 2 runs |
@@ -70,23 +70,23 @@ Every check is merged over these runs: PASS when one run verified it and no run 
 | CHK-002 | assertion | rx_overrun_error is a single-cycle pulse | **PASS** | hits 2, fails 0; hit in 2/2 runs |
 | CHK-003 | assertion | rx_frame_error is a single-cycle pulse | **PASS** | hits 2, fails 0; hit in 2/2 runs |
 | CHK-004 | assertion | tx_busy is high whenever txd is driving a low (frame) level | **PASS** | hits 25984, fails 0; hit in 2/2 runs |
-| CHK-005 | test | RX path: each received frame gives exactly one m_axis transfer under backpressure | **FAIL** | test_chk_005_rx_backpressure, test_regression_random; failed in base.s1, xrand.s1 |
+| CHK-005 | test | RX path: each received frame gives exactly one m_axis transfer under backpressure | **PASS** | test_chk_005_rx_backpressure; verified in base.s1, xrand.s1; stopped early by another check (not counted): test_regression_random (CHK-001 in base.s1, xrand.s1) |
 | CHK-006 | test | rx_busy is high while a reception is in progress and low when idle | **PASS** | test_chk_006_rx_busy; verified in base.s1, xrand.s1 |
-| CHK-007 | test | Overrun: one-cycle rx_overrun_error pulse and the new word is discarded | **FAIL** | test_chk_007_rx_overrun; failed in base.s1, xrand.s1 |
+| CHK-007 | test | Overrun: one-cycle rx_overrun_error pulse and the new word is discarded | **NOT_RUN** | ; stopped early by another check (not counted): test_chk_007_rx_overrun (CHK-001 in base.s1, xrand.s1) |
 | CHK-008 | test | Frame error: one-cycle rx_frame_error pulse and the received word is discarded | **FAIL** | test_chk_008_rx_frame_error; failed in base.s1, xrand.s1 |
 | CHK-009 | test | TX path: words are accepted only on s_axis handshakes and sent once each, in order | **PASS** | test_chk_009_tx_handshake_order; verified in base.s1, xrand.s1 |
 | CHK-010 | test | Prescale sets the data rate: bit period is 8*prescale clock cycles | **PASS** | test_chk_010_prescale_rate; verified in base.s1, xrand.s1 |
-| CHK-011 | test | tx_busy is high while a transmission is in progress and low when idle | **FAIL** | test_chk_011_tx_busy, test_regression_random; failed in base.s1, xrand.s1 |
+| CHK-011 | test | tx_busy is high while a transmission is in progress and low when idle | **PASS** | test_chk_011_tx_busy; verified in base.s1, xrand.s1; stopped early by another check (not counted): test_regression_random (CHK-001 in base.s1, xrand.s1) |
 
 ## Requirement traceability (RTM)
 
 | Rule | Spec ref | Statement | Checks | Mutation | Status |
 |---|---|---|---|---|---|
-| UA-T1.3-01 |  | The prescale input must be set to Fclk / (baud * 8) to determine the data rate. | CHK-005:FAIL, CHK-009:PASS, CHK-010:PASS | 100.0 % (10/10) | **FAILED** |
-| UA-T1.3-04 |  | The destination must not accept data unless tready is high. | CHK-005:FAIL, CHK-009:PASS | 100.0 % (5/5) | **FAILED** |
-| UA-T1.3-05 |  | Data is transferred from source to destination only when both tvalid and tready are high; otherwise the bus is stalled and no transfer occurs. | CHK-001:FAIL, CHK-005:FAIL, CHK-007:FAIL, CHK-009:PASS | 100.0 % (10/10) | **FAILED** |
-| UA-T1.3-06 |  | Both the transmitter and receiver interfaces drive busy high while an operation is taking place. | CHK-004:PASS, CHK-006:PASS, CHK-011:FAIL | 100.0 % (8/8) | **FAILED** |
-| UA-T1.3-07 |  | The receiver emits a single-cycle pulse on overrun_error and discards the newly received word. | CHK-001:FAIL, CHK-002:PASS, CHK-007:FAIL | 100.0 % (5/5) | **FAILED** |
+| UA-T1.3-01 |  | The prescale input must be set to Fclk / (baud * 8) to determine the data rate. | CHK-005:PASS, CHK-009:PASS, CHK-010:PASS | 100.0 % (10/10) | **VERIFIED** |
+| UA-T1.3-04 |  | The destination must not accept data unless tready is high. | CHK-005:PASS, CHK-009:PASS | 100.0 % (5/5) | **VERIFIED** |
+| UA-T1.3-05 |  | Data is transferred from source to destination only when both tvalid and tready are high; otherwise the bus is stalled and no transfer occurs. | CHK-001:FAIL, CHK-005:PASS, CHK-007:NOT_RUN, CHK-009:PASS | 100.0 % (10/10) | **FAILED** |
+| UA-T1.3-06 |  | Both the transmitter and receiver interfaces drive busy high while an operation is taking place. | CHK-004:PASS, CHK-006:PASS, CHK-011:PASS | 100.0 % (8/8) | **VERIFIED** |
+| UA-T1.3-07 |  | The receiver emits a single-cycle pulse on overrun_error and discards the newly received word. | CHK-001:FAIL, CHK-002:PASS, CHK-007:NOT_RUN | 100.0 % (5/5) | **FAILED** |
 | UA-T1.3-08 |  | The receiver emits a single-cycle pulse on frame_error and discards the received word. | CHK-003:PASS, CHK-008:FAIL | 100.0 % (3/3) | **FAILED** |
 
 ## Mutants

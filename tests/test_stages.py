@@ -236,6 +236,33 @@ class SimIntegrationTest(Workspace):
         self.assertEqual(gen_tests.infrastructure_errors({"tests": [lib]}), [])   # helper fault: not the test's
         self.assertEqual(len(gen_tests.library_errors({"tests": [lib]})), 1)
 
+    def test_parse_results_stopped_by_design_assertion(self):
+        """An assertion of the RTL ends the simulation with $stop: the final block that prints the counters
+        never runs, and cocotb fails the remaining tests without a message (seen on c_rr_arb_tree, RR3)."""
+        out = self.tmp / "out_stop"
+        out.mkdir()
+        (out / "results.xml").write_text(
+            '<testsuites><testsuite><testcase name="test_chk_005_a" classname="t"><failure message="x"/></testcase>'
+            '<testcase name="test_chk_006_b" classname="t"><failure/></testcase></testsuite></testsuites>',
+            encoding="utf-8")
+        (out / "sim.log").write_text(
+            "0.00ns INFO cocotb.regression running t.test_chk_005_a (1/2)\nTraceback (most recent call last):\n"
+            "AssertionError: CHK-003: gnt_o=0 without handshake, got 4\n"
+            "NNC_FAIL CHK-003 @1400000\n"
+            "[1400000] %Error: cc_rr_arb_tree.sv:281: Assertion failed in top.u_dut.gen_arbiter.gnt0: [ASSERT FAILED]\n"
+            "%Error: /root/run/rtl/cc_rr_arb_tree.sv:281: Verilog $stop\nNNC_MAKE_RC=2\n", encoding="utf-8")
+        r = sim.parse_results(out, ["cc_rr_arb_tree.sv"])
+        self.assertEqual(r["stopped"], {"file": "cc_rr_arb_tree.sv", "line": 281, "assertion": "top.u_dut.gen_arbiter.gnt0"})
+        self.assertEqual(r["build_errors"], [])                          # a $stop is not a build error
+        self.assertEqual(r["tests"][1]["exception"], "SimulationStopped")
+        self.assertIn("gen_arbiter.gnt0", r["tests"][1]["message"])
+        self.assertEqual(r["assertions"]["CHK-003"]["fails"], 1)          # failed, not "never hit"
+        self.assertTrue(r["assertions"]["CHK-003"]["counters_lost"])
+        self.assertEqual(gen_tests.infrastructure_errors(r), [])          # not a fault of the test code
+        contract = {"checks": [{"id": "CHK-003", "kind": "assertion", "rules": ["R1"]}]}
+        self.assertEqual(report.check_status(dict(r, status="ran"), contract)["CHK-003"]["status"], "FAIL")
+        self.assertIsNone(sim.stop_of("all tests ran\n"))
+
     def test_mutation_candidates(self):
         cands = mutate.candidates([self.rtl])
         ops = {c.operator for c in cands}
@@ -310,6 +337,54 @@ class ReportTest(unittest.TestCase):
                       not_verifiable={"CHK-004": "needs another build"})
         self.assertEqual(report.check_status(passed, contract, {"test_errors": ["CHK-004"]})["CHK-004"]["status"],
                          "NOT_VERIFIABLE")                              # a passing test is not a proof here
+
+    def test_mutation_runs_text(self):
+        t = report._mutation_runs_text
+        self.assertIn("used the primary run base.s1", t({"runs_used": ["base.s1"]}, "base.s1"))
+        self.assertIn("used the primary run base.s1", t(None, "base.s1"))
+        self.assertIn("(FairArb_0.s1, base.s1)", t({"runs_used": ["FairArb_0.s1", "base.s1"]}, "base.s1"))
+
+    def test_failure_blame(self):
+        f = report.failure_checks
+        self.assertEqual(f("CHK-003: product 6 got 7"), {"CHK-003"})
+        self.assertEqual(f("CHK-003: CHK-001/CHK-002 monitor clean got ['CHK-001: wait high got 0', 'CHK-001: x']"),
+                         {"CHK-001"})
+        self.assertIsNone(f("Timeout after 100 cycles"))
+        self.assertIsNone(f(None))
+        self.assertIsNone(f("see CHK-003 below"))                       # no "CHK-nnn:" form: not a blame
+
+    def test_failure_attributed_to_blamed_check(self):
+        """A test that stops on an embedded monitor of another check does not fail its own checks."""
+        contract = {"checks": [{"id": "CHK-001", "kind": "test", "rules": ["R1"]},
+                               {"id": "CHK-003", "kind": "test", "rules": ["R3"]},
+                               {"id": "CHK-008", "kind": "test", "rules": ["R8"]}]}
+        msg = "CHK-003: CHK-001 monitor clean got ['CHK-001: wait=1 after busy got 0']"
+        tests = [{"name": "test_chk_003_mul", "status": "pass"},
+                 {"name": "test_cov_101_hold", "status": "fail", "exception": "AssertionError", "message": msg},
+                 {"name": "test_cov_102_only", "status": "fail", "exception": "AssertionError", "message": msg},
+                 {"name": "test_timeout", "status": "fail", "exception": "SimTimeoutError", "message": "timed out"}]
+        tmap = {"test_chk_003_mul": ["CHK-003"], "test_cov_101_hold": ["CHK-003", "CHK-008"],
+                "test_cov_102_only": ["CHK-008"], "test_timeout": []}
+        st = report.check_status({"status": "ran", "assertions": {}, "tests": tests}, contract, tmap)
+        self.assertEqual(st["CHK-003"]["status"], "PASS")               # its own test passed; the others stopped
+        self.assertEqual([s["test"] for s in st["CHK-003"]["stopped"]], ["test_cov_101_hold"])
+        self.assertEqual(st["CHK-008"]["status"], "NOT_RUN")            # every test of it stopped early
+        self.assertEqual(st["CHK-001"]["status"], "FAIL")               # blamed, though no docstring names it
+        self.assertEqual(sorted(st["CHK-001"]["tests"]), ["test_cov_101_hold", "test_cov_102_only"])
+        # a run set: the merged message carries a prefix; the runs where the test passed still verify its check
+        rs = {"status": "ran", "assertions": {}, "run_set": {"runs": [{"label": "a", "status": "ran"},
+                                                                     {"label": "b", "status": "ran"}]},
+              "tests": [{"name": "test_chk_008_rr", "status": "fail", "exception": "AssertionError",
+                         "message": "[failed in b] CHK-004: input 4 still not granted", "runs": {"a": "pass", "b": "fail"},
+                         "failed_in": ["b"]}]}
+        c8 = {"checks": [{"id": "CHK-008", "kind": "test", "rules": ["R"]}]}
+        st8 = report.check_status(rs, c8, {"test_chk_008_rr": ["CHK-008"]})["CHK-008"]
+        self.assertEqual(st8["status"], "PASS")
+        self.assertEqual(st8["verified_in"], ["a"])
+        self.assertEqual(st8["stopped"], [{"test": "test_chk_008_rr", "by": ["CHK-004"], "in": ["b"]}])
+        tmap["test_timeout"] = ["CHK-003"]                              # a message without a check fails them all
+        st = report.check_status({"status": "ran", "assertions": {}, "tests": tests}, contract, tmap)
+        self.assertEqual(st["CHK-003"]["status"], "FAIL")
 
 
 class ReviewApplyTest(unittest.TestCase):

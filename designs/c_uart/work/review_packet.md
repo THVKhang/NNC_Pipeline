@@ -4,8 +4,8 @@ This packet is for the person who decides gate **G4 (sign-off)**: *is this desig
 
 ## 1. Summary
 
-- **Requirements (rules):** 6 — FAILED 6
-- **Checks:** 11 — FAIL 5, PASS 6
+- **Requirements (rules):** 6 — FAILED 3, VERIFIED 3
+- **Checks:** 11 — FAIL 2, NOT_RUN 1, PASS 8
 - **Tests:** {'fail': 3, 'pass': 5}
 - **Simulated configurations:** 2 runs in 2 configurations (base, xrand); see `run_set.json` and the *Run set* table of the report
 - **Code coverage:** line 97.6 %, block 97.6 %, expression 88.9 %, toggle 67.6 %, functional 90.0 %
@@ -21,7 +21,7 @@ These gates were approved by an AI agent on delegation, not by a qualified perso
 
 ## 3. Failures and what they mean
 
-Checks not passing: CHK-001, CHK-005, CHK-007, CHK-008, CHK-011. The triage agent read the specification, the RTL, the tests and the logs, and gives the most likely cause. It changes nothing; you decide.
+Checks not passing: CHK-001, CHK-007, CHK-008. The triage agent read the specification, the RTL, the tests and the logs, and gives the most likely cause. It changes nothing; you decide.
 
 ### test_chk_007_rx_overrun — CHK-001 (Python sink checker): "m_axis stalled with tvalid=1 tdata=0x3c after tready=0 got tvalid=1 tdata=0xc3 at edge 322" (sim.log:…
 

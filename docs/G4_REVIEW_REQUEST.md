@@ -33,7 +33,7 @@
 | sync_fifo | [packet](../designs/sync_fifo/work/review_packet.md) | all pass; 1 checker fix | Is the checker fix (software reset clears the scoreboard in the same cycle) correct? |
 | axi2apb_bridge | [packet](../designs/axi2apb_bridge/work/review_packet.md) | all pass after a one-line RTL fix (`m_axi2apb_wr_seq.sv:344`) | Is the RTL fix right? Is round-robin arbitration the intended reading? Of the 4 surviving mutants, formal proves 2 equivalent (M09, M14). For M13 and M21 it finds a difference: a WRAP burst that starts at an address not aligned to its size is rejected with SLVERR by the RTL and accepted by the mutant. No test drives such a burst. Should the verification cover this defensive rejection (AB-1.1-03)? |
 | async_apb_bridge | [packet](../designs/async_apb_bridge/work/review_packet.md) | 35/35 checks pass in 12 configurations; 1 test fix | Is the `Completer.close` fix sound? Are 3 rules below 85 % mutation (AB2-1.3-xx) acceptable? |
-| async_gray_fifo | [packet](../designs/async_gray_fifo/work/review_packet.md) | 9 checks fail, model-on runs only; triage C | See below |
+| async_gray_fifo | [packet](../designs/async_gray_fifo/work/review_packet.md) | 3 checks fail (CHK-003, CHK-013, CHK-032), model-on runs only; triage C. Tests stopped by those checks' monitors are listed under their own checks as stopped early (EVALUATION §23) | See below |
 | ahb2axi_bridge | [packet](../designs/ahb2axi_bridge/work/review_packet.md) and [findings](../designs/ahb2axi_bridge/fix_candidate/README.md) | 1/21 tests on the delivered RTL; 9 formal counterexamples, all judged RTL faults | See below |
 
 ### async_gray_fifo: a specification question

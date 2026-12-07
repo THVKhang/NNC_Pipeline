@@ -1,0 +1,488 @@
+{
+ "source": {
+  "file": "c_rr_arb_tree_Design_Specification.md",
+  "sha256": "cd293a16a6dd2fbe02365a6cd17f456b083dc10a56582511a95ebaa9a046ee9d",
+  "index_version": 1
+ },
+ "extraction": {
+  "prompt_version": "extract-v2",
+  "model": "sonnet",
+  "budget_tokens": 3500,
+  "tag": "RR",
+  "sections": "all",
+  "skip": [],
+  "batches": 1,
+  "date": "2026-12-07T12:56:17+00:00",
+  "usage": {
+   "calls": 1,
+   "cached": 0,
+   "cost_usd": 0.0617,
+   "input_tokens": 2,
+   "output_tokens": 3597,
+   "cache_creation_input_tokens": 6302,
+   "cache_read_input_tokens": 0
+  },
+  "errors": []
+ },
+ "coverage": {
+  "sentences": 59,
+  "normative_sentences": 5,
+  "normative_cited": 3,
+  "normative_skipped": 2,
+  "uncovered_after_first_pass": 0,
+  "uncovered": [],
+  "invalid_ids": []
+ },
+ "rules": [
+  {
+   "id": "RR-T1.1-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.1",
+   "section_title": "Description",
+   "page": 9,
+   "quote": "The cc_rr_arb_tree employs non-starving round robin-arbitration - i.e., the priorities rotate each cycle.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.1:s1"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "req_i",
+    "gnt_o"
+   ],
+   "condition": "",
+   "statement": "The arbiter must use non-starving round-robin arbitration, so that input priorities rotate each cycle.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.2-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.2",
+   "section_title": "Fair vs. unfair Arbitration",
+   "page": 14,
+   "quote": "This module has an internal state rr_q which defines the highest priority input. (When ExtPrio is 1'b1 this state is provided from the outside.) The arbitration tree will choose the input with the same index as currently defined by the state if it has an active request.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s2",
+    "T1.2:s3"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "req_i",
+    "idx_o",
+    "gnt_o"
+   ],
+   "condition": "The input whose index equals the current priority state rr_q has an active request",
+   "statement": "The arbiter must select the input whose index equals the current priority state rr_q when that input's req_i bit is active.",
+   "check": "assertion"
+  },
+  {
+   "id": "RR-T1.2-02",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.2",
+   "section_title": "Fair vs. unfair Arbitration",
+   "page": 14,
+   "quote": "(When ExtPrio is 1'b1 this state is provided from the outside.) The arbitration tree will choose the input with the same index as currently defined by the state if it has an active request. The ExtPrio option allows to override the internal round robin counter via the rr_i signal.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s3",
+    "T1.3.4:s1"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "rr_i",
+    "req_i",
+    "idx_o"
+   ],
+   "condition": "ExtPrio is 1'b1",
+   "statement": "When ExtPrio is 1'b1, the highest-priority index must come from rr_i instead of the internal round-robin counter.",
+   "check": "assertion"
+  },
+  {
+   "id": "RR-T1.2-03",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.2",
+   "section_title": "Fair vs. unfair Arbitration",
+   "page": 14,
+   "quote": "Otherwise a *random* other active input is selected.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s4"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "req_i",
+    "idx_o"
+   ],
+   "condition": "The highest-priority input has no active request and some other input has an active request",
+   "statement": "When the highest-priority input does not request, the arbiter must select one of the other inputs with an active req_i.",
+   "check": "assertion"
+  },
+  {
+   "id": "RR-T1.2-04",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.2",
+   "section_title": "Fair vs. unfair Arbitration",
+   "page": 14,
+   "quote": "The parameter FairArb is used to distinguish between two methods of calculating the next state. 1'b0: The next state is calculated by advancing the current state by one.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s5",
+    "T1.2:s6"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [],
+   "condition": "FairArb is 1'b0",
+   "statement": "When FairArb is 1'b0, the next priority state must be the current state advanced by one.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.2-05",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.2",
+   "section_title": "Fair vs. unfair Arbitration",
+   "page": 23,
+   "quote": "1'b1: The next state jumps to the next unserved request with higher index. The trailing zero count defines the input index with the next highest priority after the current one is served.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s9",
+    "T1.2:s12"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "req_i"
+   ],
+   "condition": "FairArb is 1'b1 and a request with a higher index than the current one is outstanding",
+   "statement": "When FairArb is 1'b1, the next priority state must jump to the next unserved active request with a higher index than the request just served.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.2-06",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.2",
+   "section_title": "Fair vs. unfair Arbitration",
+   "page": 23,
+   "quote": "When the upper is empty the lower cc_lzc provides the wrapped index if there are outstanding requests with lower or same priority.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.2:s13"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "req_i"
+   ],
+   "condition": "FairArb is 1'b1, there are no outstanding higher-index requests and there are outstanding requests with lower or same priority",
+   "statement": "When FairArb is 1'b1 and no higher-index request is pending, the next priority state must wrap to the outstanding request with lower or same priority.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.3.3-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.3.3",
+   "section_title": "parameter type data_t = logic [DataWidth-1:0]",
+   "page": 53,
+   "quote": "Data type of the payload, can be overwritten with custom type.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.3.3:s1"
+   ],
+   "strength": "MAY",
+   "actor": "system",
+   "signals": [
+    "data_i",
+    "data_o"
+   ],
+   "condition": "",
+   "statement": "The payload type data_t may be overwritten with a custom type.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.3.4-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.3.4",
+   "section_title": "parameter bit ExtPrio = 1'b0",
+   "page": 57,
+   "quote": "This can be useful in case multiple arbiters need to have rotating priorities that are operating in lock-step.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.3.4:s2"
+   ],
+   "strength": "MAY",
+   "actor": "system",
+   "signals": [
+    "rr_i"
+   ],
+   "condition": "ExtPrio is 1'b1",
+   "statement": "Several arbiters with rotating priorities that work in lock-step may share a common external priority through rr_i.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.3.4-02",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.3.4",
+   "section_title": "parameter bit ExtPrio = 1'b0",
+   "page": 57,
+   "quote": "If static priority arbitration is needed, just connect rr_i to '0.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.3.4:s3"
+   ],
+   "strength": "MAY",
+   "actor": "system",
+   "signals": [
+    "rr_i"
+   ],
+   "condition": "ExtPrio is 1'b1 and static priority arbitration is needed",
+   "statement": "For static priority arbitration, rr_i may be tied to '0.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.3.5-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.3.5",
+   "section_title": "parameter bit AxiVldRdy = 1'b0",
+   "page": 66,
+   "quote": "If AxiVldRdy is set, the req/gnt signals are compliant with the AXI style vld/rdy handshake. Namely, upstream vld (req) must not depend on rdy (gnt), as it can be deasserted again even though vld is asserted.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.3.5:s1",
+    "T1.3.5:s2"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "source",
+   "signals": [
+    "req_i",
+    "gnt_o"
+   ],
+   "condition": "AxiVldRdy is 1'b1",
+   "statement": "When AxiVldRdy is 1'b1, the upstream req_i (vld) must not depend on gnt_o (rdy).",
+   "check": "none"
+  },
+  {
+   "id": "RR-T1.3.5-02",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.3.5",
+   "section_title": "parameter bit AxiVldRdy = 1'b0",
+   "page": 66,
+   "quote": "Namely, upstream vld (req) must not depend on rdy (gnt), as it can be deasserted again even though vld is asserted.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.3.5:s2"
+   ],
+   "strength": "MAY",
+   "actor": "interconnect",
+   "signals": [
+    "gnt_o",
+    "req_i"
+   ],
+   "condition": "AxiVldRdy is 1'b1",
+   "statement": "When AxiVldRdy is 1'b1, gnt_o may deassert again while the corresponding req_i is still asserted.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.3.6-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.3.6",
+   "section_title": "parameter bit LockIn = 1'b0",
+   "page": 75,
+   "quote": "The LockIn option prevents the arbiter from changing the arbitration decision when the arbiter is disabled. I.e., the index of the first request that wins the arbitration will be locked in case the destination is not able to grant the request in the same cycle.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.3.6:s1",
+    "T1.3.6:s2"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "req_o",
+    "gnt_i",
+    "idx_o"
+   ],
+   "condition": "LockIn is 1'b1 and req_o is asserted while gnt_i is low",
+   "statement": "When LockIn is 1'b1, the arbiter must keep idx_o locked to the winning request until gnt_i grants it.",
+   "check": "assertion"
+  },
+  {
+   "id": "RR-T1.3.7-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.3.7",
+   "section_title": "parameter bit FairArb = 1'b1",
+   "page": 84,
+   "quote": "When set, ensures that throughput gets distributed evenly between all inputs.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.3.7:s1"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "req_i",
+    "gnt_o"
+   ],
+   "condition": "FairArb is 1'b1",
+   "statement": "When FairArb is 1'b1, the arbiter must distribute throughput evenly among all active inputs, even when not all inputs request.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.3.8-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.3.8",
+   "section_title": "localparam int unsigned IdxWidth = (NumIn > 32'd1) ? unsigned'($clog2(NumIn)) : 32'd1",
+   "page": 90,
+   "quote": "Dependent parameter, do not overwrite.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.3.8:s1"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "system",
+   "signals": [],
+   "condition": "",
+   "statement": "The dependent parameter IdxWidth must not be overwritten.",
+   "check": "none"
+  },
+  {
+   "id": "RR-T1.3.9-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.3.9",
+   "section_title": "localparam type idx_t = logic [IdxWidth-1:0]",
+   "page": 95,
+   "quote": "Dependent parameter, do not overwrite.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.3.9:s1"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "system",
+   "signals": [],
+   "condition": "",
+   "statement": "The dependent type idx_t must not be overwritten.",
+   "check": "none"
+  },
+  {
+   "id": "RR-T1.4.1-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.4.1",
+   "section_title": "input logic clk_i",
+   "page": 103,
+   "quote": "Clock, positive edge triggered.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.4.1:s1"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "clk_i"
+   ],
+   "condition": "",
+   "statement": "The arbiter's sequential logic must be triggered on the positive edge of clk_i.",
+   "check": "assertion"
+  },
+  {
+   "id": "RR-T1.4.2-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.4.2",
+   "section_title": "input logic rst_ni",
+   "page": 107,
+   "quote": "Asynchronous reset active low.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.4.2:s1"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "rst_ni"
+   ],
+   "condition": "rst_ni is low",
+   "statement": "The arbiter must reset its state asynchronously when rst_ni is low.",
+   "check": "assertion"
+  },
+  {
+   "id": "RR-T1.4.3-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.4.3",
+   "section_title": "input logic clr_i",
+   "page": 111,
+   "quote": "Synchronous clear active high.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.4.3:s1"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "clr_i",
+    "clk_i"
+   ],
+   "condition": "clr_i is high",
+   "statement": "The arbiter must clear its state synchronously on the clk_i edge when clr_i is high.",
+   "check": "assertion"
+  },
+  {
+   "id": "RR-T1.4.4-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.4.4",
+   "section_title": "input idx_t rr_i",
+   "page": 115,
+   "quote": "Only used if ExtPrio is 1'b1.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.4.4:s2"
+   ],
+   "strength": "MUST_NOT",
+   "actor": "interconnect",
+   "signals": [
+    "rr_i"
+   ],
+   "condition": "ExtPrio is 1'b0",
+   "statement": "When ExtPrio is 1'b0, rr_i must not affect the arbitration result.",
+   "check": "scenario"
+  },
+  {
+   "id": "RR-T1.4.7-01",
+   "doc": "c_rr_arb_tree_Design_Specification.md",
+   "section": "T1.4.7",
+   "section_title": "input data_t [NumIn-1:0] data_i",
+   "page": 127,
+   "quote": "Input data for arbitration. Output data. Index from which input the data came from.",
+   "spec_refs": [],
+   "sentences": [
+    "T1.4.7:s1",
+    "T1.4.10:s1",
+    "T1.4.11:s1"
+   ],
+   "strength": "MUST",
+   "actor": "interconnect",
+   "signals": [
+    "data_o",
+    "data_i",
+    "idx_o",
+    "req_o"
+   ],
+   "condition": "req_o is asserted",
+   "statement": "While req_o is asserted, data_o must equal data_i[idx_o], with idx_o naming the input the data came from.",
+   "check": "assertion"
+  }
+ ],
+ "skipped": [
+  {
+   "sentence": "T1:s1",
+   "reason": "descriptive",
+   "text": "From the module table of the README: Round-robin arbiter for req/gnt and vld/rdy interfaces with optional priority"
+  },
+  {
+   "sentence": "T1.2:s19",
+   "reason": "descriptive",
+   "text": "This implies that in this module the input to output path is always longer than the input to register path."
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Verification report — async_apb_bridge
 
-Generated 2026-11-25T09:42:10+00:00 by NNC Pipeline.
+Generated 2026-12-07T13:20:51+00:00 by NNC Pipeline.
 
 ## Summary
 
@@ -398,4 +398,4 @@ Every check is merged over these runs: PASS when one run verified it and no run 
 - Domain crossings were checked structurally (synchronizer structure, `nnc cdc`); gray coding and handshake protocols are not proven by that check.
 - Sign-off STA, place and route and DFT are outside this flow (docs/SIGNOFF_SCOPE.md); `nnc rtl-check` gives a synthesis estimate of area and the longest combinational path.
 - Rules marked NOT_VERIFIED_BY_SIM carry the contract's reason (static, structural, not observable...).
-- Only the configurations of the run set above were simulated; code coverage is merged over its runs, mutation testing used the primary run apb4.s1.
+- Only the configurations of the run set above were simulated; code coverage is merged over its runs, each mutant ran in a run that executes its line (apb4.s1, apb5.s1, syn.s1).

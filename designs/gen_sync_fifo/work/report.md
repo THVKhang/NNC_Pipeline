@@ -1,13 +1,13 @@
 # Verification report — gen_sync_fifo
 
-Generated 2026-11-25T09:42:14+00:00 by NNC Pipeline.
+Generated 2026-12-07T13:22:27+00:00 by NNC Pipeline.
 
 ## Summary
 
 | Item | Result |
 |---|---|
-| Rules | 272 — {'FAILED': 4, 'NOT_VERIFIED_BY_SIM': 98, 'VERIFIED': 170} |
-| Checks | 25 — {'FAIL': 1, 'PASS': 24} |
+| Rules | 272 — {'NOT_PROVEN': 2, 'NOT_VERIFIED_BY_SIM': 98, 'PARTIAL': 2, 'VERIFIED': 170} |
+| Checks | 25 — {'NOT_RUN': 1, 'PASS': 24} |
 | Tests | {'fail': 1, 'pass': 24} |
 | Run set | 2 runs in 2 configurations (base, xrand); primary base.s1 |
 | Integration | OK |
@@ -29,7 +29,7 @@ Generated 2026-11-25T09:42:14+00:00 by NNC Pipeline.
 |---|---|
 | Gates G1-G3 approved | **not met** — approved on delegation by an agent: a person should confirm |
 | Interface conformance of the DUT | met |
-| Every selected check PASS (no FAIL, NOT_HIT, NOT_RUN) | **not met** — FAIL 1 |
+| Every selected check PASS (no FAIL, NOT_HIT, NOT_RUN) | **not met** — NOT_RUN 1 |
 | Every planned check selected | met |
 | Every rule in a check or declared not verifiable | met |
 | Every run of the run set built and ran | met — 2 runs |
@@ -85,7 +85,7 @@ Every check is merged over these runs: PASS when one run verified it and no run 
 | CHK-021 | test | Hardware reset values, asynchronous assertion, release and clearing of pulses | **PASS** | test_chk_021_hw_reset; verified in base.s1, xrand.s1 |
 | CHK-022 | test | Software reset sequence with low levels of 1, 3 and 10 cycles and traffic | **PASS** | test_chk_022_sw_reset_sequence/ratio=0, test_chk_022_sw_reset_sequence/ratio=1, test_chk_022_sw_reset_sequence/ratio=2; verified in base.s1, xrand.s1 |
 | CHK-023 | test | Hardware reset has priority at every step of the software reset sequence | **PASS** | test_chk_023_hw_reset_priority; verified in base.s1, xrand.s1 |
-| CHK-024 | test | Software reset while full, and a new request during the sequence | **FAIL** | test_chk_024_sw_reset_full_and_rerequest; failed in base.s1, xrand.s1 |
+| CHK-024 | test | Software reset while full, and a new request during the sequence | **NOT_RUN** | ; stopped early by another check (not counted): test_chk_024_sw_reset_full_and_rerequest (CHK-008 in base.s1, xrand.s1) |
 | CHK-025 | test | Threshold flags (WF-005) and threshold sweep including values above DEPTH | **PASS** | test_chk_025_thresholds; verified in base.s1, xrand.s1 |
 
 ## Requirement traceability (RTM)
@@ -157,8 +157,8 @@ Every check is merged over these runs: PASS when one run verified it and no run 
 | SF-3-44 | REQ-SRST-006 | o_sw_rst_busy shall be a flip-flop output, 1 from the cycle after the write FSM takes the request until the cycle the write FSM is back in RUN. | CHK-008:PASS, CHK-022:PASS | 100.0 % (16/16) | **VERIFIED** |
 | SF-3-45 | REQ-SRST-006 | The FIFO is ready for writes when o_sw_rst_busy is 0 and i_rst_n_sw is 1. | CHK-010:PASS, CHK-022:PASS | — | **VERIFIED** |
 | SF-3-46 | REQ-SRST-007 | A hardware reset shall have priority over a software reset and bring both FSMs to RUN. | CHK-023:PASS | 100.0 % (4/4) | **VERIFIED** |
-| SF-3-47 | REQ-SRST-008 | The request shall be served as a new sequence when the write FSM is back in RUN. | CHK-024:FAIL | 100.0 % (3/3) | **FAILED** |
-| SF-3-48 | REQ-SRST-008 | The sequence shall stay in the hold state. | CHK-022:PASS, CHK-024:FAIL | 100.0 % (8/8) | **FAILED** |
+| SF-3-47 | REQ-SRST-008 | The request shall be served as a new sequence when the write FSM is back in RUN. | CHK-024:NOT_RUN | 100.0 % (3/3) | **NOT_PROVEN** |
+| SF-3-48 | REQ-SRST-008 | The sequence shall stay in the hold state. | CHK-022:PASS, CHK-024:NOT_RUN | 100.0 % (8/8) | **PARTIAL** |
 | SF-3-49 | REQ-PARAM-001 | The IP shall accept the parameter values listed in Section 8. | not verified: static_or_structural | — | **NOT_VERIFIED_BY_SIM** |
 | SF-3-50 | REQ-PERF-001 | The IP shall accept one write per write-clock cycle and one read per read-clock cycle. | CHK-018:PASS, CHK-019:PASS | — | **VERIFIED** |
 | SF-3-51 | REQ-PERF-002 | There shall be only initial latency and no gap: every cycle where the other side is not limiting accepts a read or write. | CHK-018:PASS, CHK-019:PASS, CHK-020:PASS | — | **VERIFIED** |
@@ -283,7 +283,7 @@ Every check is merged over these runs: PASS when one run verified it and no run 
 | SF-10.7-07 |  | The FIFO is ready for writes when o_sw_rst_busy is 0 and i_rst_n_sw is 1. | CHK-010:PASS, CHK-022:PASS | — | **VERIFIED** |
 | SF-10.7-08 |  | A one-cycle low pulse on i_rst_n_sw starts the complete software reset sequence. | CHK-022:PASS | 100.0 % (6/6) | **VERIFIED** |
 | SF-10.7-09 |  | A hardware reset clears all FSMs. | CHK-023:PASS | 100.0 % (4/4) | **VERIFIED** |
-| SF-10.7-10 |  | The new low level is served after the write FSM is back in RUN. | CHK-024:FAIL | 100.0 % (1/1) | **FAILED** |
+| SF-10.7-10 |  | The new low level is served after the write FSM is back in RUN. | CHK-024:NOT_RUN | 100.0 % (1/1) | **NOT_PROVEN** |
 | SF-12-01 |  | The write must be dropped and o_overflow must pulse for one cycle. | CHK-011:PASS, CHK-015:PASS | — | **VERIFIED** |
 | SF-12-02 |  | The next request must be handled independently of the rejected write, with no recovery action required. | CHK-013:PASS, CHK-015:PASS | — | **VERIFIED** |
 | SF-12-03 |  | The ERR-001 overflow status must be cleared by reset. | CHK-021:PASS | 100.0 % (1/1) | **VERIFIED** |
@@ -324,7 +324,7 @@ Every check is merged over these runs: PASS when one run verified it and no run 
 | SF-14.2.1-17 |  | The macro samples i_rd_addr every cycle and registers o_rd_data one read-clock cycle after the address. | not verified: not_applicable_to_dut | — | **NOT_VERIFIED_BY_SIM** |
 | SF-15.1-01 |  | Each simulation records its seed. | not verified: not_applicable_to_dut | — | **NOT_VERIFIED_BY_SIM** |
 | SF-15.1-02 |  | The environment drives both clocks from one generator with related edges, including coincident edges, and varies the ratio (equal, 3:2, 2:3, 1:2, 2:1, 3:7, 7:3). | CHK-013:PASS | — | **VERIFIED** |
-| SF-15.1-03 | REQ-SRST-001, REQ-SRST-006, REQ-SRST-007, REQ-SRST-008 | The software reset shall be verified on the RTL by TEST-009 and TEST-010, since prototype tests did not include it. | CHK-022:PASS, CHK-023:PASS, CHK-024:FAIL | — | **FAILED** |
+| SF-15.1-03 | REQ-SRST-001, REQ-SRST-006, REQ-SRST-007, REQ-SRST-008 | The software reset shall be verified on the RTL by TEST-009 and TEST-010, since prototype tests did not include it. | CHK-022:PASS, CHK-023:PASS, CHK-024:NOT_RUN | — | **PARTIAL** |
 | SF-15.2-01 | REQ-RESET-001, REQ-RESET-002, REQ-SRST-007 | All reset values are correct, the FIFO is empty after release, and no operation occurs before release (TEST-001). | CHK-021:PASS | — | **VERIFIED** |
 | SF-15.2-02 | REQ-FUNC-001, REQ-FUNC-002, REQ-FUNC-003, REQ-FUNC-010, REQ-IF-003 | Data is read in order with no loss or duplicate, and o_rd_data is valid whenever o_empty = 0 (TEST-002). | CHK-013:PASS | — | **VERIFIED** |
 | SF-15.2-03 | REQ-FUNC-004, REQ-FUNC-008, REQ-FUNC-010, REQ-PERF-005 | o_full rises in the cycle after the last place is filled, rejected writes give overflow pulses, and nothing is stored (TEST-003). | CHK-015:PASS | — | **VERIFIED** |

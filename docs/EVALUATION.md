@@ -1448,3 +1448,90 @@ c_pcpi_mul (functional coverage 16.1 %, 5/31) with a cost cap:
 - Closure no longer waits until every failure of the baseline is resolved: a failure triage judged not a fault
   of the verification is listed and does not block. A failure judged B (the test is wrong) still blocks, and a
   new failure still stops the loop.
+
+## 22. Left-over work: CI shards, more expression points, CHK-011 (phase 34, 2026-12-07)
+
+**34.1 CI.** The job `formal (uart_lite, wide)` reran every check of one configuration in one runner and was cut
+by the runner at about 60 minutes several times, with no log. `nnc formal-check <ip> --config <c> --shard I/N`
+reruns only the checks of shard I (the sorted check IDs, every N-th one), compared with the recorded result of
+the same checks; the CI matrix runs `wide` as two shards. Locally shard 2/2 took 22.5 minutes and gave SAME.
+
+**34.2 Expression points.** Two more kinds of term are tried by the formal proof of unreachable expression points
+(`nnc sim --unr`, phase 24):
+- a call of a pure function of a package (one input, reads only its locals and parameters, calls nothing): the
+  marker calls it with the package name, `prim_mubi_pkg::mubi4_test_false_loose(..)`, because a module may import
+  only the type;
+- a constant bit select of a packed array of packed elements (`racl_policies_i[3]`): the marker reads a flat copy
+  of the array declared next to it (`wire [$bits(a)-1:0] nnc_exf_a = a`). A computed select is still not tried.
+
+| | expression before | after | newly PROVEN |
+|---|---|---|---|
+| ot_rv_timer | 92.7 % (520/561) | **95.4 %** (520/545) | 16 (15 RACL, 1 `mubi4_test_false_loose`) |
+| ot_gpio | 95.1 % (6600/6938) | **96.0 %** (6600/6874) | 16 per configuration (15 RACL, 1 `mubi4_test_false_loose`) |
+
+Two points of ot_gpio call a function on a field of a struct port (`mubi4_test_true_strict(tl_i[..][..])`):
+Verilator rejects that marker, so they are reported "not tried: Verilator reports an error on the marker", as
+before under another reason. Still not tried: terms that read a loop variable (`slice_idx`, 19 points of
+ot_rv_timer) and terms of struct fields through a computed select.
+
+**34.3 rv_timer CHK-011** (formal time limit). Split by hand into its two halves (an error response when
+`err_req`, none when `noerr_req`), each run alone in a copy outside the repository (depth 32, slang): both halves
+still reach the time limit, at step 20 and 19 of 32, after about 580 s each. The cost is the depth of the design
+(the TL-UL adapter and the register file), not the size of the property; splitting does not help, and the
+approved checker was not changed. CHK-011 stays a timeout, as reported.
+
+## 23. A medium module with real agents, and three faults of the flow (phase 35, 2026-12-07)
+
+`cc_rr_arb_tree` of common_cells (a round-robin arbitration tree; 64 inputs of 32-bit data by default; four
+one-bit options; sub-module `cc_lzc`), run through `nnc run` from the inbox with its README row and its `///`
+documentation comments as the specification, unreviewed, cost cap 30 USD
+([blind_run.md](../designs/c_rr_arb_tree/work/blind_run.md)). The AXI modules of verilog-axi were not chosen: their
+rules would quote Arm's AMBA specification, which cannot be committed.
+
+| | default configuration | 7 configurations |
+|---|---|---|
+| Rules (kept / open questions) | 20 / 5 | same |
+| Checks PASS | 10/10 | 9/10 (CHK-003 fails with `AxiVldRdy` = 1, triage C) |
+| Line / block / expression / toggle / functional | 100 / 100 / 99.5 / 99.7 / 93.3 % | 99.6 / 100 / 95.5 / 97.2 / 93.3 % |
+| Mutation | 63.6 % (7/11) | **83.3 %** (10/12) |
+| Bug benchmark | 6/6 caught | |
+| Agent cost | US$1.58 | + US$1.56 (triage of 3 failures) = US$3.15 |
+
+- The four mutants that survived in the default configuration were all in `generate` branches it never builds
+  (64 is a power of two). The configurations `NumIn` = 1 and 129 and `FairArb` = 0 kill three of them.
+- The three failures in other configurations are explained in [triage.md](../designs/c_rr_arb_tree/work/triage.md):
+  two faults of the generated tests (an off-by-one starvation counter under `LockIn`, stimulus assertions a
+  one-input or a 129-input arbiter cannot meet) and one gap of the documentation (what `gnt_o` is with vld/rdy
+  handshakes and no request). They are left for the reviewer.
+
+Three faults of the flow, fixed with unit tests:
+
+1. **A simulation stopped by an assertion of the RTL.** Two benchmark faults fire an `ASSERT` of
+   `cc_rr_arb_tree` itself; Verilator ends the simulation with `$stop`. The final block that prints the checker
+   counters never ran, so a checker that had failed was recorded as "never hit", and cocotb failed the remaining
+   tests with no message. Now the stop is recorded (`results.json` `stopped`: file, line, assertion of the design),
+   a checker seen failing keeps a lower bound of its failures (`counters_lost`), the remaining tests say they did
+   not run to the end, and the report has a row "Simulation stopped early". The `$stop` is no longer listed as a
+   build error, and the test-repair loop does not treat those tests as faults of the test code.
+2. **Legal values the sweep did not see.** A parameter declared `parameter bit X` can only be 0 or 1, and
+   `ASSERT_INIT(numin_0, NumIn, ..)` says `NumIn` is not 0; the sweep read neither and proposed nothing. A
+   condition inside a negation (`!(LockIn && ExtPrio)`) gives no bound. `nnc params --sweep --limit N`.
+3. **Which check a failed test fails.** Before, a failing test failed every check its name or docstring names. A
+   test that stops on an embedded monitor of another check (`"CHK-003: monitor clean got ['CHK-001: ..']"`) made
+   its own checks FAIL, and the check the monitor named could stay PASS. Now the failure goes to the checks the
+   message names (the ones after `got`, else the leading one, A7's message rule); the test's other checks list it
+   as "stopped early by another check (not counted)", and in a run set the runs where it passed still count. A
+   message that names no check (an exception, a timeout) still fails every check of the test. Also, the report
+   said mutation used only the primary run of a run set, though each mutant runs in a run that executes its line.
+
+Effect of 3 on the committed designs (reports regenerated, no simulation rerun):
+
+| Design | Checks PASS before | after | What changed |
+|---|---|---|---|
+| c_pcpi_mul | 1/9 | 8/9 | 7 checks were FAIL only because their closure tests stopped on the CHK-001 monitor (EVALUATION §21) |
+| async_gray_fifo | 23/32 | 29/32 | 7 checks stopped by the CHK-013 or CHK-032 monitors are PASS in the runs where their tests finished; **CHK-032 PASS → FAIL**: the regression and CHK-029's test found violations of it that were counted against other checks |
+| c_uart | 6/11 | 8/11 | CHK-005 and CHK-011 PASS (the regression stopped on CHK-001); CHK-007 FAIL → NOT_RUN (its only test stopped on CHK-001 in every run) |
+| gen_sync_fifo | 24/25 | 24/25 | CHK-024 FAIL → NOT_RUN (its test stopped on CHK-008) |
+
+The rule makes the report follow the message the test itself wrote; a test whose message names the wrong check
+would mislead it. The failure and the test stay listed under the check, so nothing is hidden from the reviewer.

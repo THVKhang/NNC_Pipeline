@@ -763,14 +763,28 @@ def parse_results(out_dir: Path, rtl_names: list[str], scope=_FROM_DIR, preverif
         t["exception"] = exc or ("AssertionError" if "AssertionError" in blk else None)
         t["traceback"] = tb[-3000:]
         t["checks"] = sorted(set(re.findall(r"CHK-\d{3}", t["name"].upper().replace("TEST_CHK_", "CHK-") + " " + t.get("message", ""))))
+    stopped = stop_of(log)
+    if stopped:
+        # tests cocotb could not run after the simulator stopped: say why instead of an empty failure
+        for t in tests:
+            if t["status"] == "fail" and not t.get("message") and not t.get("exception"):
+                t["exception"] = "SimulationStopped"
+                t["message"] = (f"not run to the end: the simulation stopped ($stop at {stopped['file']}:{stopped['line']}"
+                                + (f", assertion {stopped['assertion']} of the design" if stopped.get("assertion") else "")
+                                + ") before this test finished")
     checks = {}
     for m in re.finditer(r"NNC_CHECK (CHK-\d{3}) hits=(\d+) fails=(\d+)", log):
         checks[m.group(1)] = {"hits": int(m.group(2)), "fails": int(m.group(3))}
-    first_fail = {}
+    first_fail, n_fail = {}, {}
     for m in re.finditer(r"NNC_FAIL (CHK-\d{3}) @(\d+)", log):
         first_fail.setdefault(m.group(1), int(m.group(2)))
+        n_fail[m.group(1)] = n_fail.get(m.group(1), 0) + 1
     for cid, t in first_fail.items():
-        checks.setdefault(cid, {"hits": 0, "fails": 0})["first_fail_time"] = t
+        if cid not in checks:
+            # the counters are printed by a final block, which a stopped simulation never runs: the failures
+            # seen are a lower bound, never "not hit"
+            checks[cid] = {"hits": n_fail[cid], "fails": n_fail[cid], "counters_lost": True}
+        checks[cid]["first_fail_time"] = t
     not_verifiable = {}
     for m in re.finditer(r"NNC_NOT_VERIFIABLE (CHK-\d{3}) ([^\n]*)", log):
         not_verifiable.setdefault(m.group(1), m.group(2).strip()[:300])
@@ -781,8 +795,26 @@ def parse_results(out_dir: Path, rtl_names: list[str], scope=_FROM_DIR, preverif
     built = bool(tests) or "Running tests" in log
     return {"tests": tests, "assertions": checks, "not_verifiable": not_verifiable, "coverage": cov,
             "functional": functional,
-            "make_rc": int(rc.group(1)) if rc else None,
-            "built": built, "build_errors": [l for l in log.splitlines() if l.startswith("%Error")][:30]}
+            "make_rc": int(rc.group(1)) if rc else None, **({"stopped": stopped} if stopped else {}),
+            "built": built, "build_errors": [l for l in log.splitlines() if l.startswith("%Error")
+                                             and not _STOP.search(l) and not _DUT_ASSERT.search(l)][:30]}
+
+
+_STOP = re.compile(r"%Error: (?:\S*/)?([^/\s:]+):(\d+): Verilog \$stop")
+_DUT_ASSERT = re.compile(r"%Error: (?:\S*/)?([^/\s:]+):(\d+): Assertion failed in (\S+?):")
+
+
+def stop_of(log: str) -> dict | None:
+    """Where a $stop ended the simulation (Verilator stops on a failed immediate or concurrent assertion of
+    the RTL), with the failed assertion of the design when the log names it; None when it ran to the end."""
+    m = _STOP.search(log)
+    if not m:
+        return None
+    out = {"file": m.group(1), "line": int(m.group(2))}
+    a = next((a for a in _DUT_ASSERT.finditer(log) if (a.group(1), a.group(2)) == (m.group(1), m.group(2))), None)
+    if a:
+        out["assertion"] = a.group(3)
+    return out
 
 
 def coverage_of(info: Path, dat_path: Path, rtl_names: list[str], functional: dict[str, int],

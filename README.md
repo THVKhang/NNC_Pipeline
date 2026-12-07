@@ -137,14 +137,15 @@ Measurements and history: [EVALUATION.md](docs/EVALUATION.md), [CHANGELOG.md](CH
 | [ahb2axi_bridge](designs/ahb2axi_bridge) | 1/21 | 13/40 | 8 proven / 2 bounded / 1 vacuous / 9 **counterexample** | not run | pending (not signed) |
 | [apb_tlul_bridge](designs/apb_tlul_bridge) | 17/17 | 31/31 | 17 proven | 100.0 % (33/33) | pending (not signed) |
 | [async_apb_bridge](designs/async_apb_bridge) | 28/28 | 35/35 | 15 proven / 3 simulation-only | 91.7 % (11/12) | pending (not signed) |
-| [async_gray_fifo](designs/async_gray_fifo) | 12/20 | 23/32 | 5 proven / 2 bounded / 6 simulation-only | 100.0 % (12/12) | pending (not signed) |
+| [async_gray_fifo](designs/async_gray_fifo) | 12/20 | 29/32 | 5 proven / 2 bounded / 6 simulation-only | 100.0 % (12/12) | pending (not signed) |
 | [axi2apb_bridge](designs/axi2apb_bridge) | 21/21 | 31/31 | 12 proven / 4 bounded / 1 timeout | 88.9 % (32/36); 94.1 % without 2 proven equivalent | pending (not signed) |
 | [axil_regfile](designs/axil_regfile) | 21/21 | 37/37 | 15 proven / 1 bounded / 1 simulation-only | 93.1 % (27/29); 100.0 % without 2 proven equivalent | pending (not signed) |
 | [c_lzc](designs/c_lzc) | 0/2 | 4/5 | not run | 83.3 % (5/6) | blocked (not signed) |
 | [c_pcpi_div](designs/c_pcpi_div) | 7/7 | 9/9 | not run | 100.0 % (12/12) | pending (not signed) |
-| [c_pcpi_mul](designs/c_pcpi_mul) | 10/17 | 1/9 | not run | 91.7 % (11/12) | blocked (not signed) |
+| [c_pcpi_mul](designs/c_pcpi_mul) | 10/17 | 8/9 | not run | 91.7 % (11/12) | blocked (not signed) |
+| [c_rr_arb_tree](designs/c_rr_arb_tree) | 5/7 | 9/10 | not run | 83.3 % (10/12) | blocked (not signed) |
 | [c_trip_counter](designs/c_trip_counter) | 5/5 | 9/10 | not run | 100.0 % (4/4) | blocked (not signed) |
-| [c_uart](designs/c_uart) | 5/8 | 6/11 | not run | 83.3 % (10/12) | pending (not signed) |
+| [c_uart](designs/c_uart) | 5/8 | 8/11 | not run | 83.3 % (10/12) | pending (not signed) |
 | [gen_apb_tlul_bridge](designs/gen_apb_tlul_bridge) | 17/17 | 31/31 | 17 proven | 100.0 % (36/36) | pending (not signed) |
 | [gen_sync_fifo](designs/gen_sync_fifo) | 24/25 | 24/25 | 6 proven / 2 bounded / 1 timeout / 1 simulation-only / 1 **counterexample** | 100.0 % (36/36) | blocked (not signed) |
 | [ot_gpio](designs/ot_gpio) | 28/28 | 38/38 | 10 proven / 1 timeout / 2 simulation-only | 58.3 % (21/36); 77.8 % without 9 proven equivalent | pending (not signed) |

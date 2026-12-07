@@ -1,0 +1,466 @@
+[
+ {
+  "rule": "RR-T1.1-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.1",
+  "sentences": [
+   "T1.1:s1"
+  ],
+  "strength": "MUST",
+  "statement": "The arbiter must use non-starving round-robin arbitration, so that input priorities rotate each cycle.",
+  "checks": [
+   "CHK-004",
+   "CHK-005",
+   "CHK-007"
+  ],
+  "check_status": {
+   "CHK-004": "PASS",
+   "CHK-005": "PASS",
+   "CHK-007": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 10,
+   "killed": 10,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "RR-T1.2-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s2",
+   "T1.2:s3"
+  ],
+  "strength": "MUST",
+  "statement": "The arbiter must select the input whose index equals the current priority state rr_q when that input's req_i bit is active.",
+  "checks": [
+   "CHK-001",
+   "CHK-005",
+   "CHK-006"
+  ],
+  "check_status": {
+   "CHK-001": "PASS",
+   "CHK-005": "PASS",
+   "CHK-006": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 4,
+   "killed": 4,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "RR-T1.2-02",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s3",
+   "T1.3.4:s1"
+  ],
+  "strength": "MUST",
+  "statement": "When ExtPrio is 1'b1, the highest-priority index must come from rr_i instead of the internal round-robin counter.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RR-T1.2-02",
+   "reason": "not_applicable_to_dut",
+   "note": "ExtPrio=0 in this configuration; external priority via rr_i is not enabled."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.2-03",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s4"
+  ],
+  "strength": "MUST",
+  "statement": "When the highest-priority input does not request, the arbiter must select one of the other inputs with an active req_i.",
+  "checks": [
+   "CHK-001",
+   "CHK-003"
+  ],
+  "check_status": {
+   "CHK-001": "PASS",
+   "CHK-003": "FAIL"
+  },
+  "status": "FAILED",
+  "not_verified": null,
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.2-04",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s5",
+   "T1.2:s6"
+  ],
+  "strength": "MUST",
+  "statement": "When FairArb is 1'b0, the next priority state must be the current state advanced by one.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RR-T1.2-04",
+   "reason": "not_applicable_to_dut",
+   "note": "FairArb=1 in this configuration; the FairArb=0 next-state method is not present."
+  },
+  "mutation": {
+   "relevant": 3,
+   "killed": 3,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "RR-T1.2-05",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s9",
+   "T1.2:s12"
+  ],
+  "strength": "MUST",
+  "statement": "When FairArb is 1'b1, the next priority state must jump to the next unserved active request with a higher index than the request just served.",
+  "checks": [
+   "CHK-006"
+  ],
+  "check_status": {
+   "CHK-006": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 6,
+   "killed": 6,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "RR-T1.2-06",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.2",
+  "sentences": [
+   "T1.2:s13"
+  ],
+  "strength": "MUST",
+  "statement": "When FairArb is 1'b1 and no higher-index request is pending, the next priority state must wrap to the outstanding request with lower or same priority.",
+  "checks": [
+   "CHK-006"
+  ],
+  "check_status": {
+   "CHK-006": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 7,
+   "killed": 7,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "RR-T1.3.3-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.3.3",
+  "sentences": [
+   "T1.3.3:s1"
+  ],
+  "strength": "MAY",
+  "statement": "The payload type data_t may be overwritten with a custom type.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RR-T1.3.3-01",
+   "reason": "static_or_structural",
+   "note": "Overriding data_t is a parameter/type choice at elaboration, not a simulation property."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.3.4-02",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.3.4",
+  "sentences": [
+   "T1.3.4:s3"
+  ],
+  "strength": "MAY",
+  "statement": "For static priority arbitration, rr_i may be tied to '0.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RR-T1.3.4-02",
+   "reason": "not_applicable_to_dut",
+   "note": "Static priority via rr_i='0 only applies with ExtPrio=1; ExtPrio=0 here."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.3.5-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.3.5",
+  "sentences": [
+   "T1.3.5:s1",
+   "T1.3.5:s2"
+  ],
+  "strength": "MUST_NOT",
+  "statement": "When AxiVldRdy is 1'b1, the upstream req_i (vld) must not depend on gnt_o (rdy).",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RR-T1.3.5-01",
+   "reason": "not_applicable_to_dut",
+   "note": "AxiVldRdy=0 here; also binds the upstream source, not the DUT."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.3.5-02",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.3.5",
+  "sentences": [
+   "T1.3.5:s2"
+  ],
+  "strength": "MAY",
+  "statement": "When AxiVldRdy is 1'b1, gnt_o may deassert again while the corresponding req_i is still asserted.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RR-T1.3.5-02",
+   "reason": "not_applicable_to_dut",
+   "note": "AxiVldRdy=0 in this configuration."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.3.6-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.3.6",
+  "sentences": [
+   "T1.3.6:s1",
+   "T1.3.6:s2"
+  ],
+  "strength": "MUST",
+  "statement": "When LockIn is 1'b1, the arbiter must keep idx_o locked to the winning request until gnt_i grants it.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RR-T1.3.6-01",
+   "reason": "not_applicable_to_dut",
+   "note": "LockIn=0 in this configuration."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.3.7-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.3.7",
+  "sentences": [
+   "T1.3.7:s1"
+  ],
+  "strength": "MUST",
+  "statement": "When FairArb is 1'b1, the arbiter must distribute throughput evenly among all active inputs, even when not all inputs request.",
+  "checks": [
+   "CHK-004",
+   "CHK-007"
+  ],
+  "check_status": {
+   "CHK-004": "PASS",
+   "CHK-007": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": {
+   "relevant": 7,
+   "killed": 7,
+   "survived": [],
+   "claimed_equivalent": [],
+   "score": 100.0,
+   "meets_threshold": true
+  }
+ },
+ {
+  "rule": "RR-T1.3.8-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.3.8",
+  "sentences": [
+   "T1.3.8:s1"
+  ],
+  "strength": "MUST_NOT",
+  "statement": "The dependent parameter IdxWidth must not be overwritten.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RR-T1.3.8-01",
+   "reason": "static_or_structural",
+   "note": "Dependent parameter IdxWidth must not be overridden; elaboration/lint concern."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.3.9-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.3.9",
+  "sentences": [
+   "T1.3.9:s1"
+  ],
+  "strength": "MUST_NOT",
+  "statement": "The dependent type idx_t must not be overwritten.",
+  "checks": [],
+  "check_status": {},
+  "status": "NOT_VERIFIED_BY_SIM",
+  "not_verified": {
+   "rule": "RR-T1.3.9-01",
+   "reason": "static_or_structural",
+   "note": "Dependent type idx_t must not be overridden; elaboration/lint concern."
+  },
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.4.1-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.4.1",
+  "sentences": [
+   "T1.4.1:s1"
+  ],
+  "strength": "MUST",
+  "statement": "The arbiter's sequential logic must be triggered on the positive edge of clk_i.",
+  "checks": [
+   "CHK-005"
+  ],
+  "check_status": {
+   "CHK-005": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.4.2-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.4.2",
+  "sentences": [
+   "T1.4.2:s1"
+  ],
+  "strength": "MUST",
+  "statement": "The arbiter must reset its state asynchronously when rst_ni is low.",
+  "checks": [
+   "CHK-009"
+  ],
+  "check_status": {
+   "CHK-009": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.4.3-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.4.3",
+  "sentences": [
+   "T1.4.3:s1"
+  ],
+  "strength": "MUST",
+  "statement": "The arbiter must clear its state synchronously on the clk_i edge when clr_i is high.",
+  "checks": [
+   "CHK-010"
+  ],
+  "check_status": {
+   "CHK-010": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.4.4-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.4.4",
+  "sentences": [
+   "T1.4.4:s2"
+  ],
+  "strength": "MUST_NOT",
+  "statement": "When ExtPrio is 1'b0, rr_i must not affect the arbitration result.",
+  "checks": [
+   "CHK-008"
+  ],
+  "check_status": {
+   "CHK-008": "PASS"
+  },
+  "status": "VERIFIED",
+  "not_verified": null,
+  "mutation": null
+ },
+ {
+  "rule": "RR-T1.4.7-01",
+  "spec_refs": [],
+  "doc": "c_rr_arb_tree_Design_Specification.md",
+  "section": "T1.4.7",
+  "sentences": [
+   "T1.4.7:s1",
+   "T1.4.10:s1",
+   "T1.4.11:s1"
+  ],
+  "strength": "MUST",
+  "statement": "While req_o is asserted, data_o must equal data_i[idx_o], with idx_o naming the input the data came from.",
+  "checks": [
+   "CHK-002",
+   "CHK-003"
+  ],
+  "check_status": {
+   "CHK-002": "PASS",
+   "CHK-003": "FAIL"
+  },
+  "status": "FAILED",
+  "not_verified": null,
+  "mutation": null
+ }
+]

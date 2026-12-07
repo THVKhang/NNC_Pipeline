@@ -1,0 +1,145 @@
+{
+ "design": "c_rr_arb_tree",
+ "summary": {
+  "bugs": 6,
+  "caught": 6,
+  "detection_rate": 100.0,
+  "triaged": 0,
+  "triage_correct": 0,
+  "triage_accuracy": null,
+  "triage_cost_usd": 0
+ },
+ "bugs": [
+  {
+   "id": "RR1",
+   "title": "data of the other input of a leaf pair",
+   "file": "cc_rr_arb_tree.sv",
+   "spec": "data_o is the data of the granted input",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_005_full_load_rotation",
+    "test_chk_006_fair_jump_wrap",
+    "test_chk_007_fair_subset",
+    "test_chk_008_rr_ignored",
+    "test_chk_009_async_reset",
+    "test_chk_010_sync_clear",
+    "test_regression_random",
+    "CHK-002"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "RR2",
+   "title": "priority never rotates",
+   "file": "cc_rr_arb_tree.sv",
+   "spec": "round robin: the priorities rotate, no input starves",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_005_full_load_rotation",
+    "test_chk_006_fair_jump_wrap",
+    "test_chk_007_fair_subset",
+    "test_chk_008_rr_ignored",
+    "test_chk_009_async_reset",
+    "test_chk_010_sync_clear",
+    "test_regression_random"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "RR3",
+   "title": "grant out without grant in",
+   "file": "cc_rr_arb_tree.sv",
+   "spec": "an input is granted only when the output request is granted",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_005_full_load_rotation",
+    "test_chk_006_fair_jump_wrap",
+    "test_chk_007_fair_subset",
+    "test_chk_008_rr_ignored",
+    "test_chk_009_async_reset",
+    "test_chk_010_sync_clear",
+    "test_regression_random",
+    "CHK-003"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "RR4",
+   "title": "synchronous clear ignored by the priority state",
+   "file": "cc_rr_arb_tree.sv",
+   "spec": "clr_i: synchronous clear active high",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_010_sync_clear",
+    "test_regression_random"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "RR5",
+   "title": "fair arbitration keeps the served input first",
+   "file": "cc_rr_arb_tree.sv",
+   "spec": "FairArb: the next state jumps to the next unserved request with higher index",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_005_full_load_rotation",
+    "test_chk_006_fair_jump_wrap",
+    "test_chk_007_fair_subset",
+    "test_chk_008_rr_ignored",
+    "test_chk_009_async_reset",
+    "test_chk_010_sync_clear",
+    "test_regression_random"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  },
+  {
+   "id": "RR6",
+   "title": "wrong upper index bit",
+   "file": "cc_rr_arb_tree.sv",
+   "spec": "idx_o is the index of the input the data came from",
+   "expect": "A_rtl_wrong",
+   "caught": true,
+   "new_failing": [
+    "test_chk_005_full_load_rotation",
+    "test_chk_006_fair_jump_wrap",
+    "test_chk_007_fair_subset",
+    "test_chk_008_rr_ignored",
+    "test_chk_009_async_reset",
+    "test_chk_010_sync_clear",
+    "test_regression_random",
+    "CHK-002",
+    "CHK-003"
+   ],
+   "status": "ran",
+   "triage_most_likely": [],
+   "triage_verdict": null,
+   "triage_correct": null,
+   "triage_cost_usd": null
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+--- rtl/cc_rr_arb_tree.sv
++++ rtl/cc_rr_arb_tree.sv
+@@ -178,7 +178,7 @@
+             assign upper_mask[i] = 1'b0;
+             assign lower_mask[i] = req_d[i];
+           end else begin : gen_other_mask
+-            assign upper_mask[i] = (idx_t'(i) >  rr_q) ? req_d[i] : 1'b0;
++            assign upper_mask[i] = (idx_t'(i) >= rr_q) ? req_d[i] : 1'b0;
+             assign lower_mask[i] = (idx_t'(i) <= rr_q) ? req_d[i] : 1'b0;
+           end
+         end

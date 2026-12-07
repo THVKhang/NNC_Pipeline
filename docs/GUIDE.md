@@ -442,6 +442,8 @@ Vì vậy mặc định vẫn là một khối.
 
   `--config <name>` reruns one formal configuration and compares it with the recorded result of that configuration only. CI runs uart_lite this way, one job per configuration (base, min, odd, wide): run as one job, its rerun starved a hosted runner for 96 minutes until the runner lost contact. **VI:** `--config` chỉ chạy lại một cấu hình. CI chia uart_lite thành 4 job như vậy, vì chạy chung một job thì máy CI bị quá tải và mất kết nối sau 96 phút.
 
+  `--shard I/N` reruns only shard I of N of the checks (the sorted check IDs, every N-th one) and compares them with the recorded result of the same checks. CI runs the `wide` configuration of uart_lite as two shards, since one job of it was still cut at about 60 minutes. **VI:** `--shard I/N` chỉ chạy lại phần I trong N phần của các check; CI chạy cấu hình `wide` của uart_lite thành 2 phần.
+
 `nnc kit <ip>` rewrites the kit (`sim/` and `sim/configs/`) from `work/results.json` without simulating. `nnc sim` also writes it after every regression.
 
 ```
@@ -488,6 +490,7 @@ python -m nnc flow my_ip                           # ingest .. review (G1), cont
 python -m nnc params my_ip                         # parameters, defaults, legal values (parsed from the contract)
 python -m nnc params my_ip --choose PARA_X_DEPTH=16 --by "Your Name"   # illegal values are refused
 python -m nnc params my_ip --sweep --write          # run_set.json with the smallest and a larger legal value of each
+                                                   # (--limit N: most configurations, default 4; a `parameter bit` sweeps 0 and 1)
 python -m nnc gate approve my_ip D1_config --by "Your Name"
 
 # D2: the RTL (agent A15: spec, approved rules, interface, configuration, docs/RTL_RULES.md; never the verification)
