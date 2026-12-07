@@ -300,6 +300,8 @@ def merge(detail: list[dict], coverage: dict, functional: dict[str, int], nocov:
         "functional": functional,
         "built": bool(ran),
         "build_errors": [f"{d['label']}: {e}" for d in detail if d["status"] != "ran" for e in d["build_errors"][:5]],
+        **({"stopped": next({**d["stopped"], "run": d["label"]} for d in detail if d.get("stopped"))}
+           if any(d.get("stopped") for d in detail) else {}),
         "run_set": {"primary": primary["label"], "failed_runs": [d["label"] for d in detail if d["status"] != "ran"],
                     "runs": [summary(d) for d in detail]},
     }
@@ -315,6 +317,7 @@ def summary(d: dict) -> dict:
             **({"port_widths": d["port_widths"]} if d.get("port_widths") else {}),
             **({"fixed_width_checks": d["fixed_width_checks"]} if d.get("fixed_width_checks") else {}),
             **({"fixed_width_cover": True} if d.get("fixed_width_cover") else {}),
+            **({"stopped": d["stopped"]} if d.get("stopped") else {}),
             "clock_periods": d["clock_periods"], "status": d["status"], "tests": dict(sorted(t.items())),
             "assertions_failing": sorted(c for c, v in a.items() if v["fails"] > 0),
             "not_verifiable": sorted(d.get("not_verifiable", {})),

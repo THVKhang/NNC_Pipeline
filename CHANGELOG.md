@@ -27,7 +27,7 @@ approval is recorded as delegated. See [docs/G4_REVIEW_REQUEST.md](docs/G4_REVIE
   async_apb_bridge and c_lzc regenerated (async_gray_fifo CHK-032 was hidden as PASS; it is FAIL).
 
 ### Phase 34: left-over work
-- `nnc formal-check --shard I/N`; CI runs the `wide` configuration of uart_lite in two shards.
+- `nnc formal-check --shard I/N`; CI runs the `wide` configuration of uart_lite in four shards.
 - Unreachable expression points (`nnc sim --unr`): terms that call a pure package function, and constant selects of
   packed arrays of packed elements, are now tried. ot_rv_timer 92.7 % → 95.4 %, ot_gpio 95.1 % → 96.0 %.
 - ot_rv_timer CHK-011 split in two halves (outside the repository): both still time out; nothing changed.

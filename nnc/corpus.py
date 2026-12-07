@@ -86,12 +86,15 @@ _DUT_STOP = re.compile(r"%Error: (?:\S*/)?rtl/([^/:\s]+):(\d+): Verilog \$stop")
 _RUN_DIR = re.compile(r"\S*/nnc_runs/[^/\s]+/")     # the scratch folder of one run on the host
 
 
-def smoke_status(tests: list[dict], build_errors: list[str], rtl_names: set[str]) -> tuple[str, str | None]:
+def smoke_status(tests: list[dict], build_errors: list[str], rtl_names: set[str],
+                 stopped: dict | None = None) -> tuple[str, str | None]:
     """(status, place). pass; dut_assertion: an assertion in the RTL stopped the run (the random inputs of the
     generic test break a rule of the design's inputs, such as no push into a full FIFO: the machinery works);
     test_failed; simulator_unsupported: Verilator builds no model of this RTL ("Unsupported: ..."); build_failed."""
     if tests and all(x["status"] == "pass" for x in tests):
         return "pass", None
+    if stopped and stopped.get("file") in rtl_names:       # sim.parse_results: where a $stop ended the run
+        return "dut_assertion", f"{stopped['file']}:{stopped['line']}"
     for e in build_errors:
         m = _DUT_STOP.search(e)
         if m and m.group(1) in rtl_names:
@@ -124,7 +127,7 @@ def _smoke(host, tmp: Path, top: str, iface: dict, src: dict, frontend: str) -> 
     tests = r["tests"]
     cov = (r.get("coverage") or {}).get("metrics") or {}
     errors = [_RUN_DIR.sub("", e) for e in r["build_errors"]]
-    status, place = smoke_status(tests, errors, {f.name for f in rtl})
+    status, place = smoke_status(tests, errors, {f.name for f in rtl}, r.get("stopped"))
     return {"status": status, "assertion": place, "build_errors": errors[:3],
             "failure": next((t.get("message", "")[:300] for t in tests if t["status"] != "pass"), None),
             "coverage": {k: (v or {}).get("percent") for k, v in cov.items() if k in ("line", "toggle")},

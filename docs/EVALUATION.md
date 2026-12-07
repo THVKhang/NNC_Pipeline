@@ -1454,7 +1454,8 @@ c_pcpi_mul (functional coverage 16.1 %, 5/31) with a cost cap:
 **34.1 CI.** The job `formal (uart_lite, wide)` reran every check of one configuration in one runner and was cut
 by the runner at about 60 minutes several times, with no log. `nnc formal-check <ip> --config <c> --shard I/N`
 reruns only the checks of shard I (the sorted check IDs, every N-th one), compared with the recorded result of
-the same checks; the CI matrix runs `wide` as two shards. Locally shard 2/2 took 22.5 minutes and gave SAME.
+the same checks; the CI matrix runs `wide` as four shards. Locally shard 2/2 took 22.5 minutes and gave SAME; on CI shard 1/2 still
+lost its runner after 50 minutes, so four.
 
 **34.2 Expression points.** Two more kinds of term are tried by the formal proof of unreachable expression points
 (`nnc sim --unr`, phase 24):

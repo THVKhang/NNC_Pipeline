@@ -256,6 +256,18 @@ class SmokeStatusTest(unittest.TestCase):
                          ("simulator_unsupported", None))
         self.assertEqual(corpus.smoke_status([], ["%Error: x.v:1: syntax error"], rtl), ("build_failed", None))
 
+    def test_stop_as_the_simulation_records_it(self):
+        # since phase 35 sim.parse_results keeps a $stop out of build_errors and records it under `stopped`;
+        # the corpus must still see the assertion of the design (CI corpus job, 2026-12-07)
+        from nnc import corpus, sim
+        rtl = {"cc_fifo.sv"}
+        fail = [{"status": "fail"}]
+        st = sim.stop_of("[10] %Error: cc_fifo.sv:135: Assertion failed in top.u.full_push: x\n"
+                         "%Error: /root/r/rtl/cc_fifo.sv:135: Verilog $stop\n")
+        self.assertEqual(corpus.smoke_status(fail, [], rtl, st), ("dut_assertion", "cc_fifo.sv:135"))
+        tb = sim.stop_of("%Error: /root/r/nnc_tb_top.sv:3: Verilog $stop\n")
+        self.assertEqual(corpus.smoke_status(fail, [], rtl, tb), ("test_failed", None))
+
 
 class PortableTest(unittest.TestCase):
     def test_paths_relative_to_the_design(self):

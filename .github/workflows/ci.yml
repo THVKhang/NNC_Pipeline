@@ -180,9 +180,12 @@ jobs:
           - {design: uart_lite, config: base}
           - {design: uart_lite, config: min}
           - {design: uart_lite, config: odd}
-          # wide alone took ~33 min and its runner was often shut down mid-run: its checks in two jobs (34.1)
-          - {design: uart_lite, config: wide, shard: 1/2}
-          - {design: uart_lite, config: wide, shard: 2/2}
+          # wide alone took ~33 min and its runner was often shut down mid-run: its checks in four jobs (34.1;
+          # with two, shard 1/2 still lost its runner after 50 min)
+          - {design: uart_lite, config: wide, shard: 1/4}
+          - {design: uart_lite, config: wide, shard: 2/4}
+          - {design: uart_lite, config: wide, shard: 3/4}
+          - {design: uart_lite, config: wide, shard: 4/4}
           - {design: spi_master, config: base}
           - {design: spi_master, config: min}
           - {design: spi_master, config: max}

@@ -412,7 +412,7 @@ loại C, cùng câu hỏi mở CHK-001 (`pcpi_wait` hạ khi nào sau `pcpi_rea
 | 34.3 | rv_timer CHK-011 (formal hết giờ): chia nhỏ tính chất. | Kết quả formal mới. |
 
 **Trạng thái (2026-12-07).** Xong, không tốn tiền agent. 34.1: `nnc formal-check --shard I/N`; CI chạy `wide` của
-uart_lite thành 2 phần (chạy thử phần 2/2 trên máy: 22,5 phút, SAME); còn phải đếm 5 lần CI liên tiếp. 34.2: term
+uart_lite thành 4 phần (2 phần vẫn chưa đủ: phần 1/2 mất runner sau 50 phút trên CI); còn phải đếm 5 lần CI liên tiếp. 34.2: term
 gọi hàm thuần của package và chọn bit hằng của mảng packed được chứng minh: ot_rv_timer expression 92,7 % → 95,4 %,
 ot_gpio 95,1 % → 96,0 %. 34.3: chia CHK-011 làm hai nửa, cả hai vẫn hết giờ (bước 19–20/32); cái khó là độ sâu
 của thiết kế, không phải độ lớn của tính chất; không đổi checker đã duyệt. Chi tiết: EVALUATION §22.

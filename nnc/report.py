@@ -344,6 +344,7 @@ def to_markdown(rep: dict, contract: dict, mutation: dict | None) -> str:
             *_run_set_summary(sim.get("run_set")),
             f"| Integration | {'OK' if (sim.get('integration') or {}).get('ok') else sim.get('integration')} |",
             *([f"| Simulation stopped early | $stop at {sim['stopped']['file']}:{sim['stopped']['line']}"
+               + (f" in {sim['stopped']['run']}" if sim['stopped'].get('run') else "")
                + (f" (assertion {sim['stopped']['assertion']} of the design)" if sim['stopped'].get('assertion') else "")
                + "; later tests did not run, and assertion counts are lower bounds |"] if sim.get("stopped") else []),
             *_coverage_rows(cov),

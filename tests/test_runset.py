@@ -164,6 +164,20 @@ class MergeTest(unittest.TestCase):
         self.assertIn("not merged: xrand.s1", m["coverage"]["scope"])
         self.assertIn('[ -f "$c/nnc_nocov" ]', runset.MERGE)
 
+    def test_stop_of_one_run_reaches_the_report(self):
+        a = _run("base.s1", {"test_chk_002": "pass"})
+        b = _run("lock.s1", {"test_chk_002": "fail"})
+        b["stopped"] = {"file": "m.sv", "line": 7, "assertion": "top.u.a0"}
+        m = runset.merge([a, b], {"status": "measured"}, {})
+        self.assertEqual(m["stopped"], {"file": "m.sv", "line": 7, "assertion": "top.u.a0", "run": "lock.s1"})
+        self.assertEqual(m["run_set"]["runs"][1]["stopped"]["line"], 7)
+        self.assertNotIn("stopped", m["run_set"]["runs"][0])
+        rules = {"rules": [{"id": "R-1", "section": "1", "sentences": [], "strength": "shall", "statement": "x"}]}
+        rep = report.build("demo", [], rules, CONTRACT, {**m, "integration": {"ok": True}}, None, None,
+                           {"total_usd": 0, "calls": 0, "by_agent": {}}, [])
+        self.assertIn("| Simulation stopped early | $stop at m.sv:7 in lock.s1 (assertion top.u.a0 of the design)",
+                      report.to_markdown(rep, CONTRACT, None))
+
     def test_all_runs_failed_to_build(self):
         m = runset.merge([_run("a.s1", {}, status="build_failed")], {"status": "not_measured"}, {})
         self.assertEqual(m["status"], "build_failed")
