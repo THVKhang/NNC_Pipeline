@@ -1469,6 +1469,7 @@ lost its runner after 50 minutes, so four.
 |---|---|---|---|
 | ot_rv_timer | 92.7 % (520/561) | **95.4 %** (520/545) | 16 (15 RACL, 1 `mubi4_test_false_loose`) |
 | ot_gpio | 95.1 % (6600/6938) | **96.0 %** (6600/6874) | 16 per configuration (15 RACL, 1 `mubi4_test_false_loose`) |
+| ahb2axi_bridge | 86.4 % | 86.4 % (no term of the two new kinds) | 0; one branch of `base` retried after a time limit now has a counterexample |
 
 Two points of ot_gpio call a function on a field of a struct port (`mubi4_test_true_strict(tl_i[..][..])`):
 Verilator rejects that marker, so they are reported "not tried: Verilator reports an error on the marker", as
