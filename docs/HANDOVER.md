@@ -91,11 +91,16 @@ These questions were not sent to the authors of the third-party designs, by the 
 
 Các câu hỏi trên chưa gửi cho tác giả của các thiết kế bên thứ ba, theo quyết định của chủ dự án.
 
-### Needs the owner's decision | Cần chủ dự án quyết định
+### Owner's decisions | Quyết định của chủ dự án
 
-- CI pushes the Docker image to GHCR (public) on every push to main: keep or turn off.
-- Old git history still holds absolute paths of the development machine: leave it, or rewrite history (needs a
-  force-push, breaks every clone).
+Decided on 2026-12-07. Quyết định ngày 2026-12-07.
+
+- The repository stays with its owner; partners get access, not ownership. Repo vẫn thuộc chủ dự án; đối tác
+  được cấp quyền truy cập, không nhận quyền sở hữu.
+- CI keeps pushing the Docker image to GHCR (public) on every push to main. Giữ việc CI đẩy image công khai.
+- The old `feature/*` branches on GitHub are kept. Giữ các nhánh `feature/*` cũ.
+- Old git history keeps the absolute paths of the development machine; it is not rewritten. Lịch sử git cũ giữ
+  nguyên, không viết lại.
 
 ### Known technical limits | Giới hạn kỹ thuật đã biết
 
@@ -103,7 +108,7 @@ See [ROADMAP.md](ROADMAP.md#kế-hoạch-sau-bàn-giao-giai-đoạn-3640) for th
 - Expression coverage terms that read a loop variable or a struct field through a function are not proven
   unreachable; they stay in the coverage as not hit.
 - Some formal checks reach the time limit (ot_rv_timer CHK-011, see [EVALUATION.md §22](EVALUATION.md)).
-- One CI job (`formal (uart_lite, wide)`) was cut by the runner; it is now split in two shards.
+- One CI job (`formal (uart_lite, wide)`) was cut by the runner; it is now split in four shards.
 - Agents' answers vary between runs; the committed cache makes a rerun reproducible, not a new run identical.
 
 ## 6. Maintenance | Bảo trì
